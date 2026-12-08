@@ -3,7 +3,11 @@
 # runs every check so one commit shows what each found:
 #
 # - the staged Markdown, by markdown-check.ps1 with -MaxLineLength 100: what it reads as broken,
-#   and each prose line over 100 characters;
+#   and each prose line over 100 characters. One line is let through: the first line of
+#   docs/agents/comment-standards.md, the comment-hygiene plugin's install stamp, which its
+#   adopt-comment-standard reads the version from, so it stays one line. The check has no way to
+#   skip a line, so its result passes when its only finding is that line's length and the staged
+#   first line is the stamp;
 # - the staged scripts, hooks and workflows, for a comment line over 100 characters, by
 #   comment-line-check.ps1, in the form its example gives, with scripts/ read to any depth;
 # - the staged *.ps1 under scripts/, the fixtures of scripts/tests/strict-lists/ aside, written
@@ -43,7 +47,21 @@ if [ ! -f "$tools/markdown-check.ps1" ]; then
 fi
 
 status=0
-pwsh -NoProfile -File "$tools/markdown-check.ps1" -MaxLineLength 100 || status=1
+stamped='docs/agents/comment-standards.md'
+md_out="$(pwsh -NoProfile -File "$tools/markdown-check.ps1" -MaxLineLength 100)"
+md_status=$?
+printf '%s\n' "$md_out"
+if [ "$md_status" -ne 0 ]; then
+    md_total="$(printf '%s\n' "$md_out" | sed -n 's/^FAILED - markdown-check: \([0-9][0-9]*\) finding(s).*/\1/p')"
+    md_stamp="$(printf '%s\n' "$md_out" | grep -c "^$stamped:1: the line is [0-9]* characters, over the limit of 100")"
+    if [ "$md_status" -eq 1 ] && [ "$md_total" = 1 ] && [ "$md_stamp" = 1 ] &&
+        git show ":$stamped" 2>/dev/null | head -n 1 |
+            grep -q '^<!-- Installed by comment-hygiene:adopt-comment-standard '; then
+        echo "OK - pre-commit: markdown-check's one finding is $stamped's install stamp, let through."
+    else
+        status=1
+    fi
+fi
 
 pwsh -NoProfile -File "$tools/comment-line-check.ps1" -Path 'scripts/**/*.ps1,.githooks/*,.github/workflows/*.yml' || status=1
 
