@@ -13,7 +13,7 @@ nothing, while this repository's probes pass or fail (#87).
 
 **Check**:
 A script that asserts an invariant of the mods or of the repository. It is a gate: it passes or
-fails, and a failure blocks. `load-check.ps1` is one, and so is `asset-paths.ps1`, though it is
+fails, and a failure blocks. `load-check.ps1` is one, and so is `missing-assets.ps1`, though it is
 filed under `scripts/tests/`.
 _Avoid_: test, for a check
 

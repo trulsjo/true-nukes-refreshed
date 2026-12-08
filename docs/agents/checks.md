@@ -23,10 +23,11 @@ working tree, as changed, unless its caller is pointed at the copy for that run:
 commit stores it, byte for byte, with `git show <commit>:<path> > <copy>`, from Git Bash or from
 `pwsh` 7.6.10, as measured. `Set-Content` writes CRLF on Windows, and piped to it `pwsh` decodes
 git's output first as `[Console]::OutputEncoding` says, which was IBM437 in the `pwsh` measured,
-started from Git Bash. Delete the copy right after the run, before another check: `script-help.ps1`
-and `strict-lists.ps1` read every `.ps1` under `scripts/`, the copy too, and `pre-commit`'s
-comment-line check reads it once it is staged. PR #95's "before" runs were such copies, run whole
-or with `Get-ModState`'s source loaded from them on a throwaway repository.
+started from Git Bash. Delete the copy right after the run, before another check: the shared
+`help-check.ps1` and `strict-list-check.ps1`, as `load-check.ps1` and `check.yml` run them, read
+every `.ps1` under `scripts/`, the copy too, and `pre-commit`'s comment-line check reads it once it
+is staged. PR #95's "before" runs were such copies, run whole or with `Get-ModState`'s source
+loaded from them on a throwaway repository.
 
 **A scratch run quoted as evidence gives its script, its command and how to get every input.** A
 scratch run is one that runs code, new or edited for the run, as no commit holds it, or reads an
@@ -58,50 +59,46 @@ given:
 `.github/workflows/check.yml` runs what needs no game on every pull request and push to `main`:
 the commit check, the mode of each `.githooks/` file, the shared `line-cite-check.ps1` and
 `cited-commit-check.ps1`, the self-test of each session hook `.claude/settings.json` wires from
-`vendor/` against that file, and three of the four scripts `load-check.ps1` runs before the game:
-the three checks, not the test. `.github/workflows/body.yml` checks a pull request's body with the
-shared `pr-body-check.ps1`, again whenever the body is edited, in a workflow of its own so that an
-edit runs no skipped `check` job in front of the last real one. A script added to those
-`load-check.ps1` runs before the game, check or test, gets a step in `check.yml` too, unless it
-needs a game install, as the test `scripts/tests/harness-lib.ps1` does for the install's data
-folder. `scripts/tests/ci-steps.ps1`, a step itself, holds that: it fails on a script
-`load-check.ps1` runs before the game that is neither a step nor on its own list of scripts CI
-cannot run, each with its reason, and on a listed one CI runs anyway or `load-check.ps1` no longer
-runs. A script that needs an install goes on that list.
+`vendor/` against that file, and two of the three scripts `load-check.ps1` runs before the game:
+the shared lints `strict-list-check.ps1` and `help-check.ps1` over `scripts/`, not the test. CI
+checks no asset path: that needs the game, and `load-check.ps1` does it after the load (#75).
+`.github/workflows/body.yml` checks a pull request's body with the shared `pr-body-check.ps1`,
+again whenever the body is edited, in a workflow of its own so that an edit runs no skipped `check`
+job in front of the last real one. A script added to those `load-check.ps1` runs before the game,
+check or test, gets a step in `check.yml` too, unless it needs a game install, as the test
+`scripts/tests/harness-lib.ps1` does for the install's data folder. `scripts/tests/ci-steps.ps1`,
+a step itself, holds that for this repository's own scripts: it fails on a
+`scripts/tests/<name>.ps1` that `load-check.ps1` names and that is neither a step nor on its own
+list of scripts CI cannot run, each with its reason, and on a listed one CI runs anyway or
+`load-check.ps1` no longer names. A script that needs an install goes on that list. It does not
+read the shared lints `load-check.ps1` runs from `vendor/`: their steps are kept by hand.
 
 ## `scripts/load-check.ps1`
 
 `pwsh -NoProfile -File scripts/load-check.ps1` loads the three mods and creates a map: every
 prototype validates and every `on_init` runs. It runs no ticks.
 
-- It first runs `scripts/tests/asset-paths.ps1`, which fails if a literal `__mod__/` image or sound
-  path in the Lua names no file, since a headless load loads none (#30). Then
-  `scripts/tests/strict-lists.ps1`, which fails on a read strict mode can throw on only when a
-  command finds nothing or one: `.Count` off a command result not wrapped in `@()`, and `.Id` or
-  `.Name` off any command result, since an empty array has neither. The fixes are `@(...)` for
-  `.Count` and `ForEach-Object Id` or `Name` for the others. A statement that always outputs
-  exactly one object ends with the comment `# strict-lists: one`, which makes its `.Id` and
-  `.Name` safe; one object still has no `.Count`. It first runs on its own fixtures
-  in `scripts/tests/strict-lists/`, where each line it must flag says `# expect: flag`; a change to
-  the check goes with a fixture line that fails without it. It also runs each fixture under
-  strict mode in a fresh runspace, every read recorded, and fails unless every read runs and,
-  read by read, exactly the flagged ones throw, so a fixture line is a fact about PowerShell, not
-  only about the check. A new fixture read must run. On a line marked `known false hit`, a
-  flagged read may run safely; on one marked `known miss`, an unflagged read may throw. Then
-  `scripts/tests/script-help.ps1`, which fails unless the parser reads every comment-based help
-  block, and on any script that does not parse. It does not repeat PowerShell's rules for whose
-  help a block is: it blanks each block out, reparses, and fails a block whose removal changes no
-  help the parser gives the script or a function. A help line that starts with a dot but is no help
-  keyword, such as one opening with `.Count`, makes PowerShell drop the whole block silently.
-  Help written as `#` line comments is not checked; the scripts here use `<# #>` blocks. Then
+- It first runs the shared `strict-list-check.ps1 -Path scripts`, which fails on a read strict
+  mode can throw on only when a command finds nothing or one: `.Count` off a command result not
+  wrapped in `@()`, and `.Id` or `.Name` off any command result, since an empty array has neither.
+  The fixes are `@(...)` for `.Count` and `ForEach-Object Id` or `Name` for the others. A statement
+  that always outputs exactly one object ends with the comment `# strict-lists: one`, which makes
+  its `.Id` and `.Name` safe; one object still has no `.Count`. Then the shared
+  `help-check.ps1 -Path scripts`, which fails unless the parser reads every comment-based help
+  block, on a `#Requires` line straight after a help block's `#>`, which PowerShell reads as help
+  text (a blank line between is the fix), and on any script that does not parse. A help line that
+  starts with a dot but is no help keyword, such as one opening with `.Count`, makes PowerShell
+  drop the whole block silently. Each one's header, in `vendor/grado-factorio-tools/scripts/`,
+  says what it cannot see; their fixtures and `-SelfTest` are the tools repository's (#75). Then
   `scripts/tests/harness-lib.ps1`, which builds, lists and removes a harness for the three mods with
   three of the shared library's functions, `New-LoadHarness`, `Write-HarnessModList` and
   `Remove-LoadHarness`, and fails on what each leaves wrong (see its own entry below).
 - After the load, `scripts/tests/missing-assets.ps1`, as the harness's `-Check`, starts the game
   again in the same harness for a data dump, and fails if a `.png` or `.ogg` the prototypes name,
   under one of the three mods or under `__base__` or `__core__`, is not on disk, by the shared
-  `Find-MissingAssets` (#73). It catches a path built by joining strings, which `asset-paths.ps1`
-  cannot. A `-Check` given `load-check.ps1` runs after it, in the same harness.
+  `Find-MissingAssets` (#73). Reading the dump, it also sees a path built by joining strings, and it
+  is the only check of asset paths here (#75); a headless load opens no image or sound (#30). A
+  `-Check` given `load-check.ps1` runs after it, in the same harness.
 - Then the shared `locale-check.ps1 -Prefix TN-`, in a harness of its own, starts the game twice
   for two dumps, and creates no map. It fails if a prototype whose name starts with `TN-` would
   show a player something other than its name. It reads no other prototype: the warheads'

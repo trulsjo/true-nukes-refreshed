@@ -2,12 +2,14 @@
 .SYNOPSIS
     Every script scripts/load-check.ps1 names, check or test, is a step of
     .github/workflows/check.yml, or is on this script's list of scripts CI cannot run. Those are
-    the scripts it runs before the game, and tests/missing-assets.ps1, which it runs on the game.
+    this repository's own scripts it runs, before the game or, as tests/missing-assets.ps1, on it.
 
 .DESCRIPTION
     docs/agents/checks.md asks that a script added to those load-check.ps1 runs before the game get
     a CI step too, unless it needs a game install. On PR #79 the count of those scripts stood in
-    four files, and one was missed until review; this holds the rule itself.
+    four files, and one was missed until review; this holds the rule itself. The shared lints
+    load-check.ps1 runs from vendor/, strict-list-check.ps1 and help-check.ps1, are not
+    tests/<name>.ps1, so this does not read them: their steps in check.yml are kept by hand (#75).
 
     The scripts load-check.ps1 names are the strings in it, constant or expandable, that name
     tests/<name>.ps1 or tests\<name>.ps1, read from the parser, so its help text does not

@@ -10,6 +10,7 @@
 .EXAMPLE
     pwsh -File scripts/tests/recipe-category.ps1
 #>
+
 #Requires -Version 7
 [CmdletBinding()]
 param([string] $FactorioExe)

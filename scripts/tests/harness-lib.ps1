@@ -23,6 +23,7 @@
 .EXAMPLE
     pwsh -NoProfile -File scripts/tests/harness-lib.ps1
 #>
+
 #Requires -Version 7
 [CmdletBinding()]
 param([string] $FactorioExe)
