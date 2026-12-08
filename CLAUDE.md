@@ -271,3 +271,8 @@ realistic-fusion-refreshed's colours and descriptions). See `docs/agents/triage-
 
 Single-context — `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily when the first term
 or decision needs a home. See `docs/agents/domain.md`.
+
+## Coding standards
+
+- Comments: follow [docs/agents/comment-standards.md](docs/agents/comment-standards.md), the coding standard for code comments (say
+  what, not how; what to keep, delete, refactor or move to an ADR).
