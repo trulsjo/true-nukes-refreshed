@@ -13,6 +13,7 @@
 .EXAMPLE
     pwsh -File scripts/tests/freeze-time.ps1
 #>
+
 #Requires -Version 7
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -29,7 +30,7 @@ New-Item -ItemType Directory $dir | Out-Null
 # With -FreeMb, the log ends with the free-memory line freeze-time.ps1 adds when it keeps a log.
 # With -Ticks, the log stops after that many ticks, as a session cut short would.
 function New-Log([string] $Path, [int[]] $Fired, [int] $After = 1150, [int] $FreeMb, [int] $Ticks) {
-    $first, $every, $count, $after = 100, 1300, 2, $After
+    $first, $every, $count = 100, 1300, 2
     $ms = @{}
     foreach ($i in 1..$count) {
         $b = $first + ($i - 1) * $every
@@ -38,8 +39,8 @@ function New-Log([string] $Path, [int[]] $Fired, [int] $After = 1150, [int] $Fre
         $ms[$b + 7] = 100; $ms[$b + 1150] = 1000 + 1000 / 60
     }
     $lines = [Collections.Generic.List[string]]::new()
-    $lines.Add("   0.100 Script @__tn-freeze-timer__/control.lua:23: FREEZE start tick 5 projectile true players 0 version 2.1.24 first $first every $every count $count after $after")
-    $last = if ($Ticks) { $Ticks - 1 } else { $first + ($count - 1) * $every + $after }
+    $lines.Add("   0.100 Script @__tn-freeze-timer__/control.lua:23: FREEZE start tick 5 projectile true players 0 version 2.1.24 first $first every $every count $count after $After")
+    $last = if ($Ticks) { $Ticks - 1 } else { $first + ($count - 1) * $every + $After }
     foreach ($t in 0..$last) {
         $b = $null
         foreach ($i in 1..$count) { $c = $first + ($i - 1) * $every; if ($t -eq $c -and $Fired -contains $i) { $lines.Add("   1.000 Script @__tn-freeze-timer__/control.lua:23: FREEZE fired $i at tick $($t + 5) created") } }

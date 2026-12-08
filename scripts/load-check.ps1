@@ -4,14 +4,15 @@
 
 .DESCRIPTION
     Exit 0 means every prototype validated, every on_init ran and a map was created. The harness
-    runs no ticks and loads no sprites or sounds; its own header says what it cannot see. So
-    tests/asset-paths.ps1 runs first, and the game does not start if a literal path in the Lua
-    names no file. Then tests/strict-lists.ps1, which stops the run if a strict-mode script under
-    scripts/ reads .Count off a command result not wrapped in @(), or .Id or .Name off any
-    command result. Then tests/script-help.ps1, which stops it if PowerShell cannot read a
-    script's comment-based help, or a script does not parse. Then tests/harness-lib.ps1, which
-    stops it if three of the shared library's functions, New-LoadHarness, Write-HarnessModList
-    and Remove-LoadHarness, do not build, list and remove a harness for the three mods.
+    runs no ticks and loads no sprites or sounds; its own header says what it cannot see.
+
+    Before the game starts, the shared strict-list-check.ps1 stops the run if a strict-mode script
+    under scripts/ reads .Count off a command result not wrapped in @(), or .Id or .Name off any
+    command result. Then the shared help-check.ps1, which stops it if PowerShell cannot read a
+    script's comment-based help under scripts/, or a script there does not parse. Then
+    tests/harness-lib.ps1, which stops it if three of the shared library's functions,
+    New-LoadHarness, Write-HarnessModList and Remove-LoadHarness, do not build, list and remove a
+    harness for the three mods.
 
     After the load, tests/missing-assets.ps1 starts the game again in the same harness for a data
     dump, and fails if a .png or .ogg the prototypes name is not on disk, by the shared
@@ -46,11 +47,10 @@ $root = Split-Path $PSScriptRoot -Parent
 $harness = Join-Path $root 'vendor/grado-factorio-tools/scripts/load-harness.ps1'
 if (-not (Test-Path $harness)) { throw "No load harness at $harness. Run: git submodule update --init" }
 
-& (Join-Path $PSScriptRoot 'tests/asset-paths.ps1') -Root $root
+$tools = Join-Path $root 'vendor/grado-factorio-tools/scripts'
+& (Join-Path $tools 'strict-list-check.ps1') -Path $PSScriptRoot
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
-& (Join-Path $PSScriptRoot 'tests/strict-lists.ps1')
-if ($LASTEXITCODE) { exit $LASTEXITCODE }
-& (Join-Path $PSScriptRoot 'tests/script-help.ps1')
+& (Join-Path $tools 'help-check.ps1') -Path $PSScriptRoot
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 $libArguments = @{}
 if ($FactorioExe) { $libArguments.FactorioExe = $FactorioExe }

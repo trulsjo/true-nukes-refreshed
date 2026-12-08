@@ -10,11 +10,12 @@
 #   first line is the stamp, whole: the plugin's words, a version, and `-->` at the line's end;
 # - the staged scripts, hooks and workflows, for a comment line over 100 characters, by
 #   comment-line-check.ps1, in the form its example gives, with scripts/ read to any depth;
-# - the staged *.ps1 under scripts/, the fixtures of scripts/tests/strict-lists/ aside, written
-#   out of the index into a folder under the git directory: by param-check.ps1, a list parameter
-#   never split on commas; by variable-case-check.ps1, a variable spelt two ways in one scope; by
-#   help-check.ps1, a help block PowerShell does not read; and, on those that set strict mode, by
-#   strict-list-check.ps1, a read strict mode can throw on. With none staged, it says it read none.
+# - the staged *.ps1 under scripts/, written out of the index into a folder under the git
+#   directory: by param-check.ps1, a list parameter never split on commas; by
+#   variable-case-check.ps1, a variable spelt two ways in one scope; by help-check.ps1, a help
+#   block PowerShell does not read; and, on those that set strict mode, by strict-list-check.ps1,
+#   a read strict mode can throw on. With none staged, it says it read none. load-check.ps1 and
+#   check.yml run the last two over the whole of scripts/ (#75).
 #
 # The shared scripts are in vendor/grado-factorio-tools/scripts/. What each reads as what, and what
 # it cannot see, is in its header; this is only the wiring, after realistic-fusion-refreshed's
@@ -67,7 +68,7 @@ fi
 pwsh -NoProfile -File "$tools/comment-line-check.ps1" -Path 'scripts/**/*.ps1,.githooks/*,.github/workflows/*.yml' || status=1
 
 staged="$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR |
-    grep -E '^scripts/.*\.ps1$' | grep -v '^scripts/tests/strict-lists/')"
+    grep -E '^scripts/.*\.ps1$')"
 if [ -z "$staged" ]; then
     echo "OK - pre-commit: no *.ps1 under scripts/ is staged, so the parameter, variable-case, help and strict-list checks read none."
     exit $status
