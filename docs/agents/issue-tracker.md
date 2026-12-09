@@ -40,8 +40,8 @@ parts (#74).
   `pr-body-check.ps1`; and a `gh pr comment`, `gh issue create` or `gh issue comment` whose body
   file names no file or fails `markdown-check.ps1 -Body`, where an inline body is let through. Its
   header lists each case.
-  `.github/workflows/body.yml` checks the body of each pull request again, and again when it is
-  edited (#73).
+  `.github/workflows/body.yml` checks the body of each pull request again, and its title, and
+  again when either is edited (#73, #106).
 - **Read an issue**, not with `--comments`, for the shared page's reason:
 
   ```sh

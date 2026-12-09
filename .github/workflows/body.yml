@@ -5,6 +5,11 @@
 # command. The script refuses a shallow clone. realistic-fusion-refreshed's gates.yml has the same
 # job.
 #
+# The pull request's title, by the shared commit-check.ps1 -Title against commit-scopes.txt (#106),
+# on the same triggers, so a title edited on GitHub is checked again. The title reaches the script
+# through the environment too: it is text anyone opening a pull request writes, and may hold `$`,
+# quotes or backticks. Its step runs after a failed body check, so each failure is reported.
+#
 # A workflow of its own, not a job of check.yml: there, an edit started a run on the same head with
 # check.yml's own job skipped, and `gh pr checks` then showed `check` as skipping in place of the
 # green run before it (PR #91's review, finding K).
@@ -33,3 +38,9 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: ./vendor/grado-factorio-tools/scripts/pr-body-check.ps1 -Body "$env:PR_BODY"
+      - name: commit-check.ps1 -Title
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: ./vendor/grado-factorio-tools/scripts/commit-check.ps1 -ScopeFile commit-scopes.txt -Title "$env:PR_TITLE"

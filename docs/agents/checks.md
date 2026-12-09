@@ -65,8 +65,9 @@ each folder under `scripts/` that holds a `.ps1`, found as the step runs (#104),
 three scripts `load-check.ps1` runs before the game: the shared lints `strict-list-check.ps1` and
 `help-check.ps1` over `scripts/`, not the test. CI checks no asset path: that needs the game, and
 `load-check.ps1` does it after the load (#75).
-`.github/workflows/body.yml` checks a pull request's body with the shared `pr-body-check.ps1`,
-again whenever the body is edited, in a workflow of its own so that an edit runs no skipped `check`
+`.github/workflows/body.yml` checks a pull request's body with the shared `pr-body-check.ps1`, and
+its title with `commit-check.ps1 -Title` against `commit-scopes.txt` (#106), again whenever either
+is edited, in a workflow of its own so that an edit runs no skipped `check`
 job in front of the last real one. A script added to those `load-check.ps1` runs before the game,
 check or test, gets a step in `check.yml` too, unless it needs a game install, as the test
 `scripts/tests/harness-lib.ps1` does for the install's data folder. `scripts/tests/ci-steps.ps1`,
