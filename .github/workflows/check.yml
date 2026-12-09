@@ -1,7 +1,8 @@
 # The checks that need no game (#69, from trulsjo/grado-factorio-tools#320): the commit messages,
 # the mode of each .githooks/ file, the citations by line number and of commits off main (#73), the
-# self-tests of the session hooks .claude/settings.json wires (#71), and the two shared lints of
-# the three scripts scripts/load-check.ps1 runs before it starts Factorio, over scripts/ (#75). The
+# self-tests of the session hooks .claude/settings.json wires (#71), the shared param-check.ps1 and
+# variable-case-check.ps1 on each folder under scripts/ (#104), and the two shared lints of the
+# three scripts scripts/load-check.ps1 runs before it starts Factorio, over scripts/ (#75). The
 # third, the test scripts/tests/harness-lib.ps1, reads an install's data folder. It needs an
 # install, and the load check itself and the port probes need the game, so they run only where a
 # person starts them (docs/agents/checks.md); asset paths are checked there only, by the shared
@@ -73,6 +74,27 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/help-check.ps1 -Path scripts
+
+      # The two shared lints pre-commit runs on the folders of the staged scripts, here on every
+      # folder under scripts/ that holds a *.ps1, found as the step runs, so a fault already in a
+      # file fails here, not in a later commit that stages it (#104). Each lint reads one folder,
+      # not its subfolders, and fails a folder with no *.ps1, so only such folders are given.
+      - name: param-check.ps1 and variable-case-check.ps1 on each folder of scripts/
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $dirs = @(Get-ChildItem scripts -Recurse -File | Where-Object Extension -eq '.ps1' |
+              ForEach-Object { [IO.Path]::GetRelativePath($PWD, $_.DirectoryName) -replace '\\', '/' } |
+              Sort-Object -Unique)
+          if (-not $dirs) { Write-Host '::error::no *.ps1 under scripts/'; exit 1 }
+          $failed = @()
+          foreach ($d in $dirs) {
+            foreach ($lint in 'param-check', 'variable-case-check') {
+              pwsh -NoProfile -File "vendor/grado-factorio-tools/scripts/$lint.ps1" $d
+              if ($LASTEXITCODE -ne 0) { $failed += "$lint $d"; Write-Host "::error::$lint failed on $d" }
+            }
+          }
+          if ($failed) { exit 1 }
 
       # A citation of this repository's own files by line number, which goes stale silently
       # (CLAUDE.md, Conventions), by the shared line-cite-check.ps1 over every tracked file (#73).
