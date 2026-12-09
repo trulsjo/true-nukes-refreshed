@@ -4,8 +4,9 @@
 
 .DESCRIPTION
     One log has a known freeze: each blast's window must start at the hit tick and hold AFTER
-    ticks, so the creation tick before the hit, made slow here, must count nowhere. A second log
-    lacks its second blast, and a third stops inside that blast's window: the script must stop on
+    ticks, so the creation tick before the hit, made slow here, must count nowhere. Two such logs
+    joined by a comma in one -Logs value must be read as two sessions. Another log lacks its second
+    blast, and a third stops inside that blast's window: the script must stop on
     each without printing a table (#33). So must -Logs when its wildcard matches no log, when the
     logs disagree on AFTER, or when their names mix headless and windowed sessions. The free memory
     a kept log records is printed, and a log without it says so. Measuring it needs a real session.
@@ -66,6 +67,16 @@ try {
     Check ($out -match '\| 2\.1\.24 \| 1 \| 1 \| 2\.0 \(2\.0-2\.0\) \| 2\.4 \(2\.4-2\.4\) \| 3\.4 \(3\.4-3\.4\) \|') `
         "blast 1: hit tick 2.0 s, freeze 2.4 s, lost 3.4 s over a window from the hit tick"
     Check ($out -match '\| 2\.1\.24 \| 2 \| 1 \| 2\.0 \(2\.0-2\.0\) \| 2\.4 \(2\.4-2\.4\) \| 3\.4 \(3\.4-3\.4\) \|') "blast 2: the same"
+
+    # Two logs joined by a comma, as one value: under pwsh -File it arrives as one string.
+    $pair = Join-Path $dir 'pair'
+    New-Item -ItemType Directory $pair | Out-Null
+    $one = New-Log (Join-Path $pair '2.1-headless-1.log') -Fired 1, 2
+    $two = New-Log (Join-Path $pair '2.1-headless-2.log') -Fired 1, 2
+    $out = & pwsh -NoProfile -File $script -Logs "$one,$two" 2>&1 | Out-String
+    $code = $LASTEXITCODE
+    Check ($code -eq 0) "two comma-joined logs exit 0 (exit $code)"
+    Check ($out -match '\| 2\.1\.24 \| 1 \| 2 \|' -and $out -match '\| 2\.1\.24 \| 2 \| 2 \|') "two comma-joined logs are read as two sessions"
 
     $bad = New-Log (Join-Path $dir '2.1-headless-2.log') -Fired 1
     $out = & pwsh -NoProfile -File $script -Logs $bad 2>&1 | Out-String
