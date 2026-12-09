@@ -18,7 +18,7 @@
 #
 # Windows, because that is where every one of these scripts has passed.
 #
-# A pull request's body is checked by body.yml beside this (#73).
+# A pull request's body and title are checked by body.yml beside this (#73, #106).
 #
 # Advisory: main has no branch protection, so a red check blocks nothing.
 name: check
