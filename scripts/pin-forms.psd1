@@ -12,6 +12,9 @@
 #   the four script lints the forms of check.yml's runs of them (Truls at triage on #103).
 # - follow-pin.ps1 as the post-checkout, post-merge and post-rewrite hooks run it, on a checkout's
 #   submodule, which a clone has not initialised. Its -SelfTest form stands for it.
+# - check.yml's param-check.ps1 and variable-case-check.ps1 on a folder of scripts/ that no form
+#   names. The step finds its folders as it runs, and a form's arguments are fixed, so a new folder
+#   holding a *.ps1 needs its two forms added by hand (#104).
 # - scripts/freeze-time.ps1 takes hours. Its reference names load-harness-lib.ps1, which a form
 #   runs, so the measurement does not list it. Its timing runs are measured nowhere; its setup and
 #   cleanup through the library are, by the freeze-time-cleanup form below.

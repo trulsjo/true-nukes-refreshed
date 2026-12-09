@@ -26,9 +26,9 @@ git's output first as `[Console]::OutputEncoding` says, which was IBM437 in the 
 started from Git Bash. Delete the copy right after the run, before another check: the shared
 `help-check.ps1` and `strict-list-check.ps1`, as `load-check.ps1` and `check.yml` run them, and
 `param-check.ps1` and `variable-case-check.ps1`, as `check.yml` runs them, read every `.ps1` under
-`scripts/`, the copy too, and `pre-commit`'s comment-line check reads it once it
-is staged. PR #95's "before" runs were such copies, run whole or with `Get-ModState`'s source
-loaded from them on a throwaway repository.
+`scripts/`, the copy too, and `pre-commit`'s comment-line check reads it once it is staged.
+PR #95's "before" runs were such copies, run whole or with `Get-ModState`'s source loaded from them
+on a throwaway repository.
 
 **A scratch run quoted as evidence gives its script, its command and how to get every input.** A
 scratch run is one that runs code, new or edited for the run, as no commit holds it, or reads an
@@ -63,8 +63,8 @@ the commit check, the mode of each `.githooks/` file, the shared `line-cite-chec
 `vendor/` against that file, the shared lints `param-check.ps1` and `variable-case-check.ps1` on
 each folder under `scripts/` that holds a `.ps1`, found as the step runs (#104), and two of the
 three scripts `load-check.ps1` runs before the game: the shared lints `strict-list-check.ps1` and
-`help-check.ps1` over `scripts/`, not the test. CI
-checks no asset path: that needs the game, and `load-check.ps1` does it after the load (#75).
+`help-check.ps1` over `scripts/`, not the test. CI checks no asset path: that needs the game, and
+`load-check.ps1` does it after the load (#75).
 `.github/workflows/body.yml` checks a pull request's body with the shared `pr-body-check.ps1`,
 again whenever the body is edited, in a workflow of its own so that an edit runs no skipped `check`
 job in front of the last real one. A script added to those `load-check.ps1` runs before the game,
