@@ -1,6 +1,7 @@
 # The scopes a commit subject here may name, one to a line: the three mods, then the areas.
-# .githooks/commit-msg and check.yml's commit check hand this file to the shared commit check as
-# -ScopeFile, which rejects a scope it does not list. What a scope is: CLAUDE.md, Commit messages.
+# .githooks/commit-msg, check.yml's commit check and body.yml's title check hand this file to the
+# shared commit check as -ScopeFile, which rejects a scope it does not list. What a scope is:
+# CLAUDE.md, Commit messages.
 #
 # Proposed for #72 as the union of the scopes this repository's history used and the nine
 # CLAUDE.md then named. History read on main at eae30b7, 2026-11-20, with
