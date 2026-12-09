@@ -97,8 +97,13 @@ prototype validates and every `on_init` runs. It runs no ticks.
   again in the same harness for a data dump, and fails if a `.png` or `.ogg` the prototypes name,
   under one of the three mods or under `__base__` or `__core__`, is not on disk, by the shared
   `Find-MissingAssets` (#73). Reading the dump, it also sees a path built by joining strings, and it
-  is the only check of asset paths here (#75); a headless load opens no image or sound (#30). A
-  `-Check` given `load-check.ps1` runs after it, in the same harness.
+  is the only check of asset paths here (#75); a headless load opens no image or sound (#30). It
+  sees only what that load of the three mods names. A path only another mod's presence loads, as
+  the sprites in `warheads-refreshed/prototypes/compatibility/SchallTankPlatoon-sprites.lua`, one
+  behind a setting the load leaves at its default, one in commented-out Lua, and an extension other
+  than `.png` or `.ogg`, or one in upper case, are checked nowhere. `asset-paths.ps1`, deleted in
+  #75, read every literal path in the Lua; Truls accepted the loss on PR #102. A `-Check` given
+  `load-check.ps1` runs after it, in the same harness.
 - Then the shared `locale-check.ps1 -Prefix TN-`, in a harness of its own, starts the game twice
   for two dumps, and creates no map. It fails if a prototype whose name starts with `TN-` would
   show a player something other than its name. It reads no other prototype: the warheads'
