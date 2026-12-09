@@ -101,8 +101,8 @@ prototype validates and every `on_init` runs. It runs no ticks.
   sees only what that load of the three mods names. A path only another mod's presence loads, as
   the sprites in `warheads-refreshed/prototypes/compatibility/SchallTankPlatoon-sprites.lua`, one
   behind a setting the load leaves at its default, one in commented-out Lua, and an extension other
-  than `.png` or `.ogg`, or one in upper case, are checked nowhere. `asset-paths.ps1`, deleted in
-  #75, read every literal path in the Lua; Truls accepted the loss on PR #102. A `-Check` given
+  than `.png` or `.ogg`, or one in upper case, are checked nowhere. The asset-path check #75
+  deleted read every literal path in the Lua; Truls accepted the loss on PR #102. A `-Check` given
   `load-check.ps1` runs after it, in the same harness.
 - Then the shared `locale-check.ps1 -Prefix TN-`, in a harness of its own, starts the game twice
   for two dumps, and creates no map. It fails if a prototype whose name starts with `TN-` would
