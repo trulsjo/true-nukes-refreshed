@@ -83,7 +83,7 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: |
-          $dirs = @(Get-ChildItem scripts -Recurse -File | Where-Object Extension -eq '.ps1' |
+          $dirs = @(Get-ChildItem scripts -Recurse -File -Force | Where-Object Extension -eq '.ps1' |
               ForEach-Object { [IO.Path]::GetRelativePath($PWD, $_.DirectoryName) -replace '\\', '/' } |
               Sort-Object -Unique)
           if (-not $dirs) { Write-Host '::error::no *.ps1 under scripts/'; exit 1 }
