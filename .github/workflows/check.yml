@@ -78,7 +78,8 @@ jobs:
       # The two shared lints pre-commit runs on the folders of the staged scripts, here on every
       # folder under scripts/ that holds a *.ps1, found as the step runs, so a fault already in a
       # file fails here, not in a later commit that stages it (#104). Each lint reads one folder,
-      # not its subfolders, and fails a folder with no *.ps1, so only such folders are given.
+      # not its subfolders, and fails a folder with no *.ps1, so each is given only the folders
+      # that hold one.
       - name: param-check.ps1 and variable-case-check.ps1 on each folder of scripts/
         if: ${{ !cancelled() }}
         shell: pwsh
