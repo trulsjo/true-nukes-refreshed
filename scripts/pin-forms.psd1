@@ -15,9 +15,10 @@
 # - check.yml's param-check.ps1 and variable-case-check.ps1 on a folder of scripts/ that no form
 #   names. The step finds its folders as it runs, and a form's arguments are fixed, so a new folder
 #   holding a *.ps1 needs its two forms added by hand (#104).
-# - commit-check.ps1 with -ScopeFile naming commit-scopes.txt, as .githooks/commit-msg and
-#   check.yml both run it. The commit-check-hook and commit-check-range forms below pass none, so
-#   no form reads the scope file, and a change to how the check reads one is measured nowhere.
+# - commit-check.ps1 with -ScopeFile naming commit-scopes.txt on a commit, as .githooks/commit-msg
+#   and check.yml run it. The commit-check-hook and commit-check-range forms below pass none. The
+#   scope file is read by the commit-check-title form alone, as body.yml runs the check on a pull
+#   request's title (#106).
 # - scripts/freeze-time.ps1 takes hours. Its reference names load-harness-lib.ps1, which a form
 #   runs, so the measurement does not list it. Its timing runs are measured nowhere; its setup and
 #   cleanup through the library are, by the freeze-time-cleanup form below.
@@ -36,6 +37,10 @@
         @{ Name = 'commit-check-selftest'; From = 'tools'; Script = 'commit-check.ps1'; Args = @('-SelfTest') }
         @{ Name = 'commit-check-hook'; From = 'tools'; Script = 'commit-check.ps1'; Args = @('{headmsg}') }
         @{ Name = 'commit-check-range'; From = 'tools'; Script = 'commit-check.ps1'; Args = @('-Range', 'HEAD~20..HEAD', '-RequireCommits') }
+        # body.yml runs it on the pull request's title, with -ScopeFile (#106); a clone has no pull
+        # request, so the title is fixed. Its scope is one commit-scopes.txt does not list, so the
+        # refusal prints the listed scopes, and a change to how the scope file is read shows.
+        @{ Name = 'commit-check-title'; From = 'tools'; Script = 'commit-check.ps1'; Args = @('-ScopeFile', 'commit-scopes.txt', '-Title', '🔧 chore(nope): measure the title check') }
         # .githooks/pre-commit runs these lints on the staged files, which no form reads (above).
         @{ Name = 'markdown-check-selftest'; From = 'tools'; Script = 'markdown-check.ps1'; Args = @('-SelfTest') }
         @{ Name = 'comment-line-check-selftest'; From = 'tools'; Script = 'comment-line-check.ps1'; Args = @('-SelfTest') }
