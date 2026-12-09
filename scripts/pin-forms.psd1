@@ -44,7 +44,10 @@
         @{ Name = 'help-check-selftest'; From = 'tools'; Script = 'help-check.ps1'; Args = @('-SelfTest') }
         @{ Name = 'strict-list-check-selftest'; From = 'tools'; Script = 'strict-list-check.ps1'; Args = @('-SelfTest') }
         # Every tracked Markdown file in place of the staged ones, with no -MaxLineLength, so line
-        # length is not read: at pre-commit's 100, 112 lines in 8 files failed on 2026-12-09,
+        # length is not read here. The length rule pre-commit runs with -MaxLineLength 100 is held
+        # by markdown-check-selftest above, whose cases fail a prose line over a limit, pass one at
+        # it and refuse a limit of 0. At 100 this run would also fail the long lines of files no
+        # commit stages, which pre-commit never reads: 112 lines in 8 files on 2026-12-09,
         # README.md and the warheads docs the most. A clone's vendor/grado-factorio-tools holds
         # scripts/ alone, so each link into the submodule's docs/ fails at both pins;
         # `git grep -E '\]\([^)]*grado-factorio-tools/docs/' -- '*.md'` lists them, 9 on
