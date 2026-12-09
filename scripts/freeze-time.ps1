@@ -62,8 +62,9 @@
 .PARAMETER Logs
     Session logs kept from earlier runs, as paths or wildcards: the table is made from them, and no
     game is run. The value is split on commas, so -Logs a,b reads two paths under -File too, and a
-    path holding a comma cannot be given. It is an error if no log matches, if the logs disagree on
-    AFTER, or if their names, as -LogDirectory gives them, mix headless and windowed sessions.
+    path holding a comma cannot be given. It is an error if -Logs names no log once split, as -Logs
+    ',' or -Logs '' does, if no log matches, if the logs disagree on AFTER, or if their names, as
+    -LogDirectory gives them, mix headless and windowed sessions.
 
 .EXAMPLE
     pwsh -File scripts/freeze-time.ps1 -Sessions 3
@@ -89,6 +90,10 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 # Under pwsh -File, -Logs a,b arrives as one string.
 $Logs = @($Logs -split ',' | Where-Object { $_ })
+# Given but empty, -Logs would fall through to the branch that runs the game.
+if ($PSBoundParameters.ContainsKey('Logs') -and -not $Logs) {
+    throw "-Logs '$($PSBoundParameters['Logs'] -join ',')' names no log once split on commas"
+}
 [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::InvariantCulture
 $root = Split-Path $PSScriptRoot -Parent
 $exe = @{ '2.0' = $Factorio20Exe; '2.1' = $env:FACTORIO_EXE }
