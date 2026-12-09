@@ -3,7 +3,7 @@
 # script's header (grado-factorio-tools#247). It reads this file from its clones of GitHub's main,
 # so a change here measures nothing until it is merged.
 #
-# One form for each way .githooks/ and .github/workflows/ run a tools script, but two kinds named
+# One form for each way .githooks/ and .github/workflows/ run a tools script, but the runs listed
 # below; the -SelfTest of each tools script they run, of the load harness's scripts, of
 # locale-check.ps1 and of pin-measure.ps1 (grado-factorio-tools#318, ruling 3); and each script of
 # this repository's own that reaches into vendor/, but one (#103). What has no form:
