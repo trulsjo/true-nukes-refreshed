@@ -3,22 +3,24 @@
 # script's header (grado-factorio-tools#247). It reads this file from its clones of GitHub's main,
 # so a change here measures nothing until it is merged.
 #
-# One form for each way .githooks/commit-msg and .github/workflows/check.yml run commit-check.ps1,
-# the -SelfTest of commit-check.ps1, of the load harness's scripts and of pin-measure.ps1
-# (grado-factorio-tools#318, ruling 3), and each script of this repository's own that reaches into
-# vendor/, but one. The other tools scripts .githooks/ and .github/workflows/ run have no form,
-# neither run as they run them nor -SelfTest: markdown-check.ps1, comment-line-check.ps1,
-# param-check.ps1, variable-case-check.ps1, help-check.ps1, strict-list-check.ps1, follow-pin.ps1,
-# line-cite-check.ps1, cited-commit-check.ps1, pr-body-check.ps1 and the eight session hooks. The
-# one script of this repository's own:
+# One form for each way .githooks/ and .github/workflows/ run a tools script, but two kinds named
+# below; the -SelfTest of each tools script they run, of the load harness's scripts, of
+# locale-check.ps1 and of pin-measure.ps1 (grado-factorio-tools#318, ruling 3); and each script of
+# this repository's own that reaches into vendor/, but one (#103). What has no form:
+# - .githooks/pre-commit's runs over the staged files. A clone's index matches HEAD, so such a run
+#   reads nothing. Its lints have their -SelfTest forms, markdown-check.ps1 an -All form too, and
+#   the four script lints the forms of check.yml's runs of them (Truls at triage on #103).
+# - follow-pin.ps1 as the post-checkout, post-merge and post-rewrite hooks run it, on a checkout's
+#   submodule, which a clone has not initialised. Its -SelfTest form stands for it.
 # - scripts/freeze-time.ps1 takes hours. Its reference names load-harness-lib.ps1, which a form
 #   runs, so the measurement does not list it. Its timing runs are measured nowhere; its setup and
 #   cleanup through the library are, by the freeze-time-cleanup form below.
 # The windowed probes of scripts/port-probe.ps1 must run alone (docs/agents/checks.md), so its
 # form runs the headless basic.
-# Four forms start the game. They and harness-lib, which reads the install's data folder, need
-# FACTORIO_EXE set to the pinned 2.1.24 install (CLAUDE.md, Checks): unset, the harness falls back
-# to the Steam path without a word. freeze-time-cleanup needs it too, and stops if it is unset.
+# Five forms start the game, each saying so in its comment. They and harness-lib, which reads the
+# install's data folder, need FACTORIO_EXE set to the pinned 2.1.24 install (CLAUDE.md, Checks):
+# unset, the harness falls back to the Steam path without a word. freeze-time-cleanup needs it too,
+# and stops if it is unset.
 @{
     Forms = @(
         # .githooks/commit-msg hands it the message file. check.yml runs it over the event's range,
@@ -28,6 +30,55 @@
         @{ Name = 'commit-check-selftest'; From = 'tools'; Script = 'commit-check.ps1'; Args = @('-SelfTest') }
         @{ Name = 'commit-check-hook'; From = 'tools'; Script = 'commit-check.ps1'; Args = @('{headmsg}') }
         @{ Name = 'commit-check-range'; From = 'tools'; Script = 'commit-check.ps1'; Args = @('-Range', 'HEAD~20..HEAD', '-RequireCommits') }
+        # .githooks/pre-commit runs these lints on the staged files, which no form reads (above).
+        @{ Name = 'markdown-check-selftest'; From = 'tools'; Script = 'markdown-check.ps1'; Args = @('-SelfTest') }
+        @{ Name = 'comment-line-check-selftest'; From = 'tools'; Script = 'comment-line-check.ps1'; Args = @('-SelfTest') }
+        @{ Name = 'param-check-selftest'; From = 'tools'; Script = 'param-check.ps1'; Args = @('-SelfTest') }
+        @{ Name = 'variable-case-check-selftest'; From = 'tools'; Script = 'variable-case-check.ps1'; Args = @('-SelfTest') }
+        @{ Name = 'help-check-selftest'; From = 'tools'; Script = 'help-check.ps1'; Args = @('-SelfTest') }
+        @{ Name = 'strict-list-check-selftest'; From = 'tools'; Script = 'strict-list-check.ps1'; Args = @('-SelfTest') }
+        # Every tracked Markdown file in place of the staged ones, with no -MaxLineLength, so line
+        # length is not read: at pre-commit's 100, 112 lines in 8 files failed on 2026-12-09,
+        # README.md and the warheads docs the most. A clone's vendor/grado-factorio-tools holds
+        # scripts/ alone, so each link into the submodule's docs/ fails at both pins;
+        # `git grep -E '\]\([^)]*grado-factorio-tools/docs/' -- '*.md'` lists them, 9 on
+        # 2026-12-09.
+        @{ Name = 'markdown-check-all'; From = 'tools'; Script = 'markdown-check.ps1'; Args = @('-All') }
+        # check.yml's runs over scripts/. load-check-shotgun-items makes them too, in a game run.
+        @{ Name = 'help-check-path'; From = 'tools'; Script = 'help-check.ps1'; Args = @('-Path', 'scripts') }
+        @{ Name = 'strict-list-check-path'; From = 'tools'; Script = 'strict-list-check.ps1'; Args = @('-Path', 'scripts') }
+        # check.yml runs both on each folder under scripts/ that holds a *.ps1, found as the step
+        # runs (#104). A form takes fixed arguments, so these name the two such folders on
+        # 2026-12-09; a folder added later is read by the step and by no form.
+        @{ Name = 'param-check-scripts'; From = 'tools'; Script = 'param-check.ps1'; Args = @('scripts') }
+        @{ Name = 'param-check-scripts-tests'; From = 'tools'; Script = 'param-check.ps1'; Args = @('scripts/tests') }
+        @{ Name = 'variable-case-check-scripts'; From = 'tools'; Script = 'variable-case-check.ps1'; Args = @('scripts') }
+        @{ Name = 'variable-case-check-scripts-tests'; From = 'tools'; Script = 'variable-case-check.ps1'; Args = @('scripts/tests') }
+        # The post-checkout, post-merge and post-rewrite hooks run it on the checkout (above).
+        @{ Name = 'follow-pin-selftest'; From = 'tools'; Script = 'follow-pin.ps1'; Args = @('-SelfTest') }
+        # check.yml runs both on the whole tree, with the arguments its steps give.
+        @{ Name = 'line-cite-check-selftest'; From = 'tools'; Script = 'line-cite-check.ps1'; Args = @('-SelfTest') }
+        @{ Name = 'line-cite-check-tree'; From = 'tools'; Script = 'line-cite-check.ps1'; Args = @('-Foreign', '\.lua:\d+: attempt to ', '-MinCitations', '2') }
+        @{ Name = 'cited-commit-check-selftest'; From = 'tools'; Script = 'cited-commit-check.ps1'; Args = @('-SelfTest') }
+        @{ Name = 'cited-commit-check-tree'; From = 'tools'; Script = 'cited-commit-check.ps1'; Args = @() }
+        # body.yml runs it on a pull request's body. The body form runs once for each of the last
+        # two merged pull requests, as realistic-fusion-refreshed's does: each body is one more run
+        # at each pin.
+        @{ Name = 'pr-body-check-selftest'; From = 'tools'; Script = 'pr-body-check.ps1'; Args = @('-SelfTest') }
+        @{ Name = 'pr-body-check-body'; From = 'tools'; Script = 'pr-body-check.ps1'; Args = @('-Body', '{prbody:last-merged:2}') }
+        # The eight session hooks .claude/settings.json wires, each against that file, as
+        # check.yml's step runs them; each form is both that run and the hook's -SelfTest.
+        @{ Name = 'ask-before-download-selftest'; From = 'tools'; Script = 'ask-before-download.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
+        @{ Name = 'refuse-python-heredoc-selftest'; From = 'tools'; Script = 'refuse-python-heredoc.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
+        @{ Name = 'refuse-backtick-substitution-selftest'; From = 'tools'; Script = 'refuse-backtick-substitution.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
+        @{ Name = 'refuse-hanging-bash-selftest'; From = 'tools'; Script = 'refuse-hanging-bash.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
+        @{ Name = 'refuse-git-hook-skip-selftest'; From = 'tools'; Script = 'refuse-git-hook-skip.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
+        @{ Name = 'refuse-git-discard-selftest'; From = 'tools'; Script = 'refuse-git-discard.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
+        @{ Name = 'refuse-pr-body-selftest'; From = 'tools'; Script = 'refuse-pr-body.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
+        @{ Name = 'warn-skipped-install-selftest'; From = 'tools'; Script = 'warn-skipped-install.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
+        # load-check.ps1 runs it, so load-check-shotgun-items runs it as load-check.ps1 does; this
+        # is its -SelfTest, which builds a small mod of its own. Starts the game.
+        @{ Name = 'locale-check-selftest'; From = 'tools'; Script = 'locale-check.ps1'; Args = @('-SelfTest') }
         # scripts/load-check.ps1 and scripts/tests/recipe-category.ps1 run it. Starts the game.
         @{ Name = 'load-harness-selftest'; From = 'tools'; Script = 'load-harness.ps1'; Args = @('-SelfTest') }
         # load-harness-lib.ps1 has no -SelfTest. Run as a file it only defines its functions and
