@@ -3,14 +3,14 @@
     Checks scripts/freeze-time.ps1's reading of a session log, on made-up logs, without the game.
 
 .DESCRIPTION
-    One log has a known freeze: each blast's window must start at the hit tick and hold AFTER
-    ticks, so the creation tick before the hit, made slow here, must count nowhere. Two such logs
-    joined by a comma in one -Logs value must be read as two sessions. Another log lacks its second
-    blast, and a third stops inside that blast's window: the script must stop on each without
-    printing a table (#33). So must -Logs when it names no log, as ',' does, when its wildcard
-    matches no log, when the logs disagree on AFTER, or when their names mix headless and windowed
-    sessions. The free memory a kept log records is printed, and a log without it says so.
-    Measuring it needs a real session.
+    One log has a known freeze: each blast's window must start at the hit tick and hold AFTER ticks,
+    so the creation tick before the hit, made slow here, must count nowhere. Two such logs joined by
+    a comma in one -Logs value must be read as two sessions. Another log lacks its second blast, and
+    a third stops inside that blast's window: the script must stop on each without printing a table
+    (#33). So must -Logs when it names no log, as ',' does, when its wildcard matches no log, when
+    the logs disagree on AFTER, or when their names mix headless and windowed sessions. The free
+    memory a kept log records is printed, and a log without it says so. Measuring it needs a real
+    session.
 
 .EXAMPLE
     pwsh -File scripts/tests/freeze-time.ps1
