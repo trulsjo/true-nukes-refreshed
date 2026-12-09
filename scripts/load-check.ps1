@@ -9,7 +9,8 @@
     Before the game starts, the shared strict-list-check.ps1 stops the run if a strict-mode script
     under scripts/ reads .Count off a command result not wrapped in @(), or .Id or .Name off any
     command result. Then the shared help-check.ps1, which stops it if PowerShell cannot read a
-    script's comment-based help under scripts/, or a script there does not parse. Then
+    script's comment-based help under scripts/, if a #Requires line straight after a help block's
+    closing line is read as help text, or if a script there does not parse. Then
     tests/harness-lib.ps1, which stops it if three of the shared library's functions,
     New-LoadHarness, Write-HarnessModList and Remove-LoadHarness, do not build, list and remove a
     harness for the three mods.
