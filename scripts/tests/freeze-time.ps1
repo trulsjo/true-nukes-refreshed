@@ -7,7 +7,8 @@
     ticks, so the creation tick before the hit, made slow here, must count nowhere. Two such logs
     joined by a comma in one -Logs value must be read as two sessions. Another log lacks its second
     blast, and a third stops inside that blast's window: the script must stop on
-    each without printing a table (#33). So must -Logs when its wildcard matches no log, when the
+    each without printing a table (#33). So must -Logs ',', which names no log, when its wildcard
+    matches no log, when the
     logs disagree on AFTER, or when their names mix headless and windowed sessions. The free memory
     a kept log records is printed, and a log without it says so. Measuring it needs a real session.
 
@@ -101,6 +102,14 @@ try {
     Check ($code -ne 0) "a wildcard matching no log exits non-zero (exit $code)"
     Check ($out -match 'No log matches' -and $out -match 'nothing-\*\.log') "the message says no log matches, and names the wildcard"
     Check ($out -notmatch '\| Version') "no table is printed"
+
+    # A -Logs that splits to nothing must stop before the branch that runs the game. Should it
+    # reach that branch, the 2.0 install it names is no file, so it stops there, starting nothing.
+    $none = Join-Path $dir 'no-factorio/factorio.exe'
+    $out = & pwsh -NoProfile -File $script -Logs ',' -Factorio20Exe $none 2>&1 | Out-String
+    $code = $LASTEXITCODE
+    Check ($code -eq 1) "-Logs ',' exits 1 (exit $code)"
+    Check ($out -match "names no log once split" -and $out -notmatch 'No Factorio') "-Logs ',' is refused as naming no log, before the game's install is looked for"
 
     $short = Join-Path $dir 'after'
     New-Item -ItemType Directory $short | Out-Null
