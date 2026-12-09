@@ -15,6 +15,9 @@
 # - check.yml's param-check.ps1 and variable-case-check.ps1 on a folder of scripts/ that no form
 #   names. The step finds its folders as it runs, and a form's arguments are fixed, so a new folder
 #   holding a *.ps1 needs its two forms added by hand (#104).
+# - commit-check.ps1 with -ScopeFile naming commit-scopes.txt, as .githooks/commit-msg and
+#   check.yml both run it. The commit-check-hook and commit-check-range forms below pass none, so
+#   no form reads the scope file, and a change to how the check reads one is measured nowhere.
 # - scripts/freeze-time.ps1 takes hours. Its reference names load-harness-lib.ps1, which a form
 #   runs, so the measurement does not list it. Its timing runs are measured nowhere; its setup and
 #   cleanup through the library are, by the freeze-time-cleanup form below.
