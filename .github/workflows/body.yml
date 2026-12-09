@@ -8,7 +8,9 @@
 # The pull request's title, by the shared commit-check.ps1 -Title against commit-scopes.txt (#106),
 # on the same triggers, so a title edited on GitHub is checked again. The title reaches the script
 # through the environment too: it is text anyone opening a pull request writes, and may hold `$`,
-# quotes or backticks. Its step runs after a failed body check, so each failure is reported.
+# quotes or backticks. Its step runs after a failed body check, so each failure is reported. The
+# check passes, unread, a title opening `Merge `, `Revert "`, `fixup! `, `squash! ` or `amend! `,
+# subjects it takes for git's own; GitHub's Revert button writes a title of the second kind.
 #
 # A workflow of its own, not a job of check.yml: there, an edit started a run on the same head with
 # check.yml's own job skipped, and `gh pr checks` then showed `check` as skipping in place of the
