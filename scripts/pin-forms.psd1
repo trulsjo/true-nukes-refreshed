@@ -3,9 +3,14 @@
 # script's header (grado-factorio-tools#247). It reads this file from its clones of GitHub's main,
 # so a change here measures nothing until it is merged.
 #
-# One form for each way .githooks/ and .github/workflows/check.yml run a tools script, the
-# -SelfTest of every tools script this repository runs or loads (grado-factorio-tools#318, ruling
-# 3), and each script of this repository's own that reaches into vendor/, but one:
+# One form for each way .githooks/commit-msg and .github/workflows/check.yml run commit-check.ps1,
+# the -SelfTest of commit-check.ps1, of the load harness's scripts and of pin-measure.ps1
+# (grado-factorio-tools#318, ruling 3), and each script of this repository's own that reaches into
+# vendor/, but one. The other tools scripts .githooks/ and .github/workflows/ run have no form,
+# neither run as they run them nor -SelfTest: markdown-check.ps1, comment-line-check.ps1,
+# param-check.ps1, variable-case-check.ps1, help-check.ps1, strict-list-check.ps1, follow-pin.ps1,
+# line-cite-check.ps1, cited-commit-check.ps1, pr-body-check.ps1 and the eight session hooks. The
+# one script of this repository's own:
 # - scripts/freeze-time.ps1 takes hours. Its reference names load-harness-lib.ps1, which a form
 #   runs, so the measurement does not list it. Its timing runs are measured nowhere; its setup and
 #   cleanup through the library are, by the freeze-time-cleanup form below.
