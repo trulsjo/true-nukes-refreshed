@@ -304,8 +304,9 @@ pack and whose prerequisites are all researched. What follows:
 - These technologies keep their `unit` table as well as the trigger (for example
   `compact-full-fission-weapons`' `unit = {count = 1, ingredients = {}, time = 1}`). The 2.1 API
   says only that each is mandatory when the other is missing; which one the game uses when both
-  are set was not checked here. The `testsite` and `testsite15` probes check that detonating
-  researches the technology.
+  are set was not checked here. The `testsite` probe (`scripts/port-probe/control.lua`) checks
+  that a 20 t detonation researches `atomic-bomb`; `testsite15` checks only that the 15 kt
+  detonation happens, and names no technology.
 
 The port changed only the recipe `categories` and the test site's `result_inventory_size`
 (1 to 2) so the site accepts warheads on 2.1 (`CLAUDE.md`, #23/#24), and the stray `1` in the
