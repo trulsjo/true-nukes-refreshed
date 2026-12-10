@@ -247,14 +247,15 @@ are made:
 - **Radiation clouds:** `dangerous-radiation-cloud` and `lingering-radiation-cloud` in
   `true-nukes-refreshed/prototypes/nukes/data-radiation.lua` are deep copies of base
   `poison-cloud` with fixed durations (60 and 300 seconds). Base `poison-cloud` has the same
-  radius (11), damage (8 poison) and cooldown (30) in 1.1.110 and 2.1.24. The only change is
-  `emissions_per_second` becoming a table (Continued). **Verified.**
+  radius (11), damage (8 poison) and cooldown (30) in 1.1.110 and 2.1.24. Their definitions are
+  unchanged from the original. **Verified.**
 - **Radiation ticking:** `radiation-cloud`
   (`true-nukes-refreshed/MushroomCloudInBuilt/radiation_noise.lua`), which the fallout also
   makes, is a `smoke-with-trigger` lasting 120 seconds that plays the ticking sound. It differs
   from the original only in its `__true-nukes-refreshed__` file paths. **Verified.**
 - **Pollution:** `surface.pollute` under `nukes-cause-pollution` is unchanged. **Verified.**
-- **Fires:** `nuclear-fire` is unchanged; `thermobaric-wave-fire`, which nuclear blasts also
+- **Fires:** `nuclear-fire` changed only in `emissions_per_second` becoming a table, the 2.x form
+  of the same 0.005 pollution (Continued); `thermobaric-wave-fire`, which nuclear blasts also
   light on crater water tiles and as `nuke-random-fires`, changed a lot (finding 9).
 
 What *is* lost over time is migration, not a feature: the water-filling state and
