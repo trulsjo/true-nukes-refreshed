@@ -64,7 +64,7 @@ Each finding is marked:
 | 3 | The crater tiles' own edge transitions are dropped | Continued | Inferred, look needs a run |
 | 4 | An offshore pump on a dry crater pumps nothing | 2.0 API | Inferred |
 | 5 | Placing crater tiles now erases hidden tiles under them | 2.0 API | Inferred, no effect |
-| 6 | Water refilling unchanged, and the only change over time | none | Verified |
+| 6 | Water refilling unchanged, and the only change to a crater over time | none | Verified |
 | 7 | Nuclear tests: progress, counts and two-test research gone | Continued | Verified |
 | 8 | `multi-force-500t` can no longer unlock | Continued | Verified |
 | 9 | `thermobaric-wave-fire`: 30 times the damage, 10 times the life | Continued | Verified |
@@ -214,7 +214,7 @@ land, so no player-facing effect was found.
 
 ## Craters over time
 
-### 6. Water refilling over time is unchanged, and is the only change over time
+### 6. Water refilling is unchanged, and is the only change to a crater over time
 
 **Verified.** In all three versions the only thing that changes a crater after the blast is
 water:
@@ -249,6 +249,10 @@ are made:
   `poison-cloud` with fixed durations (60 and 300 seconds). Base `poison-cloud` has the same
   radius (11), damage (8 poison) and cooldown (30) in 1.1.110 and 2.1.24. The only change is
   `emissions_per_second` becoming a table (Continued). **Verified.**
+- **Radiation ticking:** `radiation-cloud`
+  (`true-nukes-refreshed/MushroomCloudInBuilt/radiation_noise.lua`), which the fallout also
+  makes, is a `smoke-with-trigger` lasting 120 seconds that plays the ticking sound. It differs
+  from the original only in its `__true-nukes-refreshed__` file paths. **Verified.**
 - **Pollution:** `surface.pollute` under `nukes-cause-pollution` is unchanged. **Verified.**
 - **Fires:** `nuclear-fire` is unchanged; `thermobaric-wave-fire`, which nuclear blasts also
   light on crater water tiles and as `nuke-random-fires`, changed a lot (finding 9).
