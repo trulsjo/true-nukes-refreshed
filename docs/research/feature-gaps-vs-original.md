@@ -125,7 +125,7 @@ In 1.1 the landfill item may be placed on any tile without the `ground-tile` lay
 `tile_condition` in 1.1 ([1.1.110 ItemPrototype][api11-item]). The crater tiles carry
 `water-tile` and not `ground-tile`, so they took landfill. The original's tile file says this is
 on purpose: "Having water-tile prevents placing paths, ground-tile prevents placing landfill"
-([original `data-nuke-terrain.lua` L165][o-terrain-165]).
+([original `data-nuke-terrain.lua` L162, L266][o-terrain-162]).
 
 From 2.0 the landfill item also has a whitelist of tile names:
 `tile_condition = {"water", "deepwater", "water-green", "deepwater-green", "water-shallow",
@@ -407,7 +407,7 @@ which it does not mention:
 [o-repo]: https://github.com/More-Wrong/Factorio-True-Nukes
 [fd]: https://github.com/wube/factorio-data
 [api11-item]: https://lua-api.factorio.com/1.1.110/prototypes/ItemPrototype.html#place_as_tile
-[o-terrain-165]: https://github.com/More-Wrong/Factorio-True-Nukes/blob/f36c89b0ce88e7aaeec52597a24a89596d0a92e1/True-Nukes_0.3.33/prototypes/nukes/data-nuke-terrain.lua#L165
+[o-terrain-162]: https://github.com/More-Wrong/Factorio-True-Nukes/blob/f36c89b0ce88e7aaeec52597a24a89596d0a92e1/True-Nukes_0.3.33/prototypes/nukes/data-nuke-terrain.lua#L162
 [o-terrain-175]: https://github.com/More-Wrong/Factorio-True-Nukes/blob/f36c89b0ce88e7aaeec52597a24a89596d0a92e1/True-Nukes_0.3.33/prototypes/nukes/data-nuke-terrain.lua#L175
 [o-terrain-192]: https://github.com/More-Wrong/Factorio-True-Nukes/blob/f36c89b0ce88e7aaeec52597a24a89596d0a92e1/True-Nukes_0.3.33/prototypes/nukes/data-nuke-terrain.lua#L192
 [o-terrain-277]: https://github.com/More-Wrong/Factorio-True-Nukes/blob/f36c89b0ce88e7aaeec52597a24a89596d0a92e1/True-Nukes_0.3.33/prototypes/nukes/data-nuke-terrain.lua#L277
