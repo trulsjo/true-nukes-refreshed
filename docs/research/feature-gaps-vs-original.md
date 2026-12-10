@@ -250,7 +250,9 @@ What *is* lost over time is migration, not a feature: the water-filling state an
 
 ### 7. Nuclear tests: progress, counts and two-test research gone
 
-**Verified,** 1.1 to Continued (`67db808`, "RESEARCH SYSTEM IS BACK BOIS").
+**Verified,** 1.1 to Continued: the research triggers from `718db06`, "Re-enable nuclear boom
+research with code inspiration from azrogers", and the test system's rewrite in `67db808`, whose
+changelog entry says "RESEARCH SYSTEM IS BACK BOIS".
 
 In 1.1 ([`nuclear-test-system.lua`][o-test]) each detonation at a test site added one to
 `global.nuclearTests[force][test-pack]`, and `reevaluateResearch` set `force.research_progress`
