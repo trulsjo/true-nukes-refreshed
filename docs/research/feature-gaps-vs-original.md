@@ -199,7 +199,7 @@ tests against the `water-tile` layer (factorio-data `1.1.110`,
 on the edge of an empty crater tile and pump water. In 2.1 the pump takes its fluid from the
 tile under its `fluid_source_offset` (`OffshorePumpPrototype` has no fluid of its own;
 `TilePrototype.fluid`), and placement is by `tile_buildability_rules` on `water_tile` (2.1.24
-`data/base/prototypes/entity/entities.lua` line 1924). The empty crater tiles are copies of
+`data/base/prototypes/entity/entities.lua` line 1928). The empty crater tiles are copies of
 `nuclear-ground` and have no `fluid`. The fill tiles copy `water-mud` and `water`, which have
 `fluid = "water"`. So a pump on dry crater can probably still be built but gets nothing. This is
 likely closer to sense than the 1.1 quirk.
@@ -295,8 +295,9 @@ pack and whose prerequisites are all researched. What follows:
   prerequisites. Whether the engine's `craft-item` trigger counts a craft made before the
   technology is available **needs a run**.
 - **`compact-full-fission-weapons` needs one test, not two,** when the californium path exists.
-  In 1.1 it took a 15 kt (or 1 kt) test pack *and* a 20 t-3 pack. Continued assigns
-  `research_trigger` three times in a row, so the 20 t-3 one wins
+  In 1.1 it took a 15 kt (or 1 kt) test pack *and* a 20 t-3 pack. Continued sets
+  `research_trigger` from the 15 kt pack or, failing that, the 1 kt pack (an `if`/`elseif`),
+  then sets it again from the 20 t-3 pack, so the 20 t-3 one wins
   ([Continued L420, L424, L433][c-tech-420]). The 1.1 "both" cannot be expressed as one
   `craft-item` trigger.
 - These technologies keep their `unit` table as well as the trigger (for example
