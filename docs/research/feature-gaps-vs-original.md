@@ -71,7 +71,8 @@ Each finding is marked:
 | 10 | Thermobaric warheads do more damage | Continued | Verified |
 | 11 | The nuclear test site lost its fire resistance | Continued | Verified |
 | 12 | The blast flash shrinks instead of fading | Continued | Verified code, look needs a run |
-| 13 | Port changes that differ from the original on purpose | this port | Verified |
+| 13 | The mod's recipes no longer take productivity modules | 2.0 API | Verified data, inferred |
+| 14 | Port changes that differ from the original on purpose | this port | Verified |
 
 ## Craters when they are made
 
@@ -359,7 +360,39 @@ sets its scale instead: `flashBase.scale = math.max(1 - ftProgress, 0.001)`
 2.1.24, so the change is not forced by the API. The other `rendering.set_*` calls were turned
 into the equivalent 2.x properties.
 
-### 13. Port changes that differ from the original on purpose
+### 13. Productivity modules no longer work on the mod's own recipes
+
+**Verified** in the data, 1.1 to Continued (the 2.0 API); the effect on play is **inferred**.
+
+In 1.1 a productivity module could only be used on recipes in its `limitation` list (base
+`productivity_module_limitation()`, factorio-data `1.1.110`, `base/prototypes/item.lua` line 3,
+used at lines 2201, 2222 and 2243), and the mod added its recipes to that list for every
+productivity module: `californium-processing` and `advanced-californium-processing` when
+californium is the small-boom material; `tritium-breeder-fuel-cell`,
+`advanced-tritium-breeder-fuel-cell`, `tritium-extraction` and `advanced-tritium-extraction` when
+tritium is the fusion material; and always `advanced-kovarex-enrichment-process`, `FOGBANK` and
+`neutron-reflector`.
+
+The port keeps that code unchanged (the two `productivity-module` blocks near the end of
+`true-nukes-refreshed/prototypes/nukes/data-nukes-intermediate.lua`). In 2.x a module has no
+`limitation`: the 2.1.24 `prototype-api.json` lists none on `ModulePrototype`, and a recipe takes
+productivity only when it sets `RecipePrototype.allow_productivity`, which defaults to `false`.
+The loop checks `.limitation` first, so on 2.1 it does nothing, without an error, and no recipe
+in `true-nukes-refreshed/` or `warheads-refreshed/` sets `allow_productivity`. So none of the
+nine recipes takes a productivity module, where in 1.1 all that exist did.
+
+Options, not a choice:
+
+- **Set `allow_productivity = true` on each of the nine recipes that exists.** This restores 1.1's
+  behaviour. Neither version marks a catalyst on `advanced-kovarex-enrichment-process` (20
+  uranium-235 in, 21 out, as in base kovarex), so productivity there multiplies the whole output,
+  as it did in 1.1. 2.x can exclude the catalyst with `ignored_by_productivity`, as base
+  `kovarex-enrichment-process` does (2.1.24 `data/base/prototypes/recipe.lua` lines 2579-2584);
+  doing so would differ from 1.1.
+- **Leave it.** The recipes stay without productivity, a quiet change from 1.1, and the dead loop
+  stays as Continued has it.
+
+### 14. Port changes that differ from the original on purpose
 
 **Verified,** this port; each fixes behaviour the original had. The 0.3.37 changelog
 (`true-nukes-refreshed/changelog.txt`) lists all but the `destroy-everything` one (`853fdee`),
