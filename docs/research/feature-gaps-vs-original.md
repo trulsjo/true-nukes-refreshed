@@ -61,7 +61,7 @@ Each finding is marked:
 |---|---|---|---|
 | 1 | Crater shape, sizes per yield, boiling and chunk carving unchanged | none | Verified |
 | 2 | Landfill can no longer be placed on crater tiles | 2.0 API | Verified data, inferred |
-| 3 | The crater tiles' own edge transitions are dropped | Continued | Look needs a run |
+| 3 | The crater tiles' own edge transitions are dropped | Continued | Inferred, look needs a run |
 | 4 | An offshore pump on a dry crater pumps nothing | 2.0 API | Inferred |
 | 5 | Placing crater tiles now erases hidden tiles under them | 2.0 API | Inferred, no effect |
 | 6 | Water refilling unchanged, and the only change over time | none | Verified |
@@ -153,7 +153,8 @@ Options, not a choice:
 
 ### 3. The crater tiles' own edge transitions are dropped
 
-**Verified** in the data; how the craters look as a result **needs a run with graphics**.
+**Verified** that the data sets properties 2.1's `TilePrototype` does not have; **inferred** that
+the game ignores them; how the craters look as a result **needs a run with graphics**.
 
 In 1.1 the shallow, crater and rim tiles set `transitions` to the mod's own water-style
 transition lists ([L175][o-terrain-175], [L192][o-terrain-192], [L277][o-terrain-277]); the
@@ -163,9 +164,17 @@ original README says the rim's raised look depends on that "tile-transition magi
 `TilePrototype` property: `transition` and `empty_transitions` belong to `TileTransitionsVariants`,
 under `variants` (the 2.1.24 `prototype-api.json` lists `transitions` but not `transition` or
 `empty_transitions` on `TilePrototype`; base `nuclear-ground` puts `transition` inside `variants`,
-`data/base/prototypes/tile/tiles.lua` line 1945). Unknown properties are not an error, so the
-assignments are silently ignored. All three `empty_transitions` lines also set it on
-`nuclear_shallow`, not on the tile each block builds.
+`data/base/prototypes/tile/tiles.lua` line 1945). **Inferred:** the game does not read them. They
+do not stop the load, as the port loads on 2.1.24 with them set (`CLAUDE.md`, *State*), but no
+source here shows how the game treats a property its prototype does not have. All three
+`empty_transitions` lines also set it on `nuclear_shallow`, not on the tile each block builds.
+
+The property 1.1 used is still there: the 2.1.24 `TilePrototype` has a top-level `transitions`,
+an array of `TileTransitionsToTiles` (`to_tiles`, `transition_group` and the `TileTransitions`
+fields). So Continued renamed the assignments away from a property 2.x reads, to one it does
+not. The mod's 1.1 lists are arrays of tables with `to_tiles` and `transition_group`
+(`make_generic_transition_template` in the original's `data-nuke-terrain.lua`); whether the rest
+of each table fits 2.1's `TileTransitions` was not checked.
 
 The tiles are `table.deepcopy` of base `nuclear-ground`, so they keep its `transitions`
 (`nuclear_ground_transitions`, line 1954 of the same 2.1 file). Inferred: crater edges are drawn
@@ -174,7 +183,8 @@ raised. Separately, the tiles' `layer` values (8 to 10, rim 128, and sand set to
 kept, but in 2.0 `layer` became an offset within a `layer_group`, so the drawing order against
 base tiles may differ from 1.1. Whether either is visible needs a run.
 
-Making the old transitions work again is not a rename: the template code in
+Renaming the assignments back to `transitions` may not be enough to make the old transitions work
+again: the template code in
 `true-nukes-refreshed/prototypes/nukes/data-nuke-terrain.lua` still builds 1.1-shaped
 definitions (the high-resolution half commented out, the global `water_transition_group_id` and
 the 1.1 file paths), so it would need porting and a look in-game.
