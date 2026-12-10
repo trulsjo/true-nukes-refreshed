@@ -98,8 +98,10 @@ That covers:
   `on_chunk_generated` handler that carves craters into chunks generated later.
 
 The radii for each yield are the arguments passed in the `on_script_trigger_effect` handler in
-`true-nukes-refreshed/control.lua`, and that handler is unchanged apart from `game.active_mods`
-becoming `script.active_mods`. `true-nukes-refreshed/settings.lua` is identical in all three
+`true-nukes-refreshed/control.lua`, and that handler is unchanged apart from
+`global.nukeBuildings` becoming `storage.nukeBuildings`; the file's `game.active_mods` became
+`script.active_mods` in `optimisedChunkLoadHandler` and `atomic_weapon_hit`.
+`true-nukes-refreshed/settings.lua` is identical in all three
 versions (an empty diff), so every crater and scaledown setting carries over.
 
 Decoratives in the fireball: Continued renamed the rock decoratives in `decorativeMap`
