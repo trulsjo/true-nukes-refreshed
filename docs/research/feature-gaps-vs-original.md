@@ -250,9 +250,11 @@ What *is* lost over time is migration, not a feature: the water-filling state an
 
 ### 7. Nuclear tests: progress, counts and two-test research gone
 
-**Verified,** 1.1 to Continued: the research triggers from `718db06`, "Re-enable nuclear boom
-research with code inspiration from azrogers", and the test system's rewrite in `67db808`, whose
-changelog entry says "RESEARCH SYSTEM IS BACK BOIS".
+**Verified,** 1.1 to Continued: `eb507c0`, "Bare minimum for boot", gave the technologies
+`scripted` research triggers; `67db808`, "Version bump with fixes", replaced them with
+`craft-item` triggers and rewrote the test system (its changelog entry, 0.3.35, says "RESEARCH
+SYSTEM IS BACK BOIS"). Between them, `718db06` commented the scripted triggers out and restored
+the test packs as research ingredients, and `f0d29a9` put the scripted triggers back.
 
 In 1.1 ([`nuclear-test-system.lua`][o-test]) each detonation at a test site added one to
 `global.nuclearTests[force][test-pack]`, and `reevaluateResearch` set `force.research_progress`
