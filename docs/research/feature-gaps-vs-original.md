@@ -343,7 +343,9 @@ into the equivalent 2.x properties.
 
 ### 13. Port changes that differ from the original on purpose
 
-**Verified,** this port; each is in the 0.3.37 changelog and fixes behaviour the original had:
+**Verified,** this port; each fixes behaviour the original had. The 0.3.37 changelog
+(`true-nukes-refreshed/changelog.txt`) lists all but the `destroy-everything` one (`853fdee`),
+which it does not mention:
 
 - `damage_entity` (`true-nukes-refreshed/scripts/blast-system.lua`) cuts blast damage to a tenth
   for every 2.x rail type (`rail_types`), not only `straight-rail` and `curved-rail`, and checks
