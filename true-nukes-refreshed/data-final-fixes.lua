@@ -6,13 +6,13 @@ table.insert(water_tile_type_names, "nuclear-crater-shallow-fill")
 table.insert(water_tile_type_names, "nuclear-deep-shallow-fill")
 table.insert(water_tile_type_names, "nuclear-deep-fill")
 
--- Landfill goes on the crater tiles, as in 1.1, where it had no tile_condition (#112). With no
--- list, landfill already goes on every tile its place_as_tile.condition allows, and a list made
--- here would refuse all the others.
+-- Landfill goes on the crater tiles, as in 1.1, where it had no tile_condition (#112).
 local crater_tiles = {"nuclear-shallow", "nuclear-crater", "nuclear-deep", "nuclear-crater-shallow-fill",
   "nuclear-deep-shallow-fill", "nuclear-deep-fill"}
 local landfill = data.raw.item["landfill"]
 local landfill_tiles = landfill and landfill.place_as_tile and landfill.place_as_tile.tile_condition
+-- With no list, landfill already goes on every tile its place_as_tile.condition allows, as base's
+-- stone-brick and concrete do, which have none; a list made here would refuse all the others.
 if landfill_tiles then
   for _, name in pairs(crater_tiles) do
     local listed = false
