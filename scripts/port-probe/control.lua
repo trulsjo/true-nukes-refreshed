@@ -576,12 +576,12 @@ end
 -- probe makes, since on lab tiles the same blast left only nuclear-shallow. A disc of deepwater
 -- at the blast point, which the craters probe does not lay, gives nuclear-deep (#124). Of each
 -- crater kind the blast left, one tile takes landfill from the cursor, the character moved
--- beside it first, and another gets a landfill ghost, which construction robots from a roboport
--- beside the crater build. A pass also needs the character alive at the crater step,
--- nuclear-deep among the kinds, every one of those tiles to be landfill, each cursor build
--- allowed and its tile landfill right after it, and each ghost's landfill built by a robot over
--- a crater tile, not over water the crater filled to. The two deep fill kinds had no tile at the
--- crater step in the runs for #124, so only the row tests them.
+-- beside it first, and another, the one farthest from water, gets a landfill ghost, which
+-- construction robots from a roboport beside the crater build. A pass also needs the character
+-- alive at the crater step, nuclear-deep among the kinds, every one of those tiles to be
+-- landfill, each cursor build allowed and its tile landfill right after it, and each ghost's
+-- landfill built by a robot over a crater tile, not over water the crater filled to. The two deep
+-- fill kinds had no tile at the crater step in the runs for #124, so only the row tests them.
 probes.landfill = function()
   local targets = {}
   for _, name in pairs(fillable) do targets[#targets + 1] = {name = name, takes = true} end
@@ -635,8 +635,8 @@ probes.landfill = function()
       detonate("-atomic-20t", crater_at)
     end},
     -- Early, while water has filled little of the crater, so that robots reach each ghost before
-    -- its tile turns to water; the ghost on the tile nearest the roboport is the other half of
-    -- that.
+    -- its tile turns to water; the ghost on the tile farthest from water is the other half of
+    -- that (#126).
     {600, function()
       local lab = game.surfaces["tn-port-probe-landfill"]
       local p = game.players[1]
@@ -650,20 +650,36 @@ probes.landfill = function()
         position = s.find_non_colliding_position("storage-chest", port_at, 10, 1), force = "player"}
       chest.insert{name = "landfill", count = 50}
       say("roboport at", port_at.x, port_at.y, "storage chest", chest.valid)
-      -- Of each kind, the ghost goes on the tile nearest the roboport, which the robots reach
-      -- first, and the cursor's on another.
+      -- Of each kind, the ghost goes on the tile farthest from water, and the cursor's on another.
+      -- The crater's refill moves a tile a step towards water only from a higher neighbour. The
+      -- two kinds one step from water, nuclear-crater-shallow-fill and nuclear-shallow, are
+      -- pushed only by a tile at depth 0, the four of waterInCraterGoingOutDepth0Only
+      -- (true-nukes-refreshed/scripts/water-system.lua); the deeper kinds take more steps to turn
+      -- to water, so the same distance serves them (#126). The search is wider than the crater
+      -- area, for water just outside it.
+      local water_area = {{crater_area[1][1] - 20, crater_area[1][2] - 20},
+        {crater_area[2][1] + 20, crater_area[2][2] + 20}}
+      local water = s.find_tiles_filtered{area = water_area,
+        name = {"deepwater", "water", "water-shallow", "water-mud"}}
+      say("water tiles near the crater", #water)
       local cursor, ghosts = {}, {}
       for _, name in pairs(fillable) do
         local found = s.find_tiles_filtered{area = crater_area, name = name}
         say("crater", name, #found)
         if #found >= 2 then
-          local nearest, best = 1, math.huge
+          local farthest, farthest_d2 = 1, -1
           for i, tile in pairs(found) do
-            local d = (tile.position.x - port_at.x) ^ 2 + (tile.position.y - port_at.y) ^ 2
-            if d < best then nearest, best = i, d end
+            local d2 = math.huge
+            for _, w in pairs(water) do
+              local dw = (tile.position.x - w.position.x) ^ 2 + (tile.position.y - w.position.y) ^ 2
+              if dw < d2 then d2 = dw end
+            end
+            if d2 > farthest_d2 then farthest, farthest_d2 = i, d2 end
           end
-          ghosts[#ghosts + 1] = {name = name, position = found[nearest].position}
-          cursor[#cursor + 1] = {name = name, position = found[nearest == 1 and 2 or 1].position}
+          say("ghost on", name, "at", found[farthest].position.x, found[farthest].position.y,
+            "squared distance to water", farthest_d2)
+          ghosts[#ghosts + 1] = {name = name, position = found[farthest].position}
+          cursor[#cursor + 1] = {name = name, position = found[farthest == 1 and 2 or 1].position}
         end
       end
       storage.landfill_cursor, storage.landfill_ghosts = cursor, ghosts
