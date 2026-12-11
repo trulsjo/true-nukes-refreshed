@@ -137,8 +137,8 @@ runs behind this are on #32.
 `--test-scenario`, which gives the game a player and runs ticks. It passes on `PROBE RESULT PASS`.
 
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `big15`, `big2s15`,
-`big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `craters`, `globals`,
-`savedglobals`, `achieve`, `achievecheat` and `everything`. The comment above each in
+`big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `craters`, `landfill`,
+`globals`, `savedglobals`, `achieve`, `achievecheat` and `everything`. The comment above each in
 `scripts/port-probe/control.lua` says what it does and what it needs to pass.
 
 - `basic` is the one for startup settings. A hashtable cannot pass through `-File`, so `-Settings`

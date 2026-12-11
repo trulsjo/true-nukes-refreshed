@@ -145,14 +145,13 @@ shallow ring (`nuclear-shallow`) and the part-filled tiles (`nuclear-crater-shal
 `fastFill` and `slowFill` (`true-nukes-refreshed/scripts/water-system.lua`) is unchanged, but a
 landfill ghost can only have been placed on a tile that accepts landfill.
 
-Options, not a choice:
-
-- **Leave it.** Craters stay until water fills them, or until `clearAllCraters` turns them into
-  water. Matches Continued exactly.
-- **Append the six crater tiles to `data.raw.item.landfill.place_as_tile.tile_condition`** in a
-  data-stage file. A few lines, data only, no saved state; it would let a mod that rebuilds that
-  list later drop them again. It brings back the 1.1 behaviour and diverges from Continued, so it
-  is a change to offer upstream. Whether it meets the fix-or-keep rule is Truls's call.
+**Brought back by #112** (Truls's choice, 2026-12-11): `true-nukes-refreshed/data-final-fixes.lua`
+appends the six crater tiles to `data.raw.item.landfill.place_as_tile.tile_condition`, and
+changes nothing where the item, its `place_as_tile` or that list is missing. This diverges from
+Continued, so it is a change to offer upstream. A mod that rebuilds that list after this mod's
+`data-final-fixes.lua` drops them again. The port probe `landfill` places landfill from a
+player's cursor on each of the six tiles and on base `water`: on 2.1.24, every crater tile
+refused it before the change and took it after.
 
 ### 3. The crater tiles' own edge transitions are dropped
 
@@ -430,8 +429,8 @@ which it does not mention:
 - Whether the mod portal had a 1.1 release after 0.3.33 that is not on GitHub.
 - How the crater tiles look on 2.1: the dropped transitions, the tile `layer` order and the rim
   (finding 3); and the flash (finding 12). These need a run with graphics.
-- Whether landfill on crater tiles is refused in game as the data says (finding 2), and whether
-  a pump on dry crater builds and stays empty (finding 4).
+- Whether a pump on dry crater builds and stays empty (finding 4). Landfill on crater tiles
+  (finding 2) was checked in game later, for #112.
 - Which of `unit` and `research_trigger` the game uses when a technology has both, and whether a
   `craft-item` trigger counts a craft made before the technology is available (finding 7).
 - Whether Continued's damage and lifetime changes (findings 9 to 11) were meant.

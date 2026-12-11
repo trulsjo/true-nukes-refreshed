@@ -566,6 +566,45 @@ probes.craters = function()
   }
 end
 
+-- Landfill on the crater tiles (#112), placed as a player places it: from the cursor, which checks
+-- the item's tile_condition. One tile of each fillable crater kind and one of base water, in a row
+-- in the character's reach on a lab-tile surface of its own. A pass needs every one of them to be
+-- landfill afterwards.
+probes.landfill = function()
+  local targets = {}
+  for _, name in pairs(fillable) do targets[#targets + 1] = name end
+  targets[#targets + 1] = "water"
+  -- Target i is the tile at (column(i), 0).
+  local function column(i) return i + 2 end
+  return {
+    {1, function()
+      local lab = game.create_surface("tn-port-probe-landfill")
+      lab.generate_with_lab_tiles = true
+      generate({x = 0, y = 0}, 1, lab)
+      local tiles = {}
+      for i, name in pairs(targets) do tiles[#tiles + 1] = {name = name, position = {column(i), 0}} end
+      lab.set_tiles(tiles)
+      local p = player_with_character()
+      p.teleport({0, 0}, lab)
+      p.cursor_stack.set_stack{name = "landfill", count = 100}
+    end},
+    {2, function()
+      local p = game.players[1]
+      local placed = 0
+      for i, name in pairs(targets) do
+        local pos = {x = column(i) + 0.5, y = 0.5}
+        local can_build = p.can_build_from_cursor{position = pos, terrain_building_size = 1}
+        p.build_from_cursor{position = pos, terrain_building_size = 1}
+        local now = p.surface.get_tile(column(i), 0).name
+        say("landfill on", name, "can build", can_build, "tile now", now)
+        if now == "landfill" then placed = placed + 1 end
+      end
+      finish(placed == #targets, "landfill went down from the cursor on all " .. #targets
+        .. " tiles: the " .. #fillable .. " fillable crater kinds and base water")
+    end},
+  }
+end
+
 -- getGlobal and setGlobal (true-nukes-refreshed/control.lua) through the remote interface. True
 -- Nukes keeps allowAchievements in its storage from control.lua on, so getGlobal must show it. Then a marker is added to that table and
 -- handed back with setGlobal: a later getGlobal must show the marker with allowAchievements kept,
