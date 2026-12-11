@@ -573,13 +573,14 @@ end
 -- only that list refuses it. A pass needs each target to be its own tile before the build, then
 -- the crater tiles and water to be landfill, and water-wube refused and unchanged.
 -- Then a real crater: a 20 t blast at the edge of a pond on the default surface, as the craters
--- probe makes, since on lab tiles the same blast left only nuclear-shallow. Of each crater kind
--- the blast left, one tile takes landfill from the cursor, the character moved beside it first,
--- and another gets a landfill ghost, which construction robots from a roboport beside the crater
--- build. A pass also needs the character alive at the crater step, at least one crater kind,
--- every one of those tiles to be landfill, each cursor build allowed and its tile landfill right
--- after it, and each ghost's landfill built by a robot over a crater tile, not over water the
--- crater filled to.
+-- probe makes, since on lab tiles the same blast left only nuclear-shallow, with deepwater at its
+-- centre for nuclear-deep. Of each crater kind the blast left, one tile takes landfill from the
+-- cursor, the character moved beside it first, and another gets a landfill ghost, which
+-- construction robots from a roboport beside the crater build. A pass also needs the character
+-- alive at the crater step, nuclear-deep among the kinds, every one of those tiles to be
+-- landfill, each cursor build allowed and its tile landfill right after it, and each ghost's
+-- landfill built by a robot over a crater tile, not over water the crater filled to. The two deep
+-- fill kinds had no tile at the crater step in the runs for #124, so only the row tests them.
 probes.landfill = function()
   local targets = {}
   for _, name in pairs(fillable) do targets[#targets + 1] = {name = name, takes = true} end
@@ -621,6 +622,14 @@ probes.landfill = function()
       generate(crater_at, 3)
       local water = {}
       for x = 3, 30 do for y = -30, 30 do water[#water + 1] = {name = "water", position = {x, y}} end end
+      -- Within its inner radius of 5, a 20 t crater lowers a tile at most to shallow but keeps a
+      -- deeper one, so deepwater at its centre comes out as nuclear-deep (#124); the disc stops
+      -- short of the pond at x = 3.
+      for x = -2, 2 do
+        for y = -2, 2 do
+          if x * x + y * y <= 4 then water[#water + 1] = {name = "deepwater", position = {x, y}} end
+        end
+      end
       surface().set_tiles(water)
       detonate("-atomic-20t", crater_at)
     end},
@@ -683,8 +692,9 @@ probes.landfill = function()
     end},
     {2400, function()
       local s = surface()
-      local landfilled = 0
+      local landfilled, has_deep = 0, false
       for _, t in pairs(storage.landfill_cursor) do
+        if t.name == "nuclear-deep" then has_deep = true end
         local now = s.get_tile(t.position).name
         say("crater tile from the cursor", t.name, "now", now)
         if t.can_build and t.right_after == "landfill" and now == "landfill" then landfilled = landfilled + 1 end
@@ -701,10 +711,11 @@ probes.landfill = function()
         if now == "landfill" and crater_kind[replaced] then landfilled = landfilled + 1 end
       end
       local kinds = #storage.landfill_cursor
-      finish(storage.landfill_row and not storage.landfill_dead and kinds > 0 and landfilled == 2 * kinds,
+      say("nuclear-deep among the kinds", has_deep)
+      finish(storage.landfill_row and not storage.landfill_dead and has_deep and landfilled == 2 * kinds,
         "the row was as expected, and on a real 20 t crater, of each of the " .. kinds
-        .. " crater kinds it left, a tile took landfill from the cursor and another had its ghost's"
-        .. " landfill built by robots over a crater tile of any kind")
+        .. " crater kinds it left, nuclear-deep among them, a tile took landfill from the cursor and"
+        .. " another had its ghost's landfill built by robots over a crater tile of any kind")
     end},
   }
 end
