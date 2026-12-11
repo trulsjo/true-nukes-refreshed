@@ -60,7 +60,7 @@ Each finding is marked:
 | # | Finding | Arose | Status |
 |---|---|---|---|
 | 1 | Crater shape, sizes per yield, boiling and chunk carving unchanged | none | Verified |
-| 2 | Landfill can no longer be placed on crater tiles | 2.0 API | Verified data, inferred |
+| 2 | Landfill refused crater tiles; brought back by #112 | 2.0 API | Verified data and in game |
 | 3 | The crater tiles' own edge transitions are dropped | Continued | Inferred, look needs a run |
 | 4 | An offshore pump on a dry crater pumps nothing | 2.0 API | Inferred |
 | 5 | Placing crater tiles now erases hidden tiles under them | 2.0 API | Inferred, no effect |
@@ -118,9 +118,9 @@ The fireball still kills or destroys every entity in it and turns trees in the t
 members these scripts read (`tree_stage_index`, `tree_stage_index_max`, `resistances`) exist in
 the 2.1.24 runtime API; `max_health` became `get_max_health(quality)` in Continued.
 
-### 2. Landfill can no longer be placed on crater tiles
+### 2. Landfill could no longer be placed on crater tiles, until #112
 
-**Verified** in the vanilla data; what it does to play is **inferred**.
+**Verified** in the vanilla data, and in game for #112 (the last paragraph below).
 
 In 1.1 the landfill item may be placed on any tile without the `ground-tile` layer:
 `place_as_tile = {result = "landfill", condition_size = 1, condition = { "ground-tile" }}`
@@ -134,24 +134,26 @@ From 2.0 the landfill item also has a whitelist of tile names:
 `tile_condition = {"water", "deepwater", "water-green", "deepwater-green", "water-shallow",
 "water-mud"}` (factorio-data `2.0.77`, `base/prototypes/item.lua` line 1120; the same in the
 2.1.24 install, `data/base/prototypes/item.lua` line 1113). None of the mod's crater tiles is on
-it, and nothing in the three mods adds them: there is no `tile_condition` and no reference to
-`landfill` in any prototype file.
+it, and before #112 nothing in the three mods added them: there was no `tile_condition` and no
+reference to `landfill` in any prototype file.
 
-So, inferred: in 1.1 a player could landfill a crater as soon as it formed. In Continued and this
-port, landfill goes down only where the crater has refilled all the way to a base tile (`water`,
-`deepwater` or `water-mud`, see finding 6). Empty crater (`nuclear-deep`, `nuclear-crater`), the
-shallow ring (`nuclear-shallow`) and the part-filled tiles (`nuclear-crater-shallow-fill`,
-`nuclear-deep-shallow-fill`, `nuclear-deep-fill`) refuse it. The ghost-keeping code in
-`fastFill` and `slowFill` (`true-nukes-refreshed/scripts/water-system.lua`) is unchanged, but a
-landfill ghost can only have been placed on a tile that accepts landfill.
+So: in 1.1 a player could landfill a crater as soon as it formed. In Continued, and in this port
+before #112, landfill went down only where the crater had refilled all the way to a base tile
+(`water`, `deepwater` or `water-mud`, see finding 6). Empty crater (`nuclear-deep`,
+`nuclear-crater`), the shallow ring (`nuclear-shallow`) and the part-filled tiles
+(`nuclear-crater-shallow-fill`, `nuclear-deep-shallow-fill`, `nuclear-deep-fill`) refused it.
+The ghost-keeping code in `fastFill` and `slowFill`
+(`true-nukes-refreshed/scripts/water-system.lua`) is unchanged, but a landfill ghost can only have
+been placed on a tile that accepts landfill.
 
 **Brought back by #112** (Truls's choice, 2026-12-11): `true-nukes-refreshed/data-final-fixes.lua`
 appends the six crater tiles to `data.raw.item.landfill.place_as_tile.tile_condition`, and
 changes nothing where the item, its `place_as_tile` or that list is missing. This diverges from
 Continued, so it is a change to offer upstream. A mod that rebuilds that list after this mod's
 `data-final-fixes.lua` drops them again. The port probe `landfill` places landfill from a
-player's cursor on each of the six tiles and on base `water`: on 2.1.24, every crater tile
-refused it before the change and took it after.
+player's cursor on each of the six tiles, on base `water`, which takes it, and on base
+`water-wube`, which is not on the list and refuses it: on 2.1.24, every crater tile refused it
+before the change and took it after.
 
 ### 3. The crater tiles' own edge transitions are dropped
 
