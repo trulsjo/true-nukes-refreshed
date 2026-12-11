@@ -656,12 +656,17 @@ probes.landfill = function()
       -- one of the four of waterInCraterGoingOutDepth0Only
       -- (true-nukes-refreshed/scripts/water-system.lua). Water so spreads one tile at a time, and
       -- the farther a tile is from it, the more steps water takes to arrive, whatever the tile's
-      -- kind (#126). The search is wider than the crater area, for water just outside it.
+      -- kind (#126). The search reaches 20 tiles past the crater area, so that a tile near the
+      -- area's edge is measured against water just outside it too; 20 is a margin chosen, not
+      -- derived. Water's positions are copied out once, as each crater tile is measured against
+      -- every water tile.
       local water_area = {{crater_area[1][1] - 20, crater_area[1][2] - 20},
         {crater_area[2][1] + 20, crater_area[2][2] + 20}}
       local water = s.find_tiles_filtered{area = water_area,
         name = {"deepwater", "water", "water-shallow", "water-mud"}}
       say("water tiles near the crater", #water)
+      local wx, wy = {}, {}
+      for i, w in pairs(water) do wx[i], wy[i] = w.position.x, w.position.y end
       local cursor, ghosts = {}, {}
       for _, name in pairs(fillable) do
         local found = s.find_tiles_filtered{area = crater_area, name = name}
@@ -669,9 +674,10 @@ probes.landfill = function()
         if #found >= 2 then
           local farthest, farthest_d2 = 1, -1
           for i, tile in pairs(found) do
+            local tx, ty = tile.position.x, tile.position.y
             local d2 = math.huge
-            for _, w in pairs(water) do
-              local dw = (tile.position.x - w.position.x) ^ 2 + (tile.position.y - w.position.y) ^ 2
+            for j = 1, #wx do
+              local dw = (tx - wx[j]) ^ 2 + (ty - wy[j]) ^ 2
               if dw < d2 then d2 = dw end
             end
             if d2 > farthest_d2 then farthest, farthest_d2 = i, d2 end
