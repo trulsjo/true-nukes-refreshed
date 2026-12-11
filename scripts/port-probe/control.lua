@@ -695,8 +695,8 @@ probes.landfill = function()
       local kinds = #storage.landfill_cursor
       finish(storage.landfill_row and kinds > 0 and landfilled == 2 * kinds,
         "the row was as expected, and on a real 20 t crater, of each of the " .. kinds
-        .. " crater kinds it left, a tile took landfill from the cursor and robots built a ghost's"
-        .. " landfill over another, still a crater tile")
+        .. " crater kinds it left, a tile took landfill from the cursor and another had its ghost's"
+        .. " landfill built by robots over a crater tile of any kind")
     end},
   }
 end
