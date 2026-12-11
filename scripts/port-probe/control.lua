@@ -572,6 +572,12 @@ end
 -- is a water tile, so landfill's condition allows it, but it is not on landfill's tile_condition:
 -- only that list refuses it. A pass needs each target to be its own tile before the build, then
 -- the crater tiles and water to be landfill, and water-wube refused and unchanged.
+-- Then a real crater: a 20 t blast at the edge of a pond on the default surface, as the craters
+-- probe makes, since on lab tiles the same blast left only nuclear-shallow. Of each crater kind
+-- the blast left, one tile takes landfill from the cursor, the character moved beside it first,
+-- and another gets a landfill ghost, which construction robots from a roboport beside the crater
+-- build. A pass also needs at least one crater kind, every one of those tiles to be landfill, and
+-- each ghost's landfill built by a robot over a crater tile, not over water the crater filled to.
 probes.landfill = function()
   local targets = {}
   for _, name in pairs(fillable) do targets[#targets + 1] = {name = name, takes = true} end
@@ -579,6 +585,8 @@ probes.landfill = function()
   targets[#targets + 1] = {name = "water-wube", takes = false}
   -- Target i is the tile at (column(i), 0), within the character's build distance of 10.
   local function column(i) return i + 1 end
+  local crater_at = {x = 0, y = 0}
+  local crater_area = {{crater_at.x - 60, crater_at.y - 60}, {crater_at.x + 60, crater_at.y + 60}}
   return {
     {1, function()
       local lab = game.create_surface("tn-port-probe-landfill")
@@ -604,9 +612,91 @@ probes.landfill = function()
         local expected = t.takes and "landfill" or t.name
         if before == t.name and can_build == t.takes and now == expected then right = right + 1 end
       end
-      finish(right == #targets, "each of the " .. #targets .. " targets was its own tile before the "
-        .. "build; landfill went down from the cursor on the " .. #fillable .. " fillable crater kinds "
-        .. "and base water, and was refused on base water-wube")
+      storage.landfill_row = right == #targets
+      say("row", right, "of", #targets, "as expected")
+    end},
+    {3, function()
+      generate(crater_at, 3)
+      local water = {}
+      for x = 3, 30 do for y = -30, 30 do water[#water + 1] = {name = "water", position = {x, y}} end end
+      surface().set_tiles(water)
+      detonate("-atomic-20t", crater_at)
+    end},
+    -- Early, while water has filled little of the crater: at 1800 ticks a ghost's crater tile had
+    -- turned to water before a robot reached it.
+    {600, function()
+      local lab = game.surfaces["tn-port-probe-landfill"]
+      local p = game.players[1]
+      local s = surface()
+      -- The roboport keeps its 100 MJ buffer filled by hand, with no electric network.
+      local port_at = s.find_non_colliding_position("roboport", crater_at, 100, 1)
+      local port = s.create_entity{name = "roboport", position = port_at, force = "player"}
+      port.energy = 100000000
+      port.insert{name = "construction-robot", count = 10}
+      local chest = s.create_entity{name = "storage-chest",
+        position = s.find_non_colliding_position("storage-chest", port_at, 10, 1), force = "player"}
+      chest.insert{name = "landfill", count = 50}
+      say("roboport at", port_at.x, port_at.y, "storage chest", chest.valid)
+      -- Of each kind, the ghost goes on the tile nearest the roboport, which the robots reach first,
+      -- and the cursor's on another.
+      local cursor, ghosts = {}, {}
+      for _, name in pairs(fillable) do
+        local found = s.find_tiles_filtered{area = crater_area, name = name}
+        say("crater", name, #found)
+        if #found >= 2 then
+          local nearest, best = 1, math.huge
+          for i, tile in pairs(found) do
+            local d = (tile.position.x - port_at.x) ^ 2 + (tile.position.y - port_at.y) ^ 2
+            if d < best then nearest, best = i, d end
+          end
+          ghosts[#ghosts + 1] = {name = name, position = found[nearest].position}
+          cursor[#cursor + 1] = {name = name, position = found[nearest == 1 and 2 or 1].position}
+        end
+      end
+      storage.landfill_cursor, storage.landfill_ghosts = cursor, ghosts
+      storage.robot_tiles = {}
+      for _, t in pairs(ghosts) do
+        local g = s.create_entity{name = "tile-ghost", inner_name = "landfill", force = "player",
+          position = {t.position.x + 0.5, t.position.y + 0.5}}
+        say("ghost on crater", t.name, g and "created" or "NOT CREATED")
+      end
+      if not (p.character and p.character.valid) then say("character", "dead") return end
+      p.cursor_stack.set_stack{name = "landfill", count = 100}
+      -- The character crosses to the crater for each build and comes back to the lab surface: left
+      -- beside the crater, it died there within 20 ticks in a run on the lab surface.
+      for _, t in pairs(cursor) do
+        local pos = {x = t.position.x + 0.5, y = t.position.y + 0.5}
+        p.teleport(s.find_non_colliding_position("character", pos, 10, 0.5) or pos, s)
+        local can_build = p.can_build_from_cursor{position = pos, terrain_building_size = 1}
+        p.build_from_cursor{position = pos, terrain_building_size = 1}
+        say("cursor landfill on crater", t.name, "can build", can_build, "tile now", s.get_tile(t.position).name)
+        p.teleport({0, 0}, lab)
+      end
+    end},
+    {2400, function()
+      local s = surface()
+      local landfilled = 0
+      for _, t in pairs(storage.landfill_cursor) do
+        local now = s.get_tile(t.position).name
+        say("crater tile from the cursor", t.name, "now", now)
+        if now == "landfill" then landfilled = landfilled + 1 end
+      end
+      -- The crater goes on filling with water, so a ghost's tile can turn to water before a robot
+      -- reaches it, and landfill on water proves nothing: the robot's build must have replaced a
+      -- crater tile.
+      local crater_kind = {}
+      for _, name in pairs(fillable) do crater_kind[name] = true end
+      for _, t in pairs(storage.landfill_ghosts) do
+        local now = s.get_tile(t.position).name
+        local replaced = storage.robot_tiles[t.position.x .. "," .. t.position.y]
+        say("crater tile from a ghost", t.name, "now", now, "robot built over", replaced)
+        if now == "landfill" and crater_kind[replaced] then landfilled = landfilled + 1 end
+      end
+      local kinds = #storage.landfill_cursor
+      finish(storage.landfill_row and kinds > 0 and landfilled == 2 * kinds,
+        "the row was as expected, and on a real 20 t crater, of each of the " .. kinds
+        .. " crater kinds it left, a tile took landfill from the cursor and robots built a ghost's"
+        .. " landfill over another, still a crater tile")
     end},
   }
 end
@@ -908,6 +998,14 @@ script.on_event(defines.events.on_entity_damaged, function(event)
   if not (storage.worm_damage and unit and storage.worm_damage[unit]) then return end
   storage.worm_damage[unit] = storage.worm_damage[unit] + event.final_damage_amount
 end, {{filter = "name", name = "small-worm-turret"}})
+
+-- The tile each robot-built tile replaced, by position, for the landfill probe.
+script.on_event(defines.events.on_robot_built_tile, function(event)
+  if not storage.robot_tiles then return end
+  for _, t in pairs(event.tiles) do
+    storage.robot_tiles[t.position.x .. "," .. t.position.y] = t.old_tile.name
+  end
+end)
 
 script.on_event(defines.events.on_research_finished, function(event)
   say("researched", event.research.name)
