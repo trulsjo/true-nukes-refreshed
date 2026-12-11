@@ -651,7 +651,7 @@ probes.landfill = function()
       chest.insert{name = "landfill", count = 50}
       say("roboport at", port_at.x, port_at.y, "storage chest", chest.valid)
       -- Of each kind, the ghost goes on the tile farthest from water, and the cursor's on another.
-      -- The crater's refill moves a tile a step towards water only from a higher neighbour. The
+      -- The crater's fast refill, fastFill, moves a tile a step only from a higher neighbour. The
       -- two kinds one step from water, nuclear-crater-shallow-fill and nuclear-shallow, are
       -- pushed only by a tile at depth 0, the four of waterInCraterGoingOutDepth0Only
       -- (true-nukes-refreshed/scripts/water-system.lua); the deeper kinds take more steps to turn
