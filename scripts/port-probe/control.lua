@@ -573,14 +573,15 @@ end
 -- only that list refuses it. A pass needs each target to be its own tile before the build, then
 -- the crater tiles and water to be landfill, and water-wube refused and unchanged.
 -- Then a real crater: a 20 t blast at the edge of a pond on the default surface, as the craters
--- probe makes, since on lab tiles the same blast left only nuclear-shallow, with deepwater at its
--- centre for nuclear-deep. Of each crater kind the blast left, one tile takes landfill from the
--- cursor, the character moved beside it first, and another gets a landfill ghost, which
--- construction robots from a roboport beside the crater build. A pass also needs the character
--- alive at the crater step, nuclear-deep among the kinds, every one of those tiles to be
--- landfill, each cursor build allowed and its tile landfill right after it, and each ghost's
--- landfill built by a robot over a crater tile, not over water the crater filled to. The two deep
--- fill kinds had no tile at the crater step in the runs for #124, so only the row tests them.
+-- probe makes, since on lab tiles the same blast left only nuclear-shallow. A disc of deepwater
+-- at the blast point, which the craters probe does not lay, gives nuclear-deep (#124). Of each
+-- crater kind the blast left, one tile takes landfill from the cursor, the character moved
+-- beside it first, and another gets a landfill ghost, which construction robots from a roboport
+-- beside the crater build. A pass also needs the character alive at the crater step,
+-- nuclear-deep among the kinds, every one of those tiles to be landfill, each cursor build
+-- allowed and its tile landfill right after it, and each ghost's landfill built by a robot over
+-- a crater tile, not over water the crater filled to. The two deep fill kinds had no tile at the
+-- crater step in the runs for #124, so only the row tests them.
 probes.landfill = function()
   local targets = {}
   for _, name in pairs(fillable) do targets[#targets + 1] = {name = name, takes = true} end

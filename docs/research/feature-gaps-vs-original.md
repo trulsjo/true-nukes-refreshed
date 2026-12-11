@@ -153,8 +153,8 @@ Continued, so it is a change to offer upstream. A mod that rebuilds that list af
 `data-final-fixes.lua` drops them again. The port probe `landfill` places landfill from a
 player's cursor on each of the six tiles, on base `water`, which takes it, and on base
 `water-wube`, which is not on the list and refuses it: on 2.1.24, every crater tile refused it
-before the change and took it after. It then makes a real crater, a 20 t blast by a pond with
-`deepwater` at its centre (#124), which left `nuclear-deep`, `nuclear-crater`,
+before the change and took it after. It then makes a real crater, a 20 t blast by a pond, with
+`deepwater` at the crater's centre (#124), which left `nuclear-deep`, `nuclear-crater`,
 `nuclear-crater-shallow-fill` and `nuclear-shallow`. A tile of each took landfill from the cursor,
 and another had its landfill ghost built by construction robots over a crater tile of any kind;
 before the change the cursor was refused on all four, and no robot built over a crater tile. In
