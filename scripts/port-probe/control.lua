@@ -625,7 +625,8 @@ probes.landfill = function()
       detonate("-atomic-20t", crater_at)
     end},
     -- Early, while water has filled little of the crater, so that robots reach each ghost before
-    -- its tile turns to water; the ghost on the tile nearest the roboport is the other half of that.
+    -- its tile turns to water; the ghost on the tile nearest the roboport is the other half of
+    -- that.
     {600, function()
       local lab = game.surfaces["tn-port-probe-landfill"]
       local p = game.players[1]
@@ -639,8 +640,8 @@ probes.landfill = function()
         position = s.find_non_colliding_position("storage-chest", port_at, 10, 1), force = "player"}
       chest.insert{name = "landfill", count = 50}
       say("roboport at", port_at.x, port_at.y, "storage chest", chest.valid)
-      -- Of each kind, the ghost goes on the tile nearest the roboport, which the robots reach first,
-      -- and the cursor's on another.
+      -- Of each kind, the ghost goes on the tile nearest the roboport, which the robots reach
+      -- first, and the cursor's on another.
       local cursor, ghosts = {}, {}
       for _, name in pairs(fillable) do
         local found = s.find_tiles_filtered{area = crater_area, name = name}
@@ -668,8 +669,8 @@ probes.landfill = function()
         return
       end
       p.cursor_stack.set_stack{name = "landfill", count = 100}
-      -- The character crosses to the crater for each build and comes back to the lab surface, as one
-      -- left beside a fresh crater can die there.
+      -- The character crosses to the crater for each build and comes back to the lab surface, as
+      -- one left beside a fresh crater can die there.
       for _, t in pairs(cursor) do
         local pos = {x = t.position.x + 0.5, y = t.position.y + 0.5}
         p.teleport(s.find_non_colliding_position("character", pos, 10, 0.5) or pos, s)
