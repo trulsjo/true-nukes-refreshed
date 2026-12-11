@@ -577,10 +577,12 @@ end
 -- at the blast point, which the craters probe does not lay, gives nuclear-deep (#124). Of each
 -- crater kind the blast left, one tile takes landfill from the cursor, the character moved
 -- beside it first, and another, the one farthest from water, gets a landfill ghost, which
--- construction robots from a roboport beside the crater build. A pass also needs the character
--- alive at the crater step, nuclear-deep among the kinds, every one of those tiles to be
--- landfill, each cursor build allowed and its tile landfill right after it, and each ghost's
--- landfill built by a robot over a crater tile, not over water the crater filled to. The two deep
+-- construction robots from a roboport beside the crater build; nuclear-crater-shallow-fill's ghost
+-- has a second roboport beside it (#126). A pass also needs the character alive at the crater
+-- step, nuclear-deep among the kinds, every one of those tiles to be landfill, each cursor build
+-- allowed and its tile landfill right after it, each ghost's landfill built by a robot over a
+-- crater tile, not over water the crater filled to, and the second roboport and its chest on
+-- neither of nuclear-crater-shallow-fill's two tiles. The two deep
 -- fill kinds had no tile at the crater step in the runs for #124, so only the row tests them.
 probes.landfill = function()
   local targets = {}
@@ -692,6 +694,43 @@ probes.landfill = function()
           cursor[#cursor + 1] = {name = name, position = found[farthest == 1 and 2 or 1].position}
         end
       end
+      -- nuclear-crater-shallow-fill lies beside the water, so even its farthest tile is a few tiles
+      -- from it, and 4 of 100 runs lost that ghost to the refill with the one roboport (#126). A
+      -- second roboport with its own robots, and a chest of landfill beside it, go on the
+      -- buildable spot find_non_colliding_position finds from that ghost. Crater tiles take no
+      -- building, as their collision mask has water_tile
+      -- (true-nukes-refreshed/prototypes/nukes/data-nuke-terrain.lua), so the spot is outside the
+      -- crater's tiles, not beside the ghost; a say line gives both roboports' distances to it.
+      -- The run fails if either covers one of that kind's two tiles.
+      for i, t in pairs(ghosts) do
+        if t.name == "nuclear-crater-shallow-fill" then
+          local gx, gy = t.position.x, t.position.y
+          local near_at = s.find_non_colliding_position("roboport", {gx, gy}, 40, 1)
+          local near = s.create_entity{name = "roboport", position = near_at, force = "player"}
+          near.energy = 100000000
+          near.insert{name = "construction-robot", count = 10}
+          local near_chest = s.create_entity{name = "storage-chest", force = "player",
+            position = s.find_non_colliding_position("storage-chest", near_at, 10, 1)}
+          near_chest.insert{name = "landfill", count = 10}
+          -- ghosts[i] and cursor[i] are the same kind's two tiles.
+          for _, kind_tile in pairs({t, cursor[i]}) do
+            local x, y = kind_tile.position.x + 0.5, kind_tile.position.y + 0.5
+            for _, e in pairs({near, near_chest}) do
+              local box = e.bounding_box
+              if x > box.left_top.x and x < box.right_bottom.x and y > box.left_top.y
+                and y < box.right_bottom.y then
+                storage.landfill_port_covers = true
+              end
+            end
+          end
+          say("second roboport at", near_at.x, near_at.y, "distance to the ghost",
+            string.format("%.1f", math.sqrt((near_at.x - gx - 0.5) ^ 2 + (near_at.y - gy - 0.5) ^ 2)),
+            "first roboport's", string.format("%.1f",
+              math.sqrt((port_at.x - gx - 0.5) ^ 2 + (port_at.y - gy - 0.5) ^ 2)),
+            "storage chest", near_chest.valid, "covers a tile of the kind",
+            storage.landfill_port_covers == true)
+        end
+      end
       storage.landfill_cursor, storage.landfill_ghosts = cursor, ghosts
       storage.robot_tiles = {}
       for _, t in pairs(ghosts) do
@@ -739,7 +778,8 @@ probes.landfill = function()
       end
       local kinds = #storage.landfill_cursor
       say("nuclear-deep among the kinds", has_deep)
-      finish(storage.landfill_row and not storage.landfill_dead and has_deep and landfilled == 2 * kinds,
+      finish(storage.landfill_row and not storage.landfill_dead and has_deep and landfilled == 2 * kinds
+        and not storage.landfill_port_covers,
         "the row was as expected, and on a real 20 t crater, of each of the " .. kinds
         .. " crater kinds it left, nuclear-deep among them, a tile took landfill from the cursor and"
         .. " another had its ghost's landfill built by robots over a crater tile of any kind")
