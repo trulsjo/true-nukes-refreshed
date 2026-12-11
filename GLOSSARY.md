@@ -34,3 +34,15 @@ _Avoid_: check, for one assertion
 One entry of the forms file, `scripts/pin-forms.psd1`: a script and its arguments, which
 `pin-measure.ps1` runs at both pins of a pin move.
 _Avoid_: case or measurement, for a form
+
+### Craters
+
+**Empty crater tile**:
+A crater tile with no water in it yet: `nuclear-crater`, `nuclear-deep` or `nuclear-shallow`. It
+yields no water, and the crater's refill turns it, a step at a time, toward water.
+_Avoid_: dry crater
+
+**Fill tile**:
+A crater tile water has partly come into: `nuclear-crater-shallow-fill`,
+`nuclear-deep-shallow-fill` or `nuclear-deep-fill`. It yields water as base water does.
+_Avoid_: filled crater, water in crater
