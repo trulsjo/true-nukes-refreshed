@@ -703,7 +703,9 @@ probes.landfill = function()
       -- (true-nukes-refreshed/prototypes/nukes/data-nuke-terrain.lua), so the spot is the
       -- buildable one nearest the ghost that the search finds, off the crater's tiles; a say line
       -- gives both roboports' distances to it.
-      -- The run fails if either covers one of that kind's two tiles.
+      -- The run fails if either covers one of that kind's two tiles. While crater tiles refuse
+      -- buildings neither can, as both tiles are still crater tiles here; the check guards
+      -- against the collision masks changing.
       for i, t in pairs(ghosts) do
         if t.name == "nuclear-crater-shallow-fill" then
           local gx, gy = t.position.x, t.position.y
