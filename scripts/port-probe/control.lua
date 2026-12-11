@@ -578,12 +578,13 @@ end
 -- crater kind the blast left, one tile takes landfill from the cursor, the character moved
 -- beside it first, and another, the one farthest from water, gets a landfill ghost, which
 -- construction robots from a roboport beside the crater build; nuclear-crater-shallow-fill's ghost
--- has a second roboport beside it (#126). A pass also needs the character alive at the crater
--- step, nuclear-deep among the kinds, every one of those tiles to be landfill, each cursor build
--- allowed and its tile landfill right after it, each ghost's landfill built by a robot over a
--- crater tile, not over water the crater filled to, and the second roboport and its chest on
--- neither of nuclear-crater-shallow-fill's two tiles. The two deep
--- fill kinds had no tile at the crater step in the runs for #124, so only the row tests them.
+-- has a second roboport, on the buildable spot nearest it that the search finds (#126). A pass
+-- also needs the character alive at the crater step, nuclear-deep among the kinds, every one of
+-- those tiles to be landfill, each cursor build allowed and its tile landfill right after it,
+-- each ghost's landfill built by a robot over a crater tile, not over water the crater filled to,
+-- and the second roboport and its chest on neither of nuclear-crater-shallow-fill's two tiles.
+-- The two deep fill kinds had no tile at the crater step in the runs for #124, so only the row
+-- tests them.
 probes.landfill = function()
   local targets = {}
   for _, name in pairs(fillable) do targets[#targets + 1] = {name = name, takes = true} end
@@ -699,8 +700,9 @@ probes.landfill = function()
       -- second roboport with its own robots, and a chest of landfill beside it, go on the
       -- buildable spot find_non_colliding_position finds from that ghost. Crater tiles take no
       -- building, as their collision mask has water_tile
-      -- (true-nukes-refreshed/prototypes/nukes/data-nuke-terrain.lua), so the spot is outside the
-      -- crater's tiles, not beside the ghost; a say line gives both roboports' distances to it.
+      -- (true-nukes-refreshed/prototypes/nukes/data-nuke-terrain.lua), so the spot is the
+      -- buildable one nearest the ghost that the search finds, off the crater's tiles; a say line
+      -- gives both roboports' distances to it.
       -- The run fails if either covers one of that kind's two tiles.
       for i, t in pairs(ghosts) do
         if t.name == "nuclear-crater-shallow-fill" then
