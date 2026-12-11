@@ -672,7 +672,8 @@ probes.landfill = function()
         local found = s.find_tiles_filtered{area = crater_area, name = name}
         say("crater", name, #found)
         if #found >= 2 then
-          local farthest, farthest_d2 = 1, -1
+          -- Of tiles as far from water, the one nearer the roboport, which its robots reach sooner.
+          local farthest, farthest_d2, farthest_port = 1, -1, math.huge
           for i, tile in pairs(found) do
             local tx, ty = tile.position.x, tile.position.y
             local d2 = math.huge
@@ -680,7 +681,10 @@ probes.landfill = function()
               local dw = (tx - wx[j]) ^ 2 + (ty - wy[j]) ^ 2
               if dw < d2 then d2 = dw end
             end
-            if d2 > farthest_d2 then farthest, farthest_d2 = i, d2 end
+            local port_d2 = (tx - port_at.x) ^ 2 + (ty - port_at.y) ^ 2
+            if d2 > farthest_d2 or (d2 == farthest_d2 and port_d2 < farthest_port) then
+              farthest, farthest_d2, farthest_port = i, d2, port_d2
+            end
           end
           say("ghost on", name, "at", found[farthest].position.x, found[farthest].position.y,
             "squared distance to water", farthest_d2)
