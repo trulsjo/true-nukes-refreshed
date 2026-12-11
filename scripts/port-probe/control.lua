@@ -622,13 +622,13 @@ probes.landfill = function()
       surface().set_tiles(water)
       detonate("-atomic-20t", crater_at)
     end},
-    -- Early, while water has filled little of the crater: at 1800 ticks a ghost's crater tile had
-    -- turned to water before a robot reached it.
+    -- Early, while water has filled little of the crater, so that robots reach each ghost before
+    -- its tile turns to water; the ghost on the tile nearest the roboport is the other half of that.
     {600, function()
       local lab = game.surfaces["tn-port-probe-landfill"]
       local p = game.players[1]
       local s = surface()
-      -- The roboport keeps its 100 MJ buffer filled by hand, with no electric network.
+      -- The roboport's 100 MJ buffer is filled once here; it has no electric network.
       local port_at = s.find_non_colliding_position("roboport", crater_at, 100, 1)
       local port = s.create_entity{name = "roboport", position = port_at, force = "player"}
       port.energy = 100000000
@@ -662,8 +662,8 @@ probes.landfill = function()
       end
       if not (p.character and p.character.valid) then say("character", "dead") return end
       p.cursor_stack.set_stack{name = "landfill", count = 100}
-      -- The character crosses to the crater for each build and comes back to the lab surface: left
-      -- beside the crater, it died there within 20 ticks in a run on the lab surface.
+      -- The character crosses to the crater for each build and comes back to the lab surface, as one
+      -- left beside a fresh crater can die there.
       for _, t in pairs(cursor) do
         local pos = {x = t.position.x + 0.5, y = t.position.y + 0.5}
         p.teleport(s.find_non_colliding_position("character", pos, 10, 0.5) or pos, s)
