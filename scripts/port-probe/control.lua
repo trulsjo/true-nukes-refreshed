@@ -651,12 +651,12 @@ probes.landfill = function()
       chest.insert{name = "landfill", count = 50}
       say("roboport at", port_at.x, port_at.y, "storage chest", chest.valid)
       -- Of each kind, the ghost goes on the tile farthest from water, and the cursor's on another.
-      -- The crater's fast refill, fastFill, moves a tile a step only from a higher neighbour. The
-      -- two kinds one step from water, nuclear-crater-shallow-fill and nuclear-shallow, are
-      -- pushed only by a tile at depth 0, the four of waterInCraterGoingOutDepth0Only
-      -- (true-nukes-refreshed/scripts/water-system.lua); the deeper kinds take more steps to turn
-      -- to water, so the same distance serves them (#126). The search is wider than the crater
-      -- area, for water just outside it.
+      -- The crater's fast refill, fastFill, moves a tile a step only from a higher neighbour. Every
+      -- kind's last step to water is from depth -1, which only a 4-neighbour at depth 0 pushes,
+      -- one of the four of waterInCraterGoingOutDepth0Only
+      -- (true-nukes-refreshed/scripts/water-system.lua). Water so spreads one tile at a time, and
+      -- the farther a tile is from it, the more steps water takes to arrive, whatever the tile's
+      -- kind (#126). The search is wider than the crater area, for water just outside it.
       local water_area = {{crater_area[1][1] - 20, crater_area[1][2] - 20},
         {crater_area[2][1] + 20, crater_area[2][2] + 20}}
       local water = s.find_tiles_filtered{area = water_area,
