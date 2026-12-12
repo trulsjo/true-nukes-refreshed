@@ -5,6 +5,11 @@
       "initial_lifetime": 5
     }
   },
+  "furnace": {
+    "nuclear-test-site": {
+      "resistances": [ { "type": "fire", "percent": 70 } ]
+    }
+  },
   "projectile": {
     "rocket-thermobaric-1": {
       "action": { "action_delivery": { "target_effects": [
