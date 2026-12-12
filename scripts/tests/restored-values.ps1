@@ -53,7 +53,9 @@ $warheadTicket = 118
 
 function Test-Same([object] $Actual, [object] $Expected) {
     if ($Expected -is [string]) { return $Actual -is [string] -and $Actual -ceq $Expected }
-    if ($Actual -isnot [System.ValueType] -or $Actual -is [bool]) { return $false }
+    # The number types ConvertFrom-Json gives; not a bool, nor a date it reads from a string.
+    if (-not ($Actual -is [long] -or $Actual -is [int] -or $Actual -is [double] -or
+            $Actual -is [decimal])) { return $false }
     # A whole number, as a lifetime in ticks, holds exactly; a fraction within the dump's rounding.
     if ($Expected -is [int]) { return [double] $Actual -eq $Expected }
     [math]::Abs([double] $Actual - [double] $Expected) -lt 1e-6
