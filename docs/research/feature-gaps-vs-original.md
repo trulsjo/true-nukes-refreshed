@@ -70,7 +70,7 @@ Each finding is marked:
 | 9 | `thermobaric-wave-fire`: 30 times the damage, 10 times the life | Continued | Verified |
 | 10 | Thermobaric warheads do more damage | Continued | Verified |
 | 11 | The nuclear test site lost its fire resistance | Continued | Verified |
-| 12 | The blast flash shrinks instead of fading | Continued | Verified code, look needs a run |
+| 12 | The blast flash shrank instead of fading; fade brought back by #120 | Continued | Verified code and with graphics |
 | 13 | The mod's recipes no longer take productivity modules | 2.0 API | Verified data, inferred |
 | 14 | Port changes that differ from the original on purpose | this port | Verified |
 
@@ -364,9 +364,10 @@ damage went from 0.1 to 1 and its explosion damage from 600 to 1200. No reason g
 `true-nukes-refreshed/prototypes/nukes/data-nukes-buildings.lua`) has none; the
 `fusion-test-site` keeps it. No reason given.
 
-### 12. The blast flash shrinks instead of fading
+### 12. The blast flash shrank instead of fading, until #120
 
-**Verified** in code, Continued (`45f6bd3`, `de5df8e`); how it looks **needs a run**. In the flash's
+**Verified** in code, Continued (`45f6bd3`, `de5df8e`), and run with graphics for #120 (the last
+paragraph below). In the flash's
 transition phase, 1.1 faded the `flashBase` light's intensity:
 `rendering.set_intensity(flashBase, 1 - ftProgress)` ([original L136][o-mush-136]). Continued
 sets its scale instead: `flashBase.scale = math.max(1 - ftProgress, 0.001)`
@@ -374,6 +375,14 @@ sets its scale instead: `flashBase.scale = math.max(1 - ftProgress, 0.001)`
 (`true-nukes-refreshed/MushroomCloudInBuilt/control.lua`). `LuaRenderObject.intensity` exists in
 2.1.24, so the change is not forced by the API. The other `rendering.set_*` calls were turned
 into the equivalent 2.x properties.
+
+Run on #120 (2026-12-12), on 2.1.24: at the start of the transition the flash light's scale
+fell in one tick from 80 to 1 for a 20 t blast and from 20 to 1 for a 2 t one, and its intensity
+stayed at 1 until it was gone. Those figures are from a headless run of both blasts; a run with
+graphics, of the 20 t blast alone, logged the same 20 t figures and showed the jump in stills.
+Truls brought the fade back: the transition now
+sets the flash light's intensity to `1 - ftProgress`, clamped to 0 to 1, and leaves its scale at
+the first phase's last value, as 1.1 did.
 
 ### 13. Productivity modules no longer work on the mod's own recipes
 
@@ -443,7 +452,8 @@ which it does not mention:
 
 - Whether the mod portal had a 1.1 release after 0.3.33 that is not on GitHub.
 - How the crater tiles look on 2.1: the dropped transitions, the tile `layer` order and the rim
-  (finding 3); and the flash (finding 12). These need a run with graphics.
+  (finding 3). This needs a run with graphics.
+- The flash (finding 12) was run with graphics later, for #120.
 - What a pump at an empty crater tile does (finding 4) was run on a lab surface later, for #121.
   Landfill on crater tiles (finding 2) was checked in game later, for #112.
 - Which of `unit` and `research_trigger` the game uses when a technology has both, and whether a
