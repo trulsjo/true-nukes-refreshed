@@ -30,8 +30,8 @@
                   probe.txt alone there, ending in its PROBE RESULT line; headless craters, which
                   writes no file, given an empty folder, leaves it empty and says so; a folder
                   already holding a file, and a path that is a file, are refused, exit 1, with no
-                  harness built; a folder under a file cannot be made, and the run fails at the
-                  copy, exit 1, nothing left.
+                  harness built; a folder under a file cannot be made, so craters and achieve
+                  each fail at the copy, exit 1, their verdict line still printed, nothing left.
       stop        stopped while its windowed game runs, and while waiting on a held lock, the way
                   Ctrl+C stops a run: nothing left, no game left running, the lock not left owned.
 
@@ -353,17 +353,22 @@ function New-Item {
         Check ([bool]($r.Text -match 'is a file, not a folder')) 'the refusal names the path as a file'
         Check (-not ($r.Text -match '^harness: ')) 'no harness was built'
 
-        Write-Host '--- output: -OutputDir under a file, so the folder cannot be made'
         $blocker = Join-Path $scratch 'out-blocker'
         Set-Content $blocker 'blocker'
         $dest = Join-Path $blocker 'sub'
-        $before = Get-TempDirs
-        $r = Invoke-Runner @('-Probe', 'craters', '-OutputDir', $dest)
-        Check ($r.Exit -eq 1) "exit $($r.Exit), expected 1"
-        Check ([bool]($r.Text -match '^output: could not copy script-output to .*: the folder could not be made$')) 'the run fails on the copy, saying why'
-        $new = @(Get-NewDirs $before)
-        Check ($new.Count -eq 0) "nothing is left ($($new -join ' '))"
-        $new | ForEach-Object { Remove-Leftover $_ }
+        foreach ($run in @(
+                @{ Name = 'headless craters'; Args = @('-Probe', 'craters'); Verdict = '^exit 0, PASS$' },
+                @{ Name = 'windowed achieve'; Args = @('-Probe', 'achieve', '-TestTicks', '60000'); Verdict = '^game closed by the runner, PASS$' })) {
+            Write-Host "--- output: -OutputDir under a file, so the folder cannot be made, on $($run.Name)"
+            $before = Get-TempDirs
+            $r = Invoke-Runner ($run.Args + @('-OutputDir', $dest))
+            Check ($r.Exit -eq 1) "exit $($r.Exit), expected 1"
+            Check ([bool]($r.Text -match '^output: could not copy script-output to .*: the folder could not be made$')) 'the run fails on the copy, saying why'
+            Check ([bool]($r.Text -match $run.Verdict)) 'the probe''s verdict line is still printed'
+            $new = @(Get-NewDirs $before)
+            Check ($new.Count -eq 0) "nothing is left ($($new -join ' '))"
+            $new | ForEach-Object { Remove-Leftover $_ }
+        }
     }
 
     if ('stop' -in $cases) {
