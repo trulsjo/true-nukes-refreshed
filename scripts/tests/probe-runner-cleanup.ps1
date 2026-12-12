@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Checks that scripts/port-probe.ps1 removes its temp directories and frees the windowed lock
-    however a run ends (#42, #61, #62).
+    however a run ends (#42, #61, #62), and that -OutputDir keeps script-output (#130).
 
 .DESCRIPTION
     TMP and TEMP point at a scratch folder of the test's own for the whole run, so every
@@ -26,6 +26,10 @@
                   0, 2.
       keep        -KeepTemp: the harness is kept with its log and without junctions, the copy is
                   gone.
+      output      -OutputDir (#130): windowed achieve leaves probe.txt alone in the folder, ending
+                  in its PROBE RESULT line; headless craters, which writes no file, leaves the
+                  folder made and empty and says so; a folder already holding a file is refused,
+                  exit 1, with nothing built and the file untouched. Nothing left in each.
       stop        stopped while its windowed game runs, and while waiting on a held lock, the way
                   Ctrl+C stops a run: nothing left, no game left running, the lock not left owned.
 
@@ -45,11 +49,11 @@
 #>
 
 #Requires -Version 7.2
-param([string[]] $Only = @('setup,throws,warnstop,buildown,buildother,normal,keep,stop'))
+param([string[]] $Only = @('setup,throws,warnstop,buildown,buildother,normal,keep,output,stop'))
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$known = @('setup', 'throws', 'warnstop', 'buildown', 'buildother', 'normal', 'keep', 'stop')
+$known = @('setup', 'throws', 'warnstop', 'buildown', 'buildother', 'normal', 'keep', 'output', 'stop')
 $cases = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object Trim | Where-Object { $_ })
 $unknown = @($cases | Where-Object { $_ -notin $known })
 if ($unknown.Count -or -not $cases.Count) { throw "Unknown case(s) '$($unknown -join ', ')'; the cases are $($known -join ', ')" }
@@ -299,6 +303,46 @@ function New-Item {
         Check ($kept.Count -eq 1 -and @(Get-Junctions $kept[0]).Count -eq 0) 'without junctions'
         Check (-not ($new -like 'tnp-*')) 'the probe-mod copy is removed'
         $new | ForEach-Object { Remove-Leftover $_ }
+    }
+
+    if ('output' -in $cases) {
+        Write-Host '--- output: -OutputDir on windowed achieve'
+        $dest = Join-Path $scratch 'out-windowed'
+        $before = Get-TempDirs
+        $r = Invoke-Runner @('-Probe', 'achieve', '-TestTicks', '60000', '-OutputDir', $dest)
+        $copied = @(Get-ChildItem $dest -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object Name)
+        $last = @(Get-Content (Join-Path $dest 'probe.txt') -ErrorAction SilentlyContinue | Select-Object -Last 1)
+        Check ($r.Exit -eq 0) "exit $($r.Exit)"
+        Check (($copied -join ' ') -eq 'probe.txt') "the folder holds probe.txt alone ($($copied -join ' '))"
+        Check ($last.Count -eq 1 -and $last[0] -match '^PROBE RESULT ') "probe.txt ends in its PROBE RESULT line ($last)"
+        $new = @(Get-NewDirs $before)
+        Check ($new.Count -eq 0) "nothing is left ($($new -join ' '))"
+        $new | ForEach-Object { Remove-Leftover $_ }
+
+        Write-Host '--- output: -OutputDir on headless craters, which writes no file'
+        $dest = Join-Path $scratch 'out-headless'
+        $before = Get-TempDirs
+        $r = Invoke-Runner @('-Probe', 'craters', '-OutputDir', $dest)
+        Check ($r.Exit -eq 0) "exit $($r.Exit)"
+        Check ((Test-Path $dest -PathType Container) -and -not @(Get-ChildItem $dest -Force).Count) 'the folder is made and left empty'
+        Check ([bool]($r.Text -match '^output: the game wrote nothing')) 'the run says nothing was written'
+        $new = @(Get-NewDirs $before)
+        Check ($new.Count -eq 0) "nothing is left ($($new -join ' '))"
+        $new | ForEach-Object { Remove-Leftover $_ }
+
+        Write-Host '--- output: -OutputDir on a folder that already holds a file'
+        $dest = Join-Path $scratch 'out-full'
+        New-Item -ItemType Directory $dest | Out-Null
+        Set-Content (Join-Path $dest 'mine.txt') 'mine'
+        $before = Get-TempDirs
+        $r = Invoke-Runner @('-Probe', 'craters', '-OutputDir', $dest)
+        Check ($r.Exit -eq 1) "exit $($r.Exit), expected 1"
+        Check ([bool]($r.Text -match 'already holds files')) 'the refusal names the folder as holding files'
+        # The runner prints harness: once it has built one, which a run cleans up after, so an
+        # empty scratch folder alone could not tell.
+        Check (-not ($r.Text -match '^harness: ')) 'no harness was built'
+        Check (@(Get-NewDirs $before).Count -eq 0) 'nothing is left'
+        Check ((Get-Content (Join-Path $dest 'mine.txt')) -eq 'mine' -and @(Get-ChildItem $dest -Force).Count -eq 1) 'its file is untouched, and nothing added'
     }
 
     if ('stop' -in $cases) {

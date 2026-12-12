@@ -167,12 +167,21 @@ removed and a warning naming it; and a run stopped mid-build names, without remo
 harness that does not link its own probe-mod copy, whether it has no link yet or one to another
 run's copy (#61, #62, #85).
 
+**Keeping what the game writes.** `-OutputDir <folder>` copies the game's `script-output` folder,
+a probe's screenshots and a windowed run's `probe.txt`, into a new or empty folder before the
+harness goes, so a run quoted as evidence keeps its stills without an edit to the runner (#130).
+A folder already holding a file is refused before anything is built. A windowed run copies while
+the game still runs, once `script-output` has stopped changing, as the runner kills the window;
+the help says the rest. A throwaway windowed probe still adds its name to the runner's windowed
+list.
+
 **Its test.** `pwsh -NoProfile -File scripts/tests/probe-runner-cleanup.ps1` checks those temp
 directories and the windowed lock however a run ends: a setup failure, an error closing the window,
-a stop mid-build, normal runs, `-KeepTemp`, and Ctrl+C-style stops. It points `TMP` and `TEMP` at a
-scratch folder of its own, so it can only close or delete what its runs made. It opens game windows
-and takes about ten minutes, so run it with no other Factorio open. `-Only setup,throws` picks
-cases. Run it after any change to the runner's setup, lock or `finally`.
+a stop mid-build, normal runs, `-KeepTemp`, `-OutputDir`, and Ctrl+C-style stops. It points `TMP`
+and `TEMP` at a scratch folder of its own, so it can only close or delete what its runs made. It
+opens game windows and takes about ten minutes, so run it with no other Factorio open.
+`-Only setup,throws` picks cases. Run it after any change to the runner's setup, lock, `finally`
+or output copy.
 
 ## Playing by hand
 
