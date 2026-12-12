@@ -5,15 +5,15 @@
 .DESCRIPTION
     The dump is the final data, after every mod's data stages, so a later stage that changed these
     values again would show here. Each single value is checked with its ticket: the
-    thermobaric-wave-fire's damage and lifetime (#117). Each thermobaric warhead size, 1 to 3, is
-    read from every prototype Warheads generated from it, a prototype named
-    <weapon>-thermobaric-<size>: at least one carries damage, and each that carries any carries 0.1
-    fire and 600 explosion and no other damage (#118). A damage table counts with or without its
-    amount and type. One of that name with no damage table, as the warhead's item and recipe, is not
-    read, so a weapon that lost its whole effect passes. The match is by the name's end alone:
-    another mod's prototype that ends so is read too, one with a longer end, as -thermobaric-10 or
-    -thermobaric-1-x, is not, and a weapon Warheads renames through warheadWeaponNameMap is read
-    only where its new name still ends so.
+    thermobaric-wave-fire's damage and lifetime (#117), and the nuclear-test-site's resistances, 70
+    percent fire and no other (#119). Each thermobaric warhead size, 1 to 3, is read from every
+    prototype Warheads generated from it, a prototype named <weapon>-thermobaric-<size>: at least
+    one carries damage, and each that carries any carries 0.1 fire and 600 explosion and no other
+    damage (#118). A damage table counts with or without its amount and type. One of that name with
+    no damage table, as the warhead's item and recipe, is not read, so a weapon that lost its whole
+    effect passes. The match is by the name's end alone: another mod's prototype that ends so is
+    read too, one with a longer end, as -thermobaric-10 or -thermobaric-1-x, is not, and a weapon
+    Warheads renames through warheadWeaponNameMap is read only where its new name still ends so.
 
 .PARAMETER Harness
     New-LoadHarness's object, from load-harness.ps1, whose dump is read.
@@ -47,10 +47,14 @@ if ($PSCmdlet.ParameterSetName -eq 'Load') {
 }
 
 $waveFire = @{ Type = 'fire'; Name = 'thermobaric-wave-fire' }
+$testSite = @{ Type = 'furnace'; Name = 'nuclear-test-site' }
 $fields = @(
     $waveFire + @{ Path = 'damage_per_tick.amount'; Expected = 13 / 60; Ticket = 117 }
     $waveFire + @{ Path = 'damage_per_tick.type'; Expected = 'fire'; Ticket = 117 }
     $waveFire + @{ Path = 'initial_lifetime'; Expected = 5; Ticket = 117 }
+    $testSite + @{ Path = 'resistances.count'; Expected = 1; Ticket = 119 }
+    $testSite + @{ Path = 'resistances.0.type'; Expected = 'fire'; Ticket = 119 }
+    $testSite + @{ Path = 'resistances.0.percent'; Expected = 70; Ticket = 119 }
 )
 $warheadDamage = @(@{ type = 'fire'; amount = 0.1 }, @{ type = 'explosion'; amount = 600 })
 $warheadTicket = 118
@@ -74,13 +78,20 @@ function Format-Damage([System.Collections.IDictionary] $Damage) {
     "$($Damage['amount']) $($Damage['type'])"
 }
 
-# The value at a dotted path, as damage_per_tick.amount; $null where a step is missing.
+# The value at a dotted path, as damage_per_tick.amount; $null where a step is missing. In a list,
+# a step is a 0-based index, as resistances.0.type, or count, the list's length.
 function Get-Field([object] $Node, [string] $Path) {
     foreach ($step in $Path.Split('.')) {
-        if ($Node -isnot [System.Collections.IDictionary] -or -not $Node.Contains($step)) {
+        if ($Node -is [System.Collections.IDictionary] -and $Node.Contains($step)) {
+            $Node = $Node[$step]
+        } elseif ($Node -is [System.Collections.IList] -and $step -ceq 'count') {
+            $Node = $Node.Count
+        } elseif ($Node -is [System.Collections.IList] -and $step -match '^\d+$' -and
+            [int] $step -lt $Node.Count) {
+            $Node = $Node[[int] $step]
+        } else {
             return $null
         }
-        $Node = $Node[$step]
     }
     , $Node
 }
