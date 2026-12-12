@@ -5,15 +5,15 @@
 .DESCRIPTION
     The dump is the final data, after every mod's data stages, so a later stage that changed these
     values again would show here. Each single value is checked with its ticket: the
-    thermobaric-wave-fire's damage and lifetime (#117), and the nuclear-test-site's resistances, 70
-    percent fire and no other (#119). Each thermobaric warhead size, 1 to 3, is read from every
-    prototype Warheads generated from it, a prototype named <weapon>-thermobaric-<size>: at least
-    one carries damage, and each that carries any carries 0.1 fire and 600 explosion and no other
-    damage (#118). A damage table counts with or without its amount and type. One of that name with
-    no damage table, as the warhead's item and recipe, is not read, so a weapon that lost its whole
-    effect passes. The match is by the name's end alone: another mod's prototype that ends so is
-    read too, one with a longer end, as -thermobaric-10 or -thermobaric-1-x, is not, and a weapon
-    Warheads renames through warheadWeaponNameMap is read only where its new name still ends so.
+    thermobaric-wave-fire's damage and lifetime (#117), and the nuclear-test-site's one resistance,
+    fire at 70 percent (#119). Each thermobaric warhead size, 1 to 3, is read from every prototype
+    Warheads generated from it, a prototype named <weapon>-thermobaric-<size>: at least one carries
+    damage, and each that carries any carries 0.1 fire and 600 explosion and no other damage (#118).
+    A damage table counts with or without its amount and type. One of that name with no damage
+    table, as the warhead's item and recipe, is not read, so a weapon that lost its whole effect
+    passes. The match is by the name's end alone: another mod's prototype that ends so is read too,
+    one with a longer end, as -thermobaric-10 or -thermobaric-1-x, is not, and a weapon Warheads
+    renames through warheadWeaponNameMap is read only where its new name still ends so.
 
 .PARAMETER Harness
     New-LoadHarness's object, from load-harness.ps1, whose dump is read.
@@ -86,7 +86,7 @@ function Get-Field([object] $Node, [string] $Path) {
             $Node = $Node[$step]
         } elseif ($Node -is [System.Collections.IList] -and $step -ceq 'count') {
             $Node = $Node.Count
-        } elseif ($Node -is [System.Collections.IList] -and $step -match '^\d+$' -and
+        } elseif ($Node -is [System.Collections.IList] -and $step -match '^[0-9]{1,9}$' -and
             [int] $step -lt $Node.Count) {
             $Node = $Node[[int] $step]
         } else {
