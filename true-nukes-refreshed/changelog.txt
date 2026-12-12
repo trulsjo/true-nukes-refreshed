@@ -5,7 +5,7 @@ Date: 2026-11-02
     - Ported to Factorio 2.1, base game. Space Age and the optional mod integrations are not tested.
   Balancing:
     - Restored the thermobaric wave fire's damage per tick and starting lifetime to those of True Nukes 1.1, a thirtieth and a tenth of what they were.
-    - Restored the thermobaric warheads' fire and explosion damage to those of True Nukes 1.1, a tenth and a half of what they were, for all three sizes.
+    - Restored the thermobaric warheads' area fire and explosion damage to those of True Nukes 1.1, a tenth and a half of what they were, for all three sizes. The flames and the blast wave a thermobaric hit starts are unchanged.
   Changes:
     - Renamed from True-Nukes_Continued to true-nukes-refreshed, and its dependency from Warheads_Continued to warheads-refreshed. It cannot run beside the Continued mods.
     - Blast damage is cut to a tenth for every rail type, not only straight and 1.1 curved rails, and flying vehicles take half the blast again.
