@@ -24,7 +24,7 @@
 #   cleanup through the library are, by the freeze-time-cleanup form below.
 # The windowed probes of scripts/port-probe.ps1 must run alone (docs/agents/checks.md), so its
 # form runs the headless basic.
-# Five forms start the game, each saying so in its comment. They and harness-lib, which reads the
+# Six forms start the game, each saying so in its comment. They and harness-lib, which reads the
 # install's data folder, need FACTORIO_EXE set to the pinned 2.1.24 install (CLAUDE.md, Checks):
 # unset, the harness falls back to the Steam path without a word. freeze-time-cleanup needs it too,
 # and stops if it is unset.
