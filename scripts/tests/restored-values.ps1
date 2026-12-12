@@ -97,7 +97,8 @@ foreach ($field in $fields) {
     $prototypes = $dump[$field.Type]
     $prototype = if ($prototypes -is [System.Collections.IDictionary]) { $prototypes[$field.Name] }
     if ($null -eq $prototype) {
-        $failures.Add("no $($field.Type) $($field.Name) in the dump (#$($field.Ticket))")
+        $line = "no $($field.Type) $($field.Name) in the dump (#$($field.Ticket))"
+        if (-not $failures.Contains($line)) { $failures.Add($line) }
         continue
     }
     $actual = Get-Field $prototype $field.Path
