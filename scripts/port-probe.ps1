@@ -77,9 +77,9 @@
     builds anything, so two runs' files never mix. A headless run copies once the game has exited.
     A windowed run copies once the probe has printed PROBE RESULT, while the game still runs, since
     the runner kills the window and a file still being written would be cut short: it first waits
-    until the folder's files and sizes are the same across two looks 2 s apart, 30 s at most. A run
-    that errors, times out or is stopped before then copies nothing. A copy that fails fails the
-    run, exit 1.
+    until the folder's files and sizes are the same across two looks 2 s apart, 30 s at most, unless
+    the game has already exited by itself, when nothing can still be writing. A run that errors,
+    times out or is stopped before then copies nothing. A copy that fails fails the run, exit 1.
 
 .EXAMPLE
     pwsh -File scripts/port-probe.ps1 -Probe craters
@@ -295,7 +295,7 @@ try {
         }
         # After the verdict line, so a failed copy cannot lose it, and before finally kills the
         # window, which would cut short a file still being written.
-        if ($OutputDir -and ($out -match '^PROBE RESULT ')) { Copy-ScriptOutput $harness -Settle }
+        if ($OutputDir -and ($out -match '^PROBE RESULT ')) { Copy-ScriptOutput $harness -Settle:(-not $exited) }
     }
     else {
         $result = Invoke-Factorio -FactorioExe $harness.FactorioExe -ModDirectory $harness.ModDirectory `
