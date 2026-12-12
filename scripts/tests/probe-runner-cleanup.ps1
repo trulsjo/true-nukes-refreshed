@@ -26,11 +26,12 @@
                   0, 2.
       keep        -KeepTemp: the harness is kept with its log and without junctions, the copy is
                   gone.
-      output      -OutputDir (#130): windowed achieve leaves probe.txt alone in the folder, ending
-                  in its PROBE RESULT line; headless craters, which writes no file, leaves the
-                  folder made and empty and says so; a folder already holding a file, and a path
-                  that is a file, are refused, exit 1, with no harness built; a folder under a
-                  file cannot be made, and the run fails at the copy, exit 1, nothing left.
+      output      -OutputDir (#130): windowed achieve, given a missing folder, makes it and leaves
+                  probe.txt alone there, ending in its PROBE RESULT line; headless craters, which
+                  writes no file, given an empty folder, leaves it empty and says so; a folder
+                  already holding a file, and a path that is a file, are refused, exit 1, with no
+                  harness built; a folder under a file cannot be made, and the run fails at the
+                  copy, exit 1, nothing left.
       stop        stopped while its windowed game runs, and while waiting on a held lock, the way
                   Ctrl+C stops a run: nothing left, no game left running, the lock not left owned.
 
@@ -320,12 +321,14 @@ function New-Item {
         Check ($new.Count -eq 0) "nothing is left ($($new -join ' '))"
         $new | ForEach-Object { Remove-Leftover $_ }
 
-        Write-Host '--- output: -OutputDir on headless craters, which writes no file'
+        Write-Host '--- output: -OutputDir on headless craters, which writes no file, given an empty folder'
         $dest = Join-Path $scratch 'out-headless'
+        # An existing empty folder, the input just inside the refusal of one holding anything.
+        New-Item -ItemType Directory $dest | Out-Null
         $before = Get-TempDirs
         $r = Invoke-Runner @('-Probe', 'craters', '-OutputDir', $dest)
         Check ($r.Exit -eq 0) "exit $($r.Exit)"
-        Check ((Test-Path $dest -PathType Container) -and -not @(Get-ChildItem $dest -Force).Count) 'the folder is made and left empty'
+        Check ((Test-Path $dest -PathType Container) -and -not @(Get-ChildItem $dest -Force).Count) 'the folder is left empty'
         Check ([bool]($r.Text -match '^output: the game wrote nothing')) 'the run says nothing was written'
         $new = @(Get-NewDirs $before)
         Check ($new.Count -eq 0) "nothing is left ($($new -join ' '))"
