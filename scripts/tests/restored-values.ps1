@@ -58,11 +58,12 @@ function Test-Same([object] $Actual, [object] $Expected) {
 }
 
 function Test-DamageIs([System.Collections.IDictionary] $Damage, [hashtable] $Expected) {
-    (Test-Same $Damage.type $Expected.type) -and (Test-Same $Damage.amount $Expected.amount)
+    (Test-Same $Damage['type'] $Expected['type']) -and
+        (Test-Same $Damage['amount'] $Expected['amount'])
 }
 
 function Format-Damage([System.Collections.IDictionary] $Damage) {
-    "$($Damage.amount) $($Damage.type)"
+    "$($Damage['amount']) $($Damage['type'])"
 }
 
 # The value at a dotted path, as damage_per_tick.amount; $null where a step is missing.
