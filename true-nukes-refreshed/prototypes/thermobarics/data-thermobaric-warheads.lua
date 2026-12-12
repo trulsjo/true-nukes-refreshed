@@ -88,7 +88,7 @@ if(settings.startup["enable-small-thermobarics"].value) then
             target_effects =
             {
               type = "damage",
-              damage = {amount = 1, type = "fire"}
+              damage = {amount = 0.1, type = "fire"}
             }
           }
         }
@@ -106,7 +106,7 @@ if(settings.startup["enable-small-thermobarics"].value) then
             {
               {
                 type = "damage",
-                damage = {amount = 1200, type = "explosion"}
+                damage = {amount = 600, type = "explosion"}
               }
             }
           }
@@ -171,7 +171,7 @@ if(settings.startup["enable-medium-thermobarics"].value) then
             target_effects =
             {
               type = "damage",
-              damage = {amount = 1, type = "fire"}
+              damage = {amount = 0.1, type = "fire"}
             }
           }
         }
@@ -189,7 +189,7 @@ if(settings.startup["enable-medium-thermobarics"].value) then
             {
               {
                 type = "damage",
-                damage = {amount = 1200, type = "explosion"}
+                damage = {amount = 600, type = "explosion"}
               }
             }
           }
@@ -255,7 +255,7 @@ if(settings.startup["enable-large-thermobarics"].value) then
             target_effects =
             {
               type = "damage",
-              damage = {amount = 1, type = "fire"}
+              damage = {amount = 0.1, type = "fire"}
             }
           }
         }
@@ -273,7 +273,7 @@ if(settings.startup["enable-large-thermobarics"].value) then
             {
               {
                 type = "damage",
-                damage = {amount = 1200, type = "explosion"}
+                damage = {amount = 600, type = "explosion"}
               }
             }
           }
