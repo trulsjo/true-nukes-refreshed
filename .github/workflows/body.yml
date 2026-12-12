@@ -1,7 +1,7 @@
-# The pull request's body, by the shared pr-body-check.ps1 with its default rules (#73): the pr
-# template's three headings and their markers, no commit cited that is not on main, no closing
-# keyword outside a lone `Closes #N` line, and no format character (Unicode category Cf) but those
-# the script allows. And with -MaxLineLength 100 (#132): no prose line of the body over 100
+# The pull request's body, by the shared pr-body-check.ps1 with its default rules (#73) and
+# -MaxLineLength 100 (#132): the pr template's three headings and their markers, no commit cited
+# that is not on main, no closing keyword outside a lone `Closes #N` line, no format character
+# (Unicode category Cf) but those the script allows, and no prose line of the body over 100
 # characters, by markdown-check.ps1's rule, so a line in a code block may run longer. The session
 # hook refuse-pr-body.ps1 holds a body file to the same limit before it goes out (#132). `edited`
 # is among the triggers so an edited body is checked again. The body reaches the script through the
