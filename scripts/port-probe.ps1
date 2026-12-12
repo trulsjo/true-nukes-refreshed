@@ -79,10 +79,13 @@
     the runner kills the window and a file still being written would be cut short: it first waits
     until the folder's files, sizes and last write times are the same across two looks 2 s apart,
     30 s at most, unless the game has already exited by itself, when nothing can still be writing.
-    That wait cannot see a screenshot the game has not begun to write, so a probe that takes them
-    prints PROBE RESULT some ticks after its last game.take_screenshot call, a second (60 ticks) or
-    more; how long the game takes to begin one was not measured. A run that errors, times out or is
-    stopped before then copies nothing. A copy that fails fails the run, exit 1.
+    That wait cannot see a paused write whose time did not move, nor a write still going on whose
+    size and time the folder's entry has not caught up with, as NTFS can leave them stale while the
+    file is held open (known Windows behaviour, not run here). Nor can it see a screenshot the game
+    has not begun to write, so a probe that takes them prints PROBE RESULT some ticks after its
+    last game.take_screenshot call, a second (60 ticks) or more; how long the game takes to begin
+    one was not measured. A run that errors, times out or is stopped before then copies nothing. A
+    copy that fails fails the run, exit 1.
 
 .EXAMPLE
     pwsh -File scripts/port-probe.ps1 -Probe craters
