@@ -39,7 +39,8 @@ parts (#74).
   `gh pr edit` with an inline body, a create with no body file, and one whose body file fails
   `pr-body-check.ps1`; and a `gh pr comment`, `gh issue create` or `gh issue comment` whose body
   file names no file or fails `markdown-check.ps1 -Body`, where an inline body is let through. Its
-  header lists each case.
+  wiring passes `-MaxLineLength 100`, so either check also fails a body file with a prose line over
+  100 characters (#132); a line in a code block may run longer. Its header lists each case.
   `.github/workflows/body.yml` checks the body of each pull request again and its title for the
   first time, and both again when either is edited (#73, #106).
 - **Read an issue**, not with `--comments`, for the shared page's reason:
