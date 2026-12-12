@@ -10,6 +10,9 @@
     <weapon>-thermobaric-<size>: at least one carries damage, and each that carries any carries
     0.1 fire and 600 explosion and no other damage (#118). One of that name that carries none, as
     the warhead's item and recipe, is not read, so a weapon that lost its whole effect passes.
+    The match is by the name's end alone: another mod's prototype that ends so is read too, one
+    with a longer end, as -thermobaric-10 or -thermobaric-1-x, is not, and nor is a weapon that
+    Warheads names through warheadWeaponNameMap.
 
 .PARAMETER Harness
     New-LoadHarness's object, from load-harness.ps1, whose dump is read.
