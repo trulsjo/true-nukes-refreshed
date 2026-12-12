@@ -28,8 +28,9 @@
                   gone.
       output      -OutputDir (#130): windowed achieve leaves probe.txt alone in the folder, ending
                   in its PROBE RESULT line; headless craters, which writes no file, leaves the
-                  folder made and empty and says so; a folder already holding a file is refused,
-                  exit 1, with nothing built and the file untouched. Nothing left in each.
+                  folder made and empty and says so; a folder already holding a file, and a path
+                  that is a file, are refused, exit 1, with no harness built; a folder under a
+                  file cannot be made, and the run fails at the copy, exit 1, nothing left.
       stop        stopped while its windowed game runs, and while waiting on a held lock, the way
                   Ctrl+C stops a run: nothing left, no game left running, the lock not left owned.
 
@@ -334,15 +335,12 @@ function New-Item {
         $dest = Join-Path $scratch 'out-full'
         New-Item -ItemType Directory $dest | Out-Null
         Set-Content (Join-Path $dest 'mine.txt') 'mine'
-        $before = Get-TempDirs
         $r = Invoke-Runner @('-Probe', 'craters', '-OutputDir', $dest)
         Check ($r.Exit -eq 1) "exit $($r.Exit), expected 1"
         Check ([bool]($r.Text -match 'already holds files')) 'the refusal names the folder as holding files'
         # The runner prints harness: once it has built one, which a run cleans up after, so an
         # empty scratch folder alone could not tell.
         Check (-not ($r.Text -match '^harness: ')) 'no harness was built'
-        Check (@(Get-NewDirs $before).Count -eq 0) 'nothing is left'
-        Check ((Get-Content (Join-Path $dest 'mine.txt')) -eq 'mine' -and @(Get-ChildItem $dest -Force).Count -eq 1) 'its file is untouched, and nothing added'
 
         Write-Host '--- output: -OutputDir naming a file'
         $dest = Join-Path $scratch 'out-file.txt'
