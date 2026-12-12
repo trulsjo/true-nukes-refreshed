@@ -147,6 +147,8 @@ function Copy-ScriptOutput($Harness, [switch] $Settle) {
     }
     try {
         New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
+        # New-Item -Force returns without an error and makes nothing for a path under a file.
+        if (-not (Test-Path -LiteralPath $OutputDir -PathType Container)) { throw 'the folder could not be made' }
         $files = @(if (Test-Path -LiteralPath $source) { Get-ChildItem -LiteralPath $source -Recurse -File -Force })
         if ($files.Count) {
             Copy-Item -Path (Join-Path $source '*') -Destination $OutputDir -Recurse -Force
@@ -154,7 +156,11 @@ function Copy-ScriptOutput($Harness, [switch] $Settle) {
         }
         else { Write-Host "output: the game wrote nothing to script-output, so $OutputDir is empty" }
     }
-    catch { throw "could not copy script-output to ${OutputDir}: $_" }
+    catch {
+        # Said as a line of its own too, as the error view wraps a long message across lines.
+        Write-Host "output: could not copy script-output to ${OutputDir}: $_"
+        throw "could not copy script-output to ${OutputDir}: $_"
+    }
 }
 
 $probeCopy = Join-Path ([IO.Path]::GetTempPath()) ('tnp-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
