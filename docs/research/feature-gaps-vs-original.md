@@ -62,7 +62,7 @@ Each finding is marked:
 | 1 | Crater shape, sizes per yield, boiling and chunk carving unchanged | none | Verified |
 | 2 | Landfill refused crater tiles; brought back by #112 | 2.0 API | Verified data and in game |
 | 3 | The crater tiles' own edge transitions are dropped | Continued | Inferred, look needs a run |
-| 4 | An offshore pump on a dry crater pumps nothing | 2.0 API | Verified on a lab surface, kept (#121) |
+| 4 | An offshore pump at an empty crater tile pumps nothing | 2.0 API | Verified on a lab surface, kept (#121) |
 | 5 | Placing crater tiles now erases hidden tiles under them | 2.0 API | Inferred, no effect |
 | 6 | Water refilling unchanged, and the only change to a crater over time | none | Verified |
 | 7 | Nuclear tests: progress, counts and two-test research gone | Continued | Verified |
@@ -199,7 +199,7 @@ again: the template code in
 definitions (the high-resolution half commented out, the global `water_transition_group_id` and
 the 1.1 file paths), so it would need porting and a look in-game.
 
-### 4. An offshore pump on a dry crater pumps nothing
+### 4. An offshore pump at an empty crater tile pumps nothing
 
 **Inferred, then run on 2.1 (#121); the 1.1 half stays inferred.** In 1.1 the offshore pump
 has a fixed `fluid = "water"` and is placed by collision tests against the `water-tile` layer
