@@ -53,8 +53,10 @@ $warheadTicket = 118
 
 function Test-Same([object] $Actual, [object] $Expected) {
     if ($Expected -is [string]) { return $Actual -is [string] -and $Actual -ceq $Expected }
-    $Actual -is [System.ValueType] -and $Actual -isnot [bool] -and
-        [math]::Abs([double] $Actual - [double] $Expected) -lt 1e-6
+    if ($Actual -isnot [System.ValueType] -or $Actual -is [bool]) { return $false }
+    # A whole number, as a lifetime in ticks, holds exactly; a fraction within the dump's rounding.
+    if ($Expected -is [int]) { return [double] $Actual -eq $Expected }
+    [math]::Abs([double] $Actual - [double] $Expected) -lt 1e-6
 }
 
 function Test-DamageIs([System.Collections.IDictionary] $Damage, [hashtable] $Expected) {
