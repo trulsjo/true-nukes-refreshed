@@ -382,7 +382,10 @@ stayed at 1 until it was gone. Those figures are from a headless run of both bla
 graphics, of the 20 t blast alone, logged the same 20 t figures and showed the jump in stills.
 Truls brought the fade back: the transition now
 sets the flash light's intensity to `1 - ftProgress`, clamped to 0 to 1, and leaves its scale at
-the first phase's last value, as 1.1 did.
+the first phase's last value, as 1.1 did. `1 - ftProgress` ends the transition at
+`2 - 5 * light_scale`, so the light fades to nothing for the blasts of 4 t and up, to 0.75 for the
+2 t, and not at all for the 0.1 t and 0.5 t, whose value stays above 1. 1.1 set the same values,
+without the clamp. Only the 2 t and 20 t were run.
 
 ### 13. Productivity modules no longer work on the mod's own recipes
 
