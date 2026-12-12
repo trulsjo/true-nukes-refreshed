@@ -6,6 +6,7 @@ Date: 2026-11-02
   Balancing:
     - Restored the thermobaric wave fire's damage per tick and starting lifetime to those of True Nukes 1.1, a thirtieth and a tenth of what they were.
     - Restored the thermobaric warheads' area fire and explosion damage to those of True Nukes 1.1, a tenth and a half of what they were, for all three sizes. The flames and the blast wave a thermobaric hit starts are unchanged.
+    - Restored the nuclear test site's 70 % fire resistance from True Nukes 1.1, which the fusion test site has too.
   Changes:
     - Renamed from True-Nukes_Continued to true-nukes-refreshed, and its dependency from Warheads_Continued to warheads-refreshed. It cannot run beside the Continued mods.
     - Blast damage is cut to a tenth for every rail type, not only straight and 1.1 curved rails, and flying vehicles take half the blast again.
