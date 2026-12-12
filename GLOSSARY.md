@@ -43,6 +43,6 @@ yields no water, and the crater's refill turns it, a step at a time, toward wate
 _Avoid_: dry crater
 
 **Fill tile**:
-A crater tile water has partly come into: `nuclear-crater-shallow-fill`,
+A crater tile partly filled with water: `nuclear-crater-shallow-fill`,
 `nuclear-deep-shallow-fill` or `nuclear-deep-fill`. It yields water as base water does.
 _Avoid_: filled crater, water in crater
