@@ -63,14 +63,14 @@ the commit check, the mode of each `.githooks/` file, the shared `line-cite-chec
 `vendor/` against that file, the shared lints `param-check.ps1` and `variable-case-check.ps1` on
 each folder under `scripts/` that holds a `.ps1`, found as the step runs (#104), and two of the
 three scripts `load-check.ps1` runs before the game: the shared lints `strict-list-check.ps1` and
-`help-check.ps1` over `scripts/`, not the test. It also runs `scripts/tests/restored-values.ps1`
-on its stub dump (#118). CI checks no asset path: that needs the game, and `load-check.ps1` does it
-after the load (#75).
-`.github/workflows/body.yml` checks a pull request's body with the shared `pr-body-check.ps1`, and
-its title with `commit-check.ps1 -Title` against `commit-scopes.txt` (#106), again whenever either
-is edited, in a workflow of its own so that an edit runs no skipped `check` job in front of the last
-real one. A script added to those `load-check.ps1` runs before the game, check or test, gets a step
-in `check.yml` too, unless it needs a game install, as the test `scripts/tests/harness-lib.ps1` does
+`help-check.ps1` over `scripts/`, not the test. It also runs `scripts/tests/restored-values.ps1` on
+its stub dump (#118). CI checks no asset path: that needs the game, and `load-check.ps1` does it
+after the load (#75). `.github/workflows/body.yml` checks a pull request's body with the shared
+`pr-body-check.ps1`, which holds each prose line to 100 characters (#132), and its title with
+`commit-check.ps1 -Title` against `commit-scopes.txt` (#106), again whenever either is edited, in a
+workflow of its own so that an edit runs no skipped `check` job in front of the last real one. A
+script added to those `load-check.ps1` runs before the game, check or test, gets a step in
+`check.yml` too, unless it needs a game install, as the test `scripts/tests/harness-lib.ps1` does
 for the install's data folder. `scripts/tests/ci-steps.ps1`, a step itself, holds that for this
 repository's own scripts: it fails on a `scripts/tests/<name>.ps1` that `load-check.ps1` names and
 that is neither a step nor on its own list of scripts CI cannot run, each with its reason, and on a
