@@ -171,10 +171,11 @@ run's copy (#61, #62, #85).
 a probe's screenshots and a windowed run's `probe.txt`, into a new or empty folder before the
 harness goes, so a run quoted as evidence keeps its stills without an edit to the runner (#130).
 A folder already holding a file is refused before anything is built. A windowed run copies while
-the game still runs, once `script-output` has stopped changing, as the runner kills the window.
-That wait cannot see a screenshot the game has not begun to write, so a probe that takes them
-prints `PROBE RESULT` a second or more after its last one; the help says the rest. A throwaway
-windowed probe still adds its name to the runner's windowed list.
+the game still runs, as the runner kills the window, once two looks at `script-output` 2 s apart
+find the same files, sizes and last write times (30 s at most). That wait cannot see a paused
+write whose time did not move, nor a screenshot the game has not begun to write, so a probe that
+takes them prints `PROBE RESULT` a second or more after its last one; the help says the rest. A
+throwaway windowed probe still adds its name to the runner's windowed list.
 
 **Its test.** `pwsh -NoProfile -File scripts/tests/probe-runner-cleanup.ps1` checks those temp
 directories and the windowed lock however a run ends: a setup failure, an error closing the window,
