@@ -344,6 +344,14 @@ function New-Item {
         Check (@(Get-NewDirs $before).Count -eq 0) 'nothing is left'
         Check ((Get-Content (Join-Path $dest 'mine.txt')) -eq 'mine' -and @(Get-ChildItem $dest -Force).Count -eq 1) 'its file is untouched, and nothing added'
 
+        Write-Host '--- output: -OutputDir naming a file'
+        $dest = Join-Path $scratch 'out-file.txt'
+        Set-Content $dest 'mine'
+        $r = Invoke-Runner @('-Probe', 'craters', '-OutputDir', $dest)
+        Check ($r.Exit -eq 1) "exit $($r.Exit), expected 1"
+        Check ([bool]($r.Text -match 'is a file, not a folder')) 'the refusal names the path as a file'
+        Check (-not ($r.Text -match '^harness: ')) 'no harness was built'
+
         Write-Host '--- output: -OutputDir under a file, so the folder cannot be made'
         $blocker = Join-Path $scratch 'out-blocker'
         Set-Content $blocker 'blocker'
