@@ -343,6 +343,18 @@ function New-Item {
         Check (-not ($r.Text -match '^harness: ')) 'no harness was built'
         Check (@(Get-NewDirs $before).Count -eq 0) 'nothing is left'
         Check ((Get-Content (Join-Path $dest 'mine.txt')) -eq 'mine' -and @(Get-ChildItem $dest -Force).Count -eq 1) 'its file is untouched, and nothing added'
+
+        Write-Host '--- output: -OutputDir under a file, so the folder cannot be made'
+        $blocker = Join-Path $scratch 'out-blocker'
+        Set-Content $blocker 'blocker'
+        $dest = Join-Path $blocker 'sub'
+        $before = Get-TempDirs
+        $r = Invoke-Runner @('-Probe', 'craters', '-OutputDir', $dest)
+        Check ($r.Exit -eq 1) "exit $($r.Exit), expected 1"
+        Check ([bool]($r.Text -match '^output: could not copy script-output to .*: the folder could not be made$')) 'the run fails on the copy, saying why'
+        $new = @(Get-NewDirs $before)
+        Check ($new.Count -eq 0) "nothing is left ($($new -join ' '))"
+        $new | ForEach-Object { Remove-Leftover $_ }
     }
 
     if ('stop' -in $cases) {
