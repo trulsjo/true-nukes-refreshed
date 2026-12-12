@@ -54,5 +54,5 @@ The bright burst at a nuclear blast, drawn only for players with the mushroom-cl
 on, lasting five seconds. It has a light and a sprite.
 
 **Flash light**:
-The part of the blast flash that lights the ground around it.
+The blast flash's light.
 _Avoid_: base light, flashBase
