@@ -133,7 +133,7 @@ function everyTick(event)
 						
 						flash.x_scale = fs
 						flash.y_scale = fs
-						flashBase.scale = math.max(1 - ftProgress, 0.001)
+						flashBase.intensity = math.min(math.max(1 - ftProgress, 0), 1)
 						
 						if (maxDur - effects.ttl) < effects.flashTransitionStartFadeOut then
 							local fctProgress = (maxDur - effects.ttl - effects.flashDuration) / (effects.flashTransitionStartFadeOut - effects.flashDuration) 
