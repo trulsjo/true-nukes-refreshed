@@ -46,3 +46,13 @@ _Avoid_: dry crater
 A crater tile partly filled with water: `nuclear-crater-shallow-fill`,
 `nuclear-deep-shallow-fill` or `nuclear-deep-fill`. It yields water as base water does.
 _Avoid_: filled crater, water in crater
+
+### Blasts
+
+**Blast flash**:
+The bright burst at a nuclear blast, drawn only for players with the mushroom-cloud flash setting
+on, lasting five seconds. It has a light and a sprite drawn over it.
+
+**Flash light**:
+The part of the blast flash that lights the ground around it.
+_Avoid_: base light, flashBase
