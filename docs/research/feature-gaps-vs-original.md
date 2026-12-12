@@ -62,7 +62,7 @@ Each finding is marked:
 | 1 | Crater shape, sizes per yield, boiling and chunk carving unchanged | none | Verified |
 | 2 | Landfill refused crater tiles; brought back by #112 | 2.0 API | Verified data and in game |
 | 3 | The crater tiles' own edge transitions are dropped | Continued | Inferred, look needs a run |
-| 4 | An offshore pump on a dry crater pumps nothing | 2.0 API | Verified in game, kept (#121) |
+| 4 | An offshore pump on a dry crater pumps nothing | 2.0 API | Verified on a lab surface, kept (#121) |
 | 5 | Placing crater tiles now erases hidden tiles under them | 2.0 API | Inferred, no effect |
 | 6 | Water refilling unchanged, and the only change to a crater over time | none | Verified |
 | 7 | Nuclear tests: progress, counts and two-test research gone | Continued | Verified |
@@ -213,9 +213,11 @@ tile under its `fluid_source_offset` (`OffshorePumpPrototype` has no fluid of it
 `fluid = "water"`. So a pump on dry crater can probably still be built but gets nothing. This is
 likely closer to sense than the 1.1 quirk.
 
-Run and settled on #121 (2026-12-12): a pump facing `nuclear-crater` or `nuclear-deep` can be
-built and pumps nothing, a player cannot build one facing `nuclear-shallow`, and one facing a
-fill tile pumps water; Truls kept this.
+Run and settled on #121 (2026-12-12), on a lab surface with patches of each tile, not in a real
+crater: a pump facing `nuclear-crater` or `nuclear-deep` can be built and pumps nothing, a
+player cannot build one facing `nuclear-shallow`, and one facing `nuclear-crater-shallow-fill`
+pumps water; Truls kept this. The other two fill tiles were not run: that they pump water is
+from the data above.
 
 ### 5. Placing crater tiles now erases hidden tiles under them
 
