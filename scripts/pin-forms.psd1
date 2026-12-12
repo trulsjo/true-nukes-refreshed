@@ -123,6 +123,9 @@
         # -Check, scripts/tests/shotgun-items.ps1, dot-sources load-harness-lib.ps1, so one form
         # stands for both. Starts the game.
         @{ Name = 'load-check-shotgun-items'; From = 'sibling'; Script = 'scripts/load-check.ps1'; Args = @('-Check', 'scripts/tests/shotgun-items.ps1') }
+        # The same load with the other -Check, scripts/tests/restored-values.ps1, which holds the
+        # values restored from 1.1 in the final data. Starts the game.
+        @{ Name = 'load-check-restored-values'; From = 'sibling'; Script = 'scripts/load-check.ps1'; Args = @('-Check', 'scripts/tests/restored-values.ps1') }
         # Warheads alone under the recipe_category fixture, through load-harness.ps1. Starts the
         # game.
         @{ Name = 'recipe-category'; From = 'sibling'; Script = 'scripts/tests/recipe-category.ps1'; Args = @() }
