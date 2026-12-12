@@ -444,8 +444,8 @@ which it does not mention:
 - Whether the mod portal had a 1.1 release after 0.3.33 that is not on GitHub.
 - How the crater tiles look on 2.1: the dropped transitions, the tile `layer` order and the rim
   (finding 3); and the flash (finding 12). These need a run with graphics.
-- Whether a pump on an empty crater tile builds and stays empty (finding 4), and landfill on
-  crater tiles (finding 2), were checked in game later, for #121 and #112.
+- What a pump at an empty crater tile does (finding 4) was run on a lab surface later, for #121.
+  Landfill on crater tiles (finding 2) was checked in game later, for #112.
 - Which of `unit` and `research_trigger` the game uses when a technology has both, and whether a
   `craft-item` trigger counts a craft made before the technology is available (finding 7).
 - Whether Continued's damage and lifetime changes (findings 9 to 11) were meant.
