@@ -116,8 +116,10 @@ prototype validates and every `on_init` runs. It runs no ticks.
   dumps.
 - `-Check scripts/tests/shotgun-items.ps1` also requires the six generated shotgun items.
 - `-Check scripts/tests/restored-values.ps1` also requires the values restored from 1.1 in the
-  final data: `thermobaric-wave-fire`'s damage and lifetime (#117). `scripts/pin-forms.psd1` runs
-  it as a form when the tools pin moves; nothing else runs it unless it is named.
+  final data: `thermobaric-wave-fire`'s damage and lifetime (#117), and the damage of every
+  prototype Warheads generates from the three thermobaric warheads (#118).
+  `scripts/pin-forms.psd1` runs it as a form when the tools pin moves; nothing else runs it unless
+  it is named.
 - `scripts/tests/recipe-category.ps1` loads Warheads alone under a mod that sets `recipe_category`.
 - `scripts/tests/harness-lib.ps1` builds, lists and removes a harness for the three mods with the
   shared library's functions, and runs no game, but reads the install's data folder for the
