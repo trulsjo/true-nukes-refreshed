@@ -164,6 +164,13 @@ data:extend{
     max_health = 5000,
     corpse = "assembling-machine-1-remnants",
     dying_explosion = "massive-explosion",
+    resistances =
+    {
+      {
+        type = "fire",
+        percent = 70
+      }
+    },
     collision_box = {{-1.40, -1.40}, {1.40, 1.40}},
     selection_box = {{-1.5, -1.5}, {1.5, 1.5}},
     damaged_trigger_effect = hit_effects.entity(),
