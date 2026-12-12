@@ -139,8 +139,8 @@ reference to `landfill` in any prototype file.
 
 So: in 1.1 a player could landfill a crater as soon as it formed. In Continued, and in this port
 before #112, landfill went down only where the crater had refilled all the way to a base tile
-(`water`, `deepwater` or `water-mud`, see finding 6). Empty crater (`nuclear-deep`,
-`nuclear-crater`), the shallow ring (`nuclear-shallow`) and the part-filled tiles
+(`water`, `deepwater` or `water-mud`, see finding 6). The empty crater tiles (`nuclear-deep`,
+`nuclear-crater` and the shallow ring, `nuclear-shallow`) and the fill tiles
 (`nuclear-crater-shallow-fill`, `nuclear-deep-shallow-fill`, `nuclear-deep-fill`) refused it.
 The ghost-keeping code in `fastFill` and `slowFill`
 (`true-nukes-refreshed/scripts/water-system.lua`) is unchanged, but a landfill ghost can only have
