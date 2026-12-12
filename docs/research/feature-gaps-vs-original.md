@@ -202,7 +202,7 @@ the 1.1 file paths), so it would need porting and a look in-game.
 ### 4. An offshore pump at an empty crater tile pumps nothing
 
 **Inferred, then run on 2.1 (#121); the 1.1 half stays inferred.** In 1.1 the offshore pump
-has a fixed `fluid = "water"` and is placed by collision tests against the `water-tile` layer
+has a fixed `fluid = "water"` and is placed by its collision with the `water-tile` layer
 (factorio-data `1.1.110`,
 `base/prototypes/entity/entities.lua` lines 2783 and 2797). Inferred from that: it could stand
 on the edge of an empty crater tile and pump water. In 2.1 the pump takes its fluid from the
