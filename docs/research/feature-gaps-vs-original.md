@@ -371,8 +371,9 @@ paragraph below). In the flash's
 transition phase, 1.1 faded the `flashBase` light's intensity:
 `rendering.set_intensity(flashBase, 1 - ftProgress)` ([original L136][o-mush-136]). Continued
 sets its scale instead: `flashBase.scale = math.max(1 - ftProgress, 0.001)`
-([Continued L136][c-mush-136]), in `everyTick`
-(`true-nukes-refreshed/MushroomCloudInBuilt/control.lua`). `LuaRenderObject.intensity` exists in
+([Continued L136][c-mush-136]), and the port's `everyTick`
+(`true-nukes-refreshed/MushroomCloudInBuilt/control.lua`) had the same until #120.
+`LuaRenderObject.intensity` exists in
 2.1.24, so the change is not forced by the API. The other `rendering.set_*` calls were turned
 into the equivalent 2.x properties.
 
