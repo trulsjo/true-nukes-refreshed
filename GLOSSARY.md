@@ -51,7 +51,7 @@ _Avoid_: filled crater, water in crater
 
 **Blast flash**:
 The bright burst at a nuclear blast, drawn only for players with the mushroom-cloud flash setting
-on, lasting five seconds. It has a light and a sprite drawn over it.
+on, lasting five seconds. It has a light and a sprite.
 
 **Flash light**:
 The part of the blast flash that lights the ground around it.
