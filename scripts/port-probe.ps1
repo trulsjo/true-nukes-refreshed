@@ -153,7 +153,8 @@ function Copy-ScriptOutput($Harness, [switch] $Settle) {
     }
     try {
         New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
-        # New-Item -Force returns without an error and makes nothing for a path under a file.
+        # New-Item -Force returns without an error and makes nothing for a path under a file, seen
+        # on PowerShell 7.6.11.
         if (-not (Test-Path -LiteralPath $OutputDir -PathType Container)) { throw 'the folder could not be made' }
         $files = @(if (Test-Path -LiteralPath $source) { Get-ChildItem -LiteralPath $source -Recurse -File -Force })
         if ($files.Count) {
