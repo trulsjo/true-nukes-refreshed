@@ -173,9 +173,11 @@ harness goes, so a run quoted as evidence keeps its stills without an edit to th
 A folder already holding a file is refused before anything is built. A windowed run copies while
 the game still runs, as the runner kills the window, once two looks at `script-output` 2 s apart
 find the same files, sizes and last write times (30 s at most). That wait cannot see a paused
-write whose time did not move, nor a screenshot the game has not begun to write, so a probe that
-takes them prints `PROBE RESULT` a second or more after its last one; the help says the rest. A
-throwaway windowed probe still adds its name to the runner's windowed list.
+write whose time did not move, a write still going on whose size and time NTFS has left stale in
+the folder's entry while the file is held open (known Windows behaviour, not run here), nor a
+screenshot the game has not begun to write, so a probe that takes them prints `PROBE RESULT` a
+second or more after its last one; the help says the rest. A throwaway windowed probe still adds
+its name to the runner's windowed list.
 
 **Its test.** `pwsh -NoProfile -File scripts/tests/probe-runner-cleanup.ps1` checks those temp
 directories and the windowed lock however a run ends: a setup failure, an error closing the window,
