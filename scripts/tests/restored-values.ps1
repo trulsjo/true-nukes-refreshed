@@ -7,8 +7,9 @@
     these values again would show here. Each single value is checked with its ticket: the
     thermobaric-wave-fire's damage and lifetime (#117). Each thermobaric warhead size, 1 to 3, is
     read from every prototype Warheads generated from it, a prototype named
-    <weapon>-thermobaric-<size>: at least one carries damage, every damage they carry is 0.1 fire
-    or 600 explosion, and both are there (#118).
+    <weapon>-thermobaric-<size>: at least one carries damage, and each that carries any carries
+    0.1 fire and 600 explosion and no other damage (#118). One of that name that carries none, as
+    the warhead's item and recipe, is not read, so a weapon that lost its whole effect passes.
 
 .PARAMETER Harness
     New-LoadHarness's object, from load-harness.ps1, whose dump is read.
@@ -107,34 +108,40 @@ foreach ($field in $fields) {
 
 $allowed = ($warheadDamage | ForEach-Object { Format-Damage $_ }) -join ' and '
 foreach ($size in 1..3) {
-    $found = [System.Collections.Generic.List[object]]::new()
-    $carriers = 0
+    $carriers = [System.Collections.Generic.List[object]]::new()
+    $damages = 0
     foreach ($prototypes in $dump.Values) {
         if ($prototypes -isnot [System.Collections.IDictionary]) { continue }
         foreach ($name in $prototypes.Keys) {
             if ($name -notlike "*-thermobaric-$size") { continue }
-            $before = $found.Count
+            $found = [System.Collections.Generic.List[object]]::new()
             Find-Damage $prototypes[$name] $found
-            if ($found.Count -gt $before) { $carriers++ }
+            if ($found.Count) {
+                $carriers.Add(@{ Name = $name; Found = $found })
+                $damages += $found.Count
+            }
         }
     }
-    Write-Host "thermobaric warhead ${size}: $($found.Count) damage(s) in $carriers prototype(s)"
-    if (-not $found.Count) {
+    Write-Host "thermobaric warhead ${size}: $damages damage(s) in $($carriers.Count) prototype(s)"
+    if (-not $carriers.Count) {
         $failures.Add("no prototype of thermobaric warhead $size carries damage (#$warheadTicket)")
         continue
     }
-    $wrong = @($found | Where-Object {
-            $damage = $_
-            -not @($warheadDamage | Where-Object { Test-DamageIs $damage $_ })
-        } | ForEach-Object { Format-Damage $_ } | Sort-Object -Unique)
-    if ($wrong) {
-        $failures.Add("thermobaric warhead $size carries $($wrong -join ', '), where only" +
-            " $allowed belong (#$warheadTicket)")
-    }
-    foreach ($expected in $warheadDamage) {
-        if (-not @($found | Where-Object { Test-DamageIs $_ $expected })) {
-            $failures.Add("thermobaric warhead $size carries no $(Format-Damage $expected)" +
-                " (#$warheadTicket)")
+    # Each prototype that carries damage carries the warhead's whole effect, so both damages.
+    foreach ($carrier in $carriers) {
+        $wrong = @($carrier.Found | Where-Object {
+                $damage = $_
+                -not @($warheadDamage | Where-Object { Test-DamageIs $damage $_ })
+            } | ForEach-Object { Format-Damage $_ } | Sort-Object -Unique)
+        if ($wrong) {
+            $failures.Add("$($carrier.Name) carries $($wrong -join ', '), where only" +
+                " $allowed belong (#$warheadTicket)")
+        }
+        foreach ($expected in $warheadDamage) {
+            if (-not @($carrier.Found | Where-Object { Test-DamageIs $_ $expected })) {
+                $failures.Add("$($carrier.Name) carries no $(Format-Damage $expected)" +
+                    " (#$warheadTicket)")
+            }
         }
     }
 }
