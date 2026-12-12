@@ -70,8 +70,22 @@
 .PARAMETER KeepTemp
     Keep the harness's temp directory, with the captured output and log.
 
+.PARAMETER OutputDir
+    A folder to copy the game's script-output folder into, with every file the probe wrote there:
+    screenshots from game.take_screenshot, and a windowed run's probe.txt (#130). The folder must
+    not exist, and is then created, or be empty: one holding anything is refused before the run
+    builds anything, so two runs' files never mix. A headless run copies once the game has exited.
+    A windowed run copies once the probe has printed PROBE RESULT, while the game still runs, since
+    the runner kills the window and a file still being written would be cut short: it first waits
+    until the folder's files and sizes are the same across two looks 2 s apart, 30 s at most. A run
+    that errors, times out or is stopped before then copies nothing. A copy that fails fails the
+    run, exit 1.
+
 .EXAMPLE
     pwsh -File scripts/port-probe.ps1 -Probe craters
+
+.EXAMPLE
+    pwsh -File scripts/port-probe.ps1 -Probe achieve -OutputDir ../scratch/achieve-output
 
 .EXAMPLE
     pwsh -Command './scripts/port-probe.ps1 -Probe basic -Settings @{ "enable-nuclear-tests" = $false }'
@@ -87,7 +101,8 @@ param(
     [Parameter(Mandatory)] [string] $Probe,
     [hashtable] $Settings = @{},
     [int] $TestTicks = 20000,
-    [switch] $KeepTemp
+    [switch] $KeepTemp,
+    [string] $OutputDir = ''
 )
 
 Set-StrictMode -Version Latest
@@ -96,6 +111,51 @@ $root = Split-Path $PSScriptRoot -Parent
 $lib = Join-Path $root 'vendor/grado-factorio-tools/scripts/load-harness-lib.ps1'
 if (-not (Test-Path $lib)) { throw "No load harness at $lib. Run: git submodule update --init" }
 . $lib
+
+# Refused here, before anything is built, so a refused run leaves nothing behind (#130). The path
+# is resolved against PowerShell's location, which .NET's current directory need not follow.
+if ($OutputDir) {
+    $OutputDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDir)
+    if (Test-Path -LiteralPath $OutputDir -PathType Leaf) { throw "-OutputDir $OutputDir is a file, not a folder" }
+    if (@(Get-ChildItem -LiteralPath $OutputDir -Force -ErrorAction SilentlyContinue).Count) {
+        throw "-OutputDir $OutputDir already holds files; give a new or empty folder"
+    }
+}
+
+# The files under $Folder, each as its path below it and its size, so two looks can be compared.
+function Get-FolderState([string] $Folder) {
+    if (-not (Test-Path -LiteralPath $Folder)) { return '' }
+    (@(Get-ChildItem -LiteralPath $Folder -Recurse -File -Force |
+            ForEach-Object { "$($_.FullName.Substring($Folder.Length))|$($_.Length)" }) | Sort-Object) -join "`n"
+}
+
+# Copies the harness's script-output folder into -OutputDir (#130). -Settle waits, 30 s at most,
+# until two looks 2 s apart find the same files and sizes, for a game still running that may still
+# be writing a screenshot.
+function Copy-ScriptOutput($Harness, [switch] $Settle) {
+    $source = Join-Path $Harness.Temp 'write-data/script-output'
+    if ($Settle) {
+        $until = (Get-Date).AddSeconds(30)
+        $before = Get-FolderState $source
+        do {
+            Start-Sleep -Seconds 2
+            $now = Get-FolderState $source
+            $settled = $now -eq $before
+            $before = $now
+        } until ($settled -or (Get-Date) -ge $until)
+        if (-not $settled) { Write-Host "output: script-output still changing after 30 s; copying it as it is" }
+    }
+    try {
+        New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
+        $files = @(if (Test-Path -LiteralPath $source) { Get-ChildItem -LiteralPath $source -Recurse -File -Force })
+        if ($files.Count) {
+            Copy-Item -Path (Join-Path $source '*') -Destination $OutputDir -Recurse -Force
+            Write-Host "output: copied $($files.Count) file(s) from script-output to $OutputDir"
+        }
+        else { Write-Host "output: the game wrote nothing to script-output, so $OutputDir is empty" }
+    }
+    catch { throw "could not copy script-output to ${OutputDir}: $_" }
+}
 
 $probeCopy = Join-Path ([IO.Path]::GetTempPath()) ('tnp-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
 $harness = $null
@@ -215,6 +275,8 @@ try {
         Get-Content (Join-Path $harness.Temp 'write-data/factorio-current.log') -ErrorAction SilentlyContinue |
             Where-Object { $_ -match 'Error' } | Select-Object -First 30 | ForEach-Object { Write-Host $_ }
         $passed = $out -match '^PROBE RESULT PASS'
+        # Copied before finally kills the window, which would cut short a file still being written.
+        if ($OutputDir -and ($out -match '^PROBE RESULT ')) { Copy-ScriptOutput $harness -Settle }
         if (-not $exited -and -not ($out -match '^PROBE RESULT ')) {
             # The deadline passed with no result: a slow or stalled game, not a failed assertion.
             $probeLines = @($out | Where-Object { $_ -match '^PROBE ' })
@@ -238,6 +300,7 @@ try {
         if ($err) { Write-Host '--- error ---'; $err | Select-Object -First 30 | ForEach-Object { Write-Host $_ } }
         $passed = [bool]($out -match '^PROBE RESULT PASS')
         Write-Host "exit $($result.Code), $(if ($passed) { 'PASS' } else { 'FAIL' })"
+        if ($OutputDir) { Copy-ScriptOutput $harness }
         if ($result.Code -eq 0 -and $passed) { $code = 0 }
     }
 }
