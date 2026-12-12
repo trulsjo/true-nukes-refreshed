@@ -281,8 +281,6 @@ try {
         Get-Content (Join-Path $harness.Temp 'write-data/factorio-current.log') -ErrorAction SilentlyContinue |
             Where-Object { $_ -match 'Error' } | Select-Object -First 30 | ForEach-Object { Write-Host $_ }
         $passed = $out -match '^PROBE RESULT PASS'
-        # Copied before finally kills the window, which would cut short a file still being written.
-        if ($OutputDir -and ($out -match '^PROBE RESULT ')) { Copy-ScriptOutput $harness -Settle }
         if (-not $exited -and -not ($out -match '^PROBE RESULT ')) {
             # The deadline passed with no result: a slow or stalled game, not a failed assertion.
             $probeLines = @($out | Where-Object { $_ -match '^PROBE ' })
@@ -295,6 +293,9 @@ try {
             Write-Host "$(if ($exited) { "game exited by itself with $($proc.ExitCode)" } else { 'game closed by the runner' }), $(if ($passed) { 'PASS' } else { 'FAIL' })"
             if ($passed -and -not $exited) { $code = 0 }
         }
+        # After the verdict line, so a failed copy cannot lose it, and before finally kills the
+        # window, which would cut short a file still being written.
+        if ($OutputDir -and ($out -match '^PROBE RESULT ')) { Copy-ScriptOutput $harness -Settle }
     }
     else {
         $result = Invoke-Factorio -FactorioExe $harness.FactorioExe -ModDirectory $harness.ModDirectory `
