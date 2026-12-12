@@ -77,9 +77,12 @@
     builds anything, so two runs' files never mix. A headless run copies once the game has exited.
     A windowed run copies once the probe has printed PROBE RESULT, while the game still runs, since
     the runner kills the window and a file still being written would be cut short: it first waits
-    until the folder's files and sizes are the same across two looks 2 s apart, 30 s at most, unless
-    the game has already exited by itself, when nothing can still be writing. A run that errors,
-    times out or is stopped before then copies nothing. A copy that fails fails the run, exit 1.
+    until the folder's files, sizes and last write times are the same across two looks 2 s apart,
+    30 s at most, unless the game has already exited by itself, when nothing can still be writing.
+    That wait cannot see a screenshot the game has not begun to write, so a probe that takes them
+    prints PROBE RESULT some ticks after its last game.take_screenshot call, a second (60 ticks) or
+    more; how long the game takes to begin one was not measured. A run that errors, times out or is
+    stopped before then copies nothing. A copy that fails fails the run, exit 1.
 
 .EXAMPLE
     pwsh -File scripts/port-probe.ps1 -Probe craters
@@ -122,16 +125,19 @@ if ($OutputDir) {
     }
 }
 
-# The files under $Folder, each as its path below it and its size, so two looks can be compared.
+# The files under $Folder, each as its path below it, its size and its last write time, so two
+# looks can be compared.
 function Get-FolderState([string] $Folder) {
     if (-not (Test-Path -LiteralPath $Folder)) { return '' }
     (@(Get-ChildItem -LiteralPath $Folder -Recurse -File -Force |
-            ForEach-Object { "$($_.FullName.Substring($Folder.Length))|$($_.Length)" }) | Sort-Object) -join "`n"
+            ForEach-Object { "$($_.FullName.Substring($Folder.Length))|$($_.Length)|$($_.LastWriteTimeUtc.Ticks)" }) |
+        Sort-Object) -join "`n"
 }
 
 # Copies the harness's script-output folder into -OutputDir (#130). -Settle waits, 30 s at most,
-# until two looks 2 s apart find the same files and sizes, for a game still running that may still
-# be writing a screenshot.
+# until two looks 2 s apart find the same files, sizes and write times, for a game still running
+# that may still be writing a screenshot. It cannot see a write the game has not begun, which is
+# why the help asks a probe to print PROBE RESULT some ticks after its last screenshot.
 function Copy-ScriptOutput($Harness, [switch] $Settle) {
     $source = Join-Path $Harness.Temp 'write-data/script-output'
     if ($Settle) {
