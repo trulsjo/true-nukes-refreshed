@@ -10,16 +10,36 @@
     <weapon>-thermobaric-<size>: at least one carries damage, every damage they carry is 0.1 fire
     or 600 explosion, and both are there (#118).
 
+.PARAMETER Harness
+    New-LoadHarness's object, from load-harness.ps1, whose dump is read.
+
+.PARAMETER Load
+    Invoke-HarnessLoad's object, from load-harness.ps1. Not read.
+
+.PARAMETER DumpFile
+    A dump file to read in place of the game's, as restored-values-dump.json beside this script,
+    a stub dump that passes, which a copy changed by hand turns into a failing case. Runs no game.
+
 .EXAMPLE
     pwsh -NoProfile -File scripts/load-check.ps1 -Check scripts/tests/restored-values.ps1
+
+.EXAMPLE
+    pwsh -File scripts/tests/restored-values.ps1 -DumpFile scripts/tests/restored-values-dump.json
 #>
-param([Parameter(Mandatory)] [object] $Harness, [Parameter(Mandatory)] [object] $Load)
+[CmdletBinding(DefaultParameterSetName = 'Load')]
+param(
+    [Parameter(Mandatory, ParameterSetName = 'Load')] [object] $Harness,
+    [Parameter(Mandatory, ParameterSetName = 'Load')] [object] $Load,
+    [Parameter(Mandatory, ParameterSetName = 'File')] [string] $DumpFile
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$lib = Join-Path $PSScriptRoot '../../vendor/grado-factorio-tools/scripts/load-harness-lib.ps1'
-. $lib
+if ($PSCmdlet.ParameterSetName -eq 'Load') {
+    . (Join-Path $PSScriptRoot '../../vendor/grado-factorio-tools/scripts/load-harness-lib.ps1')
+    $DumpFile = Invoke-HarnessDump -Harness $Harness -Tag 'restored'
+}
 
 $waveFire = @{ Type = 'fire'; Name = 'thermobaric-wave-fire' }
 $fields = @(
@@ -68,8 +88,7 @@ function Find-Damage([object] $Node, [System.Collections.Generic.List[object]] $
     }
 }
 
-$dump = Get-Content -LiteralPath (Invoke-HarnessDump -Harness $Harness -Tag 'restored') -Raw |
-    ConvertFrom-Json -AsHashtable
+$dump = Get-Content -LiteralPath $DumpFile -Raw | ConvertFrom-Json -AsHashtable
 $failures = [System.Collections.Generic.List[string]]::new()
 
 foreach ($field in $fields) {

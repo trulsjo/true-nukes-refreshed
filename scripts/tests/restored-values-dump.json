@@ -1,0 +1,36 @@
+{
+  "fire": {
+    "thermobaric-wave-fire": {
+      "damage_per_tick": { "amount": 0.21666666666666667, "type": "fire" },
+      "initial_lifetime": 5
+    }
+  },
+  "projectile": {
+    "rocket-thermobaric-1": {
+      "action": { "action_delivery": { "target_effects": [
+        { "type": "damage", "damage": { "amount": 0.1, "type": "fire" } },
+        { "type": "damage", "damage": { "amount": 600, "type": "explosion" } }
+      ] } }
+    },
+    "rocket-thermobaric-2": {
+      "action": { "action_delivery": { "target_effects": [
+        { "type": "damage", "damage": { "amount": 0.1, "type": "fire" } },
+        { "type": "damage", "damage": { "amount": 600, "type": "explosion" } }
+      ] } }
+    },
+    "rocket-thermobaric-3": {
+      "action": { "action_delivery": { "target_effects": [
+        { "type": "damage", "damage": { "amount": 0.1, "type": "fire" } },
+        { "type": "damage", "damage": { "amount": 600, "type": "explosion" } }
+      ] } }
+    }
+  },
+  "land-mine": {
+    "land-mine-thermobaric-1": {
+      "action": { "action_delivery": { "target_effects": [
+        { "type": "damage", "damage": { "amount": 0.1, "type": "fire" } },
+        { "type": "damage", "damage": { "amount": 600, "type": "explosion" } }
+      ] } }
+    }
+  }
+}
