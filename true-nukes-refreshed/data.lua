@@ -22,7 +22,7 @@ data:extend({
     type = "fire",
     name = "thermobaric-wave-fire",
     flags = {"placeable-off-grid", "not-on-map"},
-    damage_per_tick = {amount = 130 / 20, type = "fire"},
+    damage_per_tick = {amount = 13 / 60, type = "fire"},
     maximum_damage_multiplier = 6,
     damage_multiplier_increase_per_added_fuel = 1,
     damage_multiplier_decrease_per_tick = 0.005,
@@ -35,7 +35,7 @@ data:extend({
 
     emissions_per_second = {pollution=0.005},
 
-    initial_lifetime = 50,
+    initial_lifetime = 5,
     lifetime_increase_by = 150,
     lifetime_increase_cooldown = 4,
     maximum_lifetime = 1800,
