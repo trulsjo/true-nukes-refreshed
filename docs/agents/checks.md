@@ -119,12 +119,12 @@ prototype validates and every `on_init` runs. It runs no ticks.
 - `-Check scripts/tests/restored-values.ps1` also requires the values restored from 1.1 in the
   final data: `thermobaric-wave-fire`'s damage and lifetime (#117), and the damage of every
   prototype Warheads generates from the three thermobaric warheads (#118), and the
-  `nuclear-test-site`'s resistances, 70 % fire and no other (#119). `scripts/pin-forms.psd1` runs it
-  as a form when the tools pin moves; nothing else runs it on the game's dump unless it is named.
-  Run alone with `-DumpFile <file>`, it reads that file in place of the game's dump and starts no
-  game: `scripts/tests/restored-values-dump.json` is a stub dump that passes, which `check.yml`
-  reads so on every pull request and push to `main`, and a copy of it changed by hand is a failing
-  case.
+  `nuclear-test-site`'s resistances, 70 % fire with no decrease and no other (#119).
+  `scripts/pin-forms.psd1` runs it as a form when the tools pin moves; nothing else runs it on the
+  game's dump unless it is named. Run alone with `-DumpFile <file>`, it reads that file in place of
+  the game's dump and starts no game: `scripts/tests/restored-values-dump.json` is a stub dump that
+  passes, which `check.yml` reads so on every pull request and push to `main`, and a copy of it
+  changed by hand is a failing case.
 - `scripts/tests/recipe-category.ps1` loads Warheads alone under a mod that sets `recipe_category`.
 - `scripts/tests/harness-lib.ps1` builds, lists and removes a harness for the three mods with the
   shared library's functions, and runs no game, but reads the install's data folder for the
