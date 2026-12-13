@@ -6,14 +6,15 @@
     The dump is the final data, after every mod's data stages, so a later stage that changed these
     values again would show here. Each single value is checked with its ticket: the
     thermobaric-wave-fire's damage and lifetime (#117), and the nuclear-test-site's one resistance,
-    fire at 70 percent (#119). Each thermobaric warhead size, 1 to 3, is read from every prototype
-    Warheads generated from it, a prototype named <weapon>-thermobaric-<size>: at least one carries
-    damage, and each that carries any carries 0.1 fire and 600 explosion and no other damage (#118).
-    A damage table counts with or without its amount and type. One of that name with no damage
-    table, as the warhead's item and recipe, is not read, so a weapon that lost its whole effect
-    passes. The match is by the name's end alone: another mod's prototype that ends so is read too,
-    one with a longer end, as -thermobaric-10 or -thermobaric-1-x, is not, and a weapon Warheads
-    renames through warheadWeaponNameMap is read only where its new name still ends so.
+    fire at 70 percent with no decrease, left out or 0 (#119). Each thermobaric warhead size, 1 to
+    3, is read from every prototype Warheads generated from it, a prototype named
+    <weapon>-thermobaric-<size>: at least one carries damage, and each that carries any carries 0.1
+    fire and 600 explosion and no other damage (#118). A damage table counts with or without its
+    amount and type. One of that name with no damage table, as the warhead's item and recipe, is not
+    read, so a weapon that lost its whole effect passes. The match is by the name's end alone:
+    another mod's prototype that ends so is read too, one with a longer end, as -thermobaric-10 or
+    -thermobaric-1-x, is not, and a weapon Warheads renames through warheadWeaponNameMap is read
+    only where its new name still ends so.
 
 .PARAMETER Harness
     New-LoadHarness's object, from load-harness.ps1, whose dump is read.
@@ -55,6 +56,8 @@ $fields = @(
     $testSite + @{ Path = 'resistances.count'; Expected = 1; Ticket = 119 }
     $testSite + @{ Path = 'resistances.0.type'; Expected = 'fire'; Ticket = 119 }
     $testSite + @{ Path = 'resistances.0.percent'; Expected = 70; Ticket = 119 }
+    # Missing: what the field counts as where the dump leaves it out, as 1.1's block does.
+    $testSite + @{ Path = 'resistances.0.decrease'; Expected = 0; Missing = 0; Ticket = 119 }
 )
 $warheadDamage = @(@{ type = 'fire'; amount = 0.1 }, @{ type = 'explosion'; amount = 600 })
 $warheadTicket = 118
@@ -120,6 +123,7 @@ foreach ($field in $fields) {
         continue
     }
     $actual = Get-Field $prototype $field.Path
+    if ($null -eq $actual -and $field.ContainsKey('Missing')) { $actual = $field.Missing }
     if (-not (Test-Same $actual $field.Expected)) {
         $failures.Add("$($field.Name) $($field.Path) is '$actual', not '$($field.Expected)'" +
             " (#$($field.Ticket))")
