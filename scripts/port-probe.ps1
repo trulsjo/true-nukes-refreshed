@@ -50,9 +50,10 @@
 
 .PARAMETER Probe
     The probe's name, passed as --test-arg: testsite, testsite15, fusionsite, shotgunclear, big15,
-    big2s15, big100, big1M, blastdamage, basic, fixture, fixturesite, craters, landfill, globals,
-    savedglobals; or achieve, achievecheat, everything and crateredges, which run windowed. The
-    comment above each probe in port-probe/control.lua says what it does and what it needs to pass.
+    big2s15, big100, big1M, blastdamage, basic, fixture, fixturesite, craters, landfill,
+    productivity, globals, savedglobals; or achieve, achievecheat, everything and crateredges, which
+    run windowed. The comment above each probe in port-probe/control.lua says what it does and what
+    it needs to pass.
 
     fixture and fixturesite load the Continued fixture save (port-probe/fixtures) with --test-save
     instead of a new map, after checking its SHA-256.

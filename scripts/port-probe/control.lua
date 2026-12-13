@@ -1001,6 +1001,49 @@ probes.everything = function()
   }
 end
 
+-- Productivity on the nine recipes 1.1 let it reach (#114). For each, a machine that can make it
+-- (the first of an assembler, a centrifuge and a chemical plant whose set_recipe takes it) is set
+-- to it, and a productivity-module-3 inserted into its module inventory. A pass needs every recipe
+-- to exist, find a machine and take the module; nothing about the output is read. All recipes are
+-- enabled first, so set_recipe is not refused for one still locked.
+local PRODUCTIVITY_RECIPES = {"californium-processing", "advanced-californium-processing",
+  "tritium-breeder-fuel-cell", "advanced-tritium-breeder-fuel-cell", "tritium-extraction",
+  "advanced-tritium-extraction", "advanced-kovarex-enrichment-process", "FOGBANK", "neutron-reflector"}
+
+probes.productivity = function()
+  return {
+    {1, function()
+      local force = game.forces.player
+      force.enable_all_recipes()
+      generate({x = 0, y = 0}, 2)
+      local ok = true
+      for i, name in pairs(PRODUCTIVITY_RECIPES) do
+        local verdict
+        if not prototypes.recipe[name] then
+          verdict = "NO RECIPE"
+        else
+          local machine
+          for _, kind in pairs({"assembling-machine-3", "centrifuge", "chemical-plant"}) do
+            local e = surface().create_entity{name = kind, position = {i * 8, 20}, force = force}
+            if e and pcall(e.set_recipe, name) and e.get_recipe() then machine = e break end
+            if e then e.destroy() end
+          end
+          if not machine then
+            verdict = "NO MACHINE"
+          else
+            local inserted = machine.get_module_inventory().insert{name = "productivity-module-3", count = 1}
+            verdict = machine.name .. " took " .. inserted
+            if inserted ~= 1 then verdict = verdict .. " REFUSED" end
+          end
+        end
+        say("productivity", name, verdict)
+        if not string.find(verdict, " took 1$") then ok = false end
+      end
+      finish(ok, "a productivity module went into the machine making each of the nine recipes")
+    end},
+  }
+end
+
 -- How the crater tiles' edges look (#113), windowed because a headless run draws nothing. Stills go
 -- to script-output/crateredges/, which port-probe.ps1 -OutputDir keeps; in the panel and the rings
 -- each tile is named by a text drawn beside it. Three scenes, each on grass-1 far from the

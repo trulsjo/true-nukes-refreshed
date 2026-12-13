@@ -6,8 +6,9 @@
     The dump is the final data, after every mod's data stages, so a later stage that changed these
     values again would show here. Each single value is checked with its ticket: the
     thermobaric-wave-fire's damage and lifetime (#117), and the nuclear-test-site's one resistance,
-    fire at 70 percent with no decrease, left out or 0 (#119). Each thermobaric warhead size, 1 to
-    3, is read from every prototype Warheads generated from it, a prototype named
+    fire at 70 percent with no decrease, left out or 0 (#119); and allow_productivity true on each
+    of the nine recipes 1.1 let productivity modules reach (#114). Each thermobaric warhead size, 1
+    to 3, is read from every prototype Warheads generated from it, a prototype named
     <weapon>-thermobaric-<size>: at least one carries damage, and each that carries any carries 0.1
     fire and 600 explosion and no other damage (#118). A damage table counts with or without its
     amount and type. One of that name with no damage table, as the warhead's item and recipe, is not
@@ -59,11 +60,21 @@ $fields = @(
     # Missing: what the field counts as where the dump leaves it out, as 1.1's block does.
     $testSite + @{ Path = 'resistances.0.decrease'; Expected = 0; Missing = 0; Ticket = 119 }
 )
+# The recipes 1.1 put on every productivity module's limitation list, which take productivity
+# again through allow_productivity (#114). All nine exist under the default startup settings.
+foreach ($recipe in 'californium-processing', 'advanced-californium-processing',
+    'tritium-breeder-fuel-cell', 'advanced-tritium-breeder-fuel-cell', 'tritium-extraction',
+    'advanced-tritium-extraction', 'advanced-kovarex-enrichment-process', 'FOGBANK',
+    'neutron-reflector') {
+    $fields += @{ Type = 'recipe'; Name = $recipe; Path = 'allow_productivity'; Expected = $true
+        Ticket = 114 }
+}
 $warheadDamage = @(@{ type = 'fire'; amount = 0.1 }, @{ type = 'explosion'; amount = 600 })
 $warheadTicket = 118
 
 function Test-Same([object] $Actual, [object] $Expected) {
     if ($Expected -is [string]) { return $Actual -is [string] -and $Actual -ceq $Expected }
+    if ($Expected -is [bool]) { return $Actual -is [bool] -and $Actual -eq $Expected }
     # The number types ConvertFrom-Json gives; not a bool, nor a date it reads from a string.
     if (-not ($Actual -is [long] -or $Actual -is [int] -or $Actual -is [double] -or
             $Actual -is [decimal])) { return $false }

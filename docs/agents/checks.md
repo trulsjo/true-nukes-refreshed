@@ -131,7 +131,8 @@ prototype validates and every `on_init` runs. It runs no ticks.
 - `-Check scripts/tests/restored-values.ps1` also requires the values restored from 1.1 in the
   final data: `thermobaric-wave-fire`'s damage and lifetime (#117), and the damage of every
   prototype Warheads generates from the three thermobaric warheads (#118), and the
-  `nuclear-test-site`'s resistances, 70 % fire with no decrease and no other (#119).
+  `nuclear-test-site`'s resistances, 70 % fire with no decrease and no other (#119), and
+  `allow_productivity` on the nine recipes 1.1 let productivity modules reach (#114).
   `scripts/pin-forms.psd1` runs it as a form when the tools pin moves; nothing else runs it on the
   game's dump unless it is named. Run alone with `-DumpFile <file>`, it reads that file in place of
   the game's dump and starts no game: `scripts/tests/restored-values-dump.json` is a stub dump that
@@ -161,8 +162,9 @@ which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills.
 
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `big15`, `big2s15`,
 `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `craters`, `landfill`,
-`globals`, `savedglobals`, `achieve`, `achievecheat`, `everything` and `crateredges`. The comment
-above each in `scripts/port-probe/control.lua` says what it does and what it needs to pass.
+`productivity`, `globals`, `savedglobals`, `achieve`, `achievecheat`, `everything` and
+`crateredges`. The comment above each in `scripts/port-probe/control.lua` says what it does and
+what it needs to pass.
 
 - `basic` is the one for startup settings. A hashtable cannot pass through `-File`, so `-Settings`
   goes through `-Command`, from the repository root:
