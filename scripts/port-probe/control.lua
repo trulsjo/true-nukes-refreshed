@@ -187,7 +187,8 @@ local HELD = "expanded-atomics"
 -- headless run draws nothing. The prerequisites of compact-full-fission-weapons are researched and
 -- the screen opened on it; the still, script-output/testgui/technology.png, should show its two
 -- tests. No tick followed once the screen was open, so the still is taken and the result printed
--- in the tick that opens it, and a run shows one technology: testcount prints all four
+-- in the tick that opens it, though port-probe.ps1 asks for a second between the two (it was
+-- copied in each run so far), and a run shows one technology: testcount prints all four
 -- descriptions. A pass needs the still taken; what it shows is for a person. The message after a
 -- test is not shown: in a first version, stills taken after one showed no chat.
 probes.testgui = function()
