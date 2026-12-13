@@ -42,8 +42,8 @@ parts (#74).
   file names no file or fails `markdown-check.ps1 -Body`, where an inline body is let through. Its
   wiring passes `-MaxLineLength 100`, so either check also fails a body file with a prose line over
   100 characters (#132); a `#` heading, a table row, a line in a code block and a line with no space
-  to break at may run longer, as `markdown-check.ps1`'s header says. The hook's header lists each
-  case.
+  to break at may run longer, and a link's target and an address are not counted, as
+  `markdown-check.ps1`'s header says. The hook's header lists each case.
   `.github/workflows/body.yml` checks the body of each pull request again and its title for the
   first time, and both again when either is edited (#73, #106).
 - **Read an issue**, not with `--comments`, for the shared page's reason:
