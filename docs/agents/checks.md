@@ -63,8 +63,9 @@ the commit check, the mode of each `.githooks/` file, the shared `line-cite-chec
 `vendor/` against that file, the shared lints `param-check.ps1` and `variable-case-check.ps1` on
 each folder under `scripts/` that holds a `.ps1`, found as the step runs (#104), and two of the
 three scripts `load-check.ps1` runs before the game: the shared lints `strict-list-check.ps1` and
-`help-check.ps1` over `scripts/`, not the test. CI checks no asset path: that needs the game, and
-`load-check.ps1` does it after the load (#75).
+`help-check.ps1` over `scripts/`, not the test. It also runs `scripts/tests/restored-values.ps1`
+on its stub dump (#118). CI checks no asset path: that needs the game, and `load-check.ps1` does it
+after the load (#75).
 `.github/workflows/body.yml` checks a pull request's body with the shared `pr-body-check.ps1`, and
 its title with `commit-check.ps1 -Title` against `commit-scopes.txt` (#106), again whenever either
 is edited, in a workflow of its own so that an edit runs no skipped `check` job in front of the last
@@ -118,8 +119,11 @@ prototype validates and every `on_init` runs. It runs no ticks.
 - `-Check scripts/tests/restored-values.ps1` also requires the values restored from 1.1 in the
   final data: `thermobaric-wave-fire`'s damage and lifetime (#117), and the damage of every
   prototype Warheads generates from the three thermobaric warheads (#118).
-  `scripts/pin-forms.psd1` runs it as a form when the tools pin moves; nothing else runs it unless
-  it is named.
+  `scripts/pin-forms.psd1` runs it as a form when the tools pin moves; nothing else runs it on the
+  game's dump unless it is named. Run alone with `-DumpFile <file>`, it reads that file in place of
+  the game's dump and starts no game: `scripts/tests/restored-values-dump.json` is a stub dump that
+  passes, which `check.yml` reads so on every pull request and push to `main`, and a copy of it
+  changed by hand is a failing case.
 - `scripts/tests/recipe-category.ps1` loads Warheads alone under a mod that sets `recipe_category`.
 - `scripts/tests/harness-lib.ps1` builds, lists and removes a harness for the three mods with the
   shared library's functions, and runs no game, but reads the install's data folder for the
