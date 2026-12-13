@@ -30,8 +30,9 @@ parts (#74).
   tickets are created. **Run the POST with the Bash tool**: a `Bash(...)` rule in the tracked
   `.claude/settings.json` allows it there, for a ticket of this repository,
   `grado-factorio-modpack`, `grado-factorio-tools` or `realistic-fusion-refreshed`.
-- **Pull request body**: the shared page's four rules, with no switch turned on here, and above
-  the template's headings one `Closes #<n>` line for each ticket the branch resolves. Where its
+- **Pull request body**: the shared page's five rules, with `-MaxLineLength 100` turned on here
+  (#132), and above the template's headings one `Closes #<n>` line for each ticket the branch
+  resolves. Where its
   evidence quotes a scratch run, the paragraph of [`checks.md`](checks.md) that begins
   "A scratch run quoted as evidence", with its list, says what the body gives, whether or not
   the change touches a check. The shared
