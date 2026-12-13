@@ -8,8 +8,9 @@
     thermobaric-wave-fire's damage and lifetime (#117). Each thermobaric warhead size, 1 to 3, is
     read from every prototype Warheads generated from it, a prototype named
     <weapon>-thermobaric-<size>: at least one carries damage, and each that carries any carries
-    0.1 fire and 600 explosion and no other damage (#118). One of that name that carries none, as
-    the warhead's item and recipe, is not read, so a weapon that lost its whole effect passes.
+    0.1 fire and 600 explosion and no other damage (#118). A damage table counts with or without
+    its amount and type. One of that name with no damage table, as the warhead's item and
+    recipe, is not read, so a weapon that lost its whole effect passes.
     The match is by the name's end alone: another mod's prototype that ends so is read too, one
     with a longer end, as -thermobaric-10 or -thermobaric-1-x, is not, and nor is a weapon that
     Warheads names through warheadWeaponNameMap.
@@ -84,13 +85,12 @@ function Get-Field([object] $Node, [string] $Path) {
     , $Node
 }
 
-# Every damage table under a prototype, as { amount, type }, from its effects at any depth.
+# Every damage table under a prototype, from its effects at any depth, with or without its amount
+# and type, so one that lost either is read and fails.
 function Find-Damage([object] $Node, [System.Collections.Generic.List[object]] $Found) {
     if ($Node -is [System.Collections.IDictionary]) {
         $damage = $Node['damage']
-        if ($damage -is [System.Collections.IDictionary] -and $damage.Contains('amount')) {
-            $Found.Add($damage)
-        }
+        if ($damage -is [System.Collections.IDictionary]) { $Found.Add($damage) }
         foreach ($child in $Node.Values) { Find-Damage $child $Found }
     } elseif ($Node -is [System.Collections.IList]) {
         foreach ($child in $Node) { Find-Damage $child $Found }
