@@ -292,7 +292,7 @@ try {
             Get-FactorioErrorText -Result $created | Select-Object -First 30 | ForEach-Object { Write-Host $_ }
             throw "--create failed with exit $($created.Code)"
         }
-        # The windowed probes achieve, achievecheat and everything start at video-memory-usage=low.
+        # The windowed probes but crateredges start at video-memory-usage=low.
         # With the default video-memory-usage=all, Factorio 2.1.24 estimates 1737 MB of textures for
         # these mods. On a 6 GB card, a third window open at once stalls after "Parallel sprite
         # loader initialized" and cannot be closed until the others free theirs.

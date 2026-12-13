@@ -170,18 +170,19 @@ probes.fusionsite = test_site_probe("fusion-test-site", "detonation-atomic-2-sta
   "Atomic Weapon hit 15kt", nil, 4500)
 
 -- Nuclear tests counted per force (#115), each a real detonation at a test site on a lab-tile
--- surface of its own: on one surface, in some runs, a site 4,000 tiles from the first tests was
--- gone before its own. Every prerequisite of the four tested technologies is researched at the
--- start but the tested ones and expanded-atomics, which full-fission-atomics needs. The 500 t,
--- 20 t-3 and 100 kt tests start at once. By tick 3000 the first two are counted, full-fission-atomics
--- waits for expanded-atomics, and compact-full-fission-weapons, which needs the 20 t-3 and the
--- 15 kt test, stays incomplete. Then the 20 t-1 test completes atomic-bomb; expanded-atomics,
--- researched by script, completes full-fission-atomics, its test made before; and the 15 kt test,
--- last as the game runs slower after a 15 kt blast (#29), completes
--- compact-full-fission-weapons. The 100 kt test completes compact-fusion-weapons. Each step's
--- state is printed, with the counts read through getGlobal; a pass needs each as described.
+-- surface of its own, so that no blast reaches another site. Every prerequisite of the four
+-- tested technologies is researched at the start but the tested ones and expanded-atomics, which
+-- full-fission-atomics needs. The 500 t, 20 t-3 and 100 kt tests start at once. By tick 3000 the
+-- first two are counted, full-fission-atomics waits for expanded-atomics, and
+-- compact-full-fission-weapons, which needs the 20 t-3 and the 15 kt test, stays incomplete. The
+-- 20 t-1 and 15 kt tests follow. By tick 8500 they and the 100 kt test have completed atomic-bomb
+-- and compact-fusion-weapons, and compact-full-fission-weapons, both its tests done, waits for its
+-- prerequisite full-fission-atomics. Then expanded-atomics, researched by script, completes
+-- full-fission-atomics, its test made before, and that completion compact-full-fission-weapons.
+-- Each step's state is printed, with the counts read through getGlobal; a pass needs each as
+-- described.
 local TESTED = {"atomic-bomb", "full-fission-atomics", "compact-full-fission-weapons", "compact-fusion-weapons"}
-local HELD = "expanded-atomics"
+local HELD_BACK = "expanded-atomics"
 
 -- A tested technology's trigger description on the technology screen (#115), windowed because a
 -- headless run draws nothing. The prerequisites of compact-full-fission-weapons are researched and
@@ -254,7 +255,7 @@ probes.testcount = function()
       for _, name in pairs(TESTED) do tested[name] = true end
       for _, name in pairs(TESTED) do
         for prerequisite, _ in pairs(force.technologies[name].prerequisites) do
-          if not tested[prerequisite] and prerequisite ~= HELD then force.technologies[prerequisite].researched = true end
+          if not tested[prerequisite] and prerequisite ~= HELD_BACK then force.technologies[prerequisite].researched = true end
         end
       end
       for _, name in pairs(TESTED) do
@@ -271,24 +272,23 @@ probes.testcount = function()
       local tests = state("after the 500 t and 20 t-3 tests")
       expect("500 t test counted", tests["test-pack-atomic-500t-1"] == 1)
       expect("20 t-3 test counted", tests["test-pack-atomic-20t-3"] == 1)
-      expect("full-fission-atomics waits for " .. HELD, not researched("full-fission-atomics"))
+      expect("full-fission-atomics waits for " .. HELD_BACK, not researched("full-fission-atomics"))
       expect("compact-full-fission-weapons waits for its 15 kt test", not researched("compact-full-fission-weapons"))
       test_site("nuclear-test-site", nil, "TN-warhead-20--1")
-    end},
-    {5000, function()
-      state("after the 20 t-1 test")
-      expect("atomic-bomb completed by its test", researched("atomic-bomb"))
-      expect("full-fission-atomics still waits for " .. HELD, not researched("full-fission-atomics"))
-      force.technologies[HELD].researched = true
-      state("after " .. HELD .. " was researched")
-      expect("full-fission-atomics completed by its earlier test", researched("full-fission-atomics"))
-      expect("compact-full-fission-weapons still waits for its 15 kt test", not researched("compact-full-fission-weapons"))
       test_site("nuclear-test-site", nil, "TN-warhead-15k--1")
     end},
-    {10500, function()
-      state("after the 15 kt and 100 kt tests")
-      expect("compact-full-fission-weapons completed by its second test", researched("compact-full-fission-weapons"))
+    {8500, function()
+      local tests = state("after the 20 t-1, 15 kt and 100 kt tests")
+      expect("atomic-bomb completed by its test", researched("atomic-bomb"))
       expect("compact-fusion-weapons completed by its test", researched("compact-fusion-weapons"))
+      expect("15 kt test counted", tests["test-pack-atomic-15kt-1"] == 1)
+      expect("full-fission-atomics still waits for " .. HELD_BACK, not researched("full-fission-atomics"))
+      expect("compact-full-fission-weapons, both tests done, waits for full-fission-atomics",
+        not researched("compact-full-fission-weapons"))
+      force.technologies[HELD_BACK].researched = true
+      state("after " .. HELD_BACK .. " was researched")
+      expect("full-fission-atomics completed by its earlier test", researched("full-fission-atomics"))
+      expect("compact-full-fission-weapons completed in turn", researched("compact-full-fission-weapons"))
       finish(ok, "each tested technology completed once its tests were done and its prerequisites researched, and not before")
     end},
   }
