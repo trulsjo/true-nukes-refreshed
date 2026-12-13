@@ -49,14 +49,14 @@ local function testDetonation(force, warhead)
     local technology = force.technologies[name]
     local tests = technology and testsOf(technology)
     if tests and not technology.researched then
-      local counted = false
+      local listsPack = false
       for _, pack in pairs(tests) do
-        if pack == packName then counted = true end
+        if pack == packName then listsPack = true end
       end
-      if counted then
+      if listsPack then
         local missing = missingTests(force, tests)
         if #missing == 0 then
-          completeIfTested(force, technology)
+          force.script_trigger_research(technology.name)
         else
           for _, pack in pairs(missing) do
             force.print({"script-text.required-tests", 1, prototypes.item[pack].localised_name})
