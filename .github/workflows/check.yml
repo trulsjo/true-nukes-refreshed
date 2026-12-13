@@ -1,12 +1,13 @@
 # The checks that need no game (#69, from trulsjo/grado-factorio-tools#320): the commit messages,
 # the mode of each .githooks/ file, the citations by line number and of commits off main (#73), the
 # self-tests of the session hooks .claude/settings.json wires (#71), the shared param-check.ps1 and
-# variable-case-check.ps1 on each folder under scripts/ (#104), and the two shared lints of the
-# three scripts scripts/load-check.ps1 runs before it starts Factorio, over scripts/ (#75). The
-# third, the test scripts/tests/harness-lib.ps1, reads an install's data folder. It needs an
-# install, and the load check itself and the port probes need the game, so they run only where a
-# person starts them (docs/agents/checks.md); asset paths are checked there only, by the shared
-# Find-MissingAssets on the game's data dump. scripts/tests/ci-steps.ps1 holds the split for this
+# variable-case-check.ps1 on each folder under scripts/ (#104), scripts/tests/restored-values.ps1
+# on its stub dump (#118), and the two shared lints of the three scripts scripts/load-check.ps1
+# runs before it starts Factorio, over scripts/ (#75). The third, the test
+# scripts/tests/harness-lib.ps1, reads an install's data folder. It needs an install, and the load
+# check itself and the port probes need the game, so they run only where a person starts them
+# (docs/agents/checks.md); asset paths are checked there only, by the shared Find-MissingAssets on
+# the game's data dump. scripts/tests/ci-steps.ps1 holds the split for this
 # repository's own scripts: each one load-check.ps1 runs is a step here or on its list of scripts
 # CI cannot run. The two shared lints are outside it, and kept as steps by hand.
 #
@@ -136,6 +137,14 @@ jobs:
             Write-Host '::endgroup::'
           }
           if ($failed) { exit 1 }
+
+      # The restored-values check on its stub dump, which starts no game (#118): a change to the
+      # script or the stub that breaks the stub's pass goes red here. On the game's dump it runs
+      # only where a person names it, or as a pin form (docs/agents/checks.md).
+      - name: tests/restored-values.ps1 -DumpFile on its stub
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/tests/restored-values.ps1 -DumpFile scripts/tests/restored-values-dump.json
 
       # Each of this repository's own scripts load-check.ps1 runs is a step above, or on
       # ci-steps.ps1's list of those CI cannot run.
