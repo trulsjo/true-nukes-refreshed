@@ -18,12 +18,12 @@
     The port was proved with these probes on Factorio 2.1.24, which added --test-scenario. Set
     $env:FACTORIO_EXE to that build.
 
-    achieve, achievecheat, everything and crateredges are the exceptions: achievements, and the
-    crater tiles' stills (#113), need a real game, so each creates a new save in the harness's
-    write-data directory and loads it in a window, which stays open on the machine for about a
-    minute while the game loads its graphics and runs. The runner closes the window once the probe
-    has printed its result; the probe also writes its lines to script-output/probe.txt, because the
-    game buffers stdout.
+    achieve, achievecheat, everything, crateredges and testgui are the exceptions: achievements, and
+    the stills of the crater tiles (#113) and the technology screen (#115), need a real game, so
+    each creates a new save in the harness's write-data directory and loads it in a window, which
+    stays open on the machine for about a minute while the game loads its graphics and runs. The
+    runner closes the window once the probe has printed its result; the probe also writes its lines
+    to script-output/probe.txt, because the game buffers stdout.
 
     Windowed runs take turns. Before creating its save, a windowed run takes the named mutex
     Global\tn-port-probe-windowed, which every session on the machine shares, whichever worktree
@@ -51,9 +51,9 @@
 .PARAMETER Probe
     The probe's name, passed as --test-arg: testsite, testsite15, fusionsite, shotgunclear, big15,
     big2s15, big100, big1M, blastdamage, basic, fixture, fixturesite, craters, landfill,
-    productivity, globals, savedglobals; or achieve, achievecheat, everything and crateredges, which
-    run windowed. The comment above each probe in port-probe/control.lua says what it does and what
-    it needs to pass.
+    productivity, testcount, globals, savedglobals; or achieve, achievecheat, everything,
+    crateredges and testgui, which run windowed. The comment above each probe in
+    port-probe/control.lua says what it does and what it needs to pass.
 
     fixture and fixturesite load the Continued fixture save (port-probe/fixtures) with --test-save
     instead of a new map, after checking its SHA-256.
@@ -66,9 +66,9 @@
 
 .PARAMETER TestTicks
     The most ticks the game runs before it gives up on the probe. A windowed run (achieve,
-    achievecheat, everything, crateredges) never passes it to the game: there it only sets how long
-    the runner waits for a PROBE RESULT line, TestTicks / 60 + 300 seconds, counted from the game's
-    start, not from the wait for the lock. Past that the run is a TIMEOUT.
+    achievecheat, everything, crateredges, testgui) never passes it to the game: there it only sets
+    how long the runner waits for a PROBE RESULT line, TestTicks / 60 + 300 seconds, counted from
+    the game's start, not from the wait for the lock. Past that the run is a TIMEOUT.
 
 .PARAMETER KeepTemp
     Keep the harness's temp directory, with the captured output and log.
@@ -238,7 +238,7 @@ try {
         $scenario = @('--test-save', (Join-Path $probeCopy 'tn-continued-fixture.zip'))
     }
 
-    $windowed = $Probe -in 'achieve', 'achievecheat', 'everything', 'crateredges'
+    $windowed = $Probe -in 'achieve', 'achievecheat', 'everything', 'crateredges', 'testgui'
     if ($windowed) { "return `"$Probe`"" | Set-Content (Join-Path $probeCopy 'tn-port-probe/windowed.lua') }
 
     $mods = @('true-nukes-refreshed', 'warheads-refreshed', 'true-nukes-graphics-refreshed' |

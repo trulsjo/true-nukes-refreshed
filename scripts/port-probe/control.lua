@@ -6,7 +6,7 @@
 local blast_system = require("__true-nukes-refreshed__/scripts/blast-system")
 
 -- port-probe.ps1 writes windowed.lua, which returns the probe's name, into the copy of this mod
--- for a windowed run (achieve, achievecheat, everything, crateredges); no other run has it.
+-- for a windowed run (achieve, achievecheat, everything, crateredges, testgui); no other run has it.
 -- windowed_probe is that name, or nil.
 local has_windowed, windowed_probe = pcall(require, "windowed")
 if not has_windowed then windowed_probe = nil end
@@ -169,6 +169,130 @@ probes.testsite15 = test_site_probe("nuclear-test-site", nil, "TN-warhead-15k--1
 probes.fusionsite = test_site_probe("fusion-test-site", "detonation-atomic-2-stage-15kt-1", "TN-warhead-big--1",
   "Atomic Weapon hit 15kt", nil, 4500)
 
+-- Nuclear tests counted per force (#115), each a real detonation at a test site on a lab-tile
+-- surface of its own: on one surface, in some runs, a site 4,000 tiles from the first tests was
+-- gone before its own. Every prerequisite of the four tested technologies is researched at the
+-- start but the tested ones and expanded-atomics, which full-fission-atomics needs. The 500 t,
+-- 20 t-3 and 100 kt tests start at once. By tick 3000 the first two are counted, full-fission-atomics
+-- waits for expanded-atomics, and compact-full-fission-weapons, which needs the 20 t-3 and the
+-- 15 kt test, stays incomplete. Then the 20 t-1 test completes atomic-bomb; expanded-atomics,
+-- researched by script, completes full-fission-atomics, its test made before; and the 15 kt test,
+-- last as the game runs slower after a 15 kt blast (#29), completes
+-- compact-full-fission-weapons. The 100 kt test completes compact-fusion-weapons. Each step's
+-- state is printed, with the counts read through getGlobal; a pass needs each as described.
+local TESTED = {"atomic-bomb", "full-fission-atomics", "compact-full-fission-weapons", "compact-fusion-weapons"}
+local HELD = "expanded-atomics"
+
+-- A tested technology's trigger description on the technology screen (#115), windowed because a
+-- headless run draws nothing. The prerequisites of compact-full-fission-weapons are researched and
+-- the screen opened on it; the still, script-output/testgui/technology.png, should show its two
+-- tests. No tick followed once the screen was open, so the still is taken and the result printed
+-- in the tick that opens it, and a run shows one technology: testcount prints all four
+-- descriptions. A pass needs the still taken; what it shows is for a person. The message after a
+-- test is not shown: in a first version, stills taken after one showed no chat.
+probes.testgui = function()
+  return {
+    {1, function()
+      local p = player_with_character()
+      local force = game.forces.player
+      for prerequisite, _ in pairs(force.technologies["compact-full-fission-weapons"].prerequisites) do
+        force.technologies[prerequisite].researched = true
+      end
+      p.open_technology_gui("compact-full-fission-weapons")
+      local taken, err = pcall(game.take_screenshot, {player = p, path = "testgui/technology.png",
+        show_gui = true, resolution = {1920, 1080}})
+      say("screenshot", "technology", taken and "taken" or ("FAILED " .. tostring(err)))
+      finish(taken, "the technology screen's still taken")
+    end},
+  }
+end
+
+probes.testcount = function()
+  local force, ok, sites = nil, true, {}
+  local function researched(name) return force.technologies[name].researched end
+  local function test_site(site, recipe, warhead)
+    local pos = {x = 0, y = 0}
+    local lab = game.create_surface("tn-testcount-" .. #sites + 1)
+    lab.generate_with_lab_tiles = true
+    generate(pos, 3, lab)
+    local building = lab.create_entity{name = site, position = pos, force = "player", raise_built = true}
+    sites[#sites + 1] = building
+    if recipe then
+      building.set_recipe(recipe)
+      for _, i in pairs(prototypes.recipe[recipe].ingredients) do
+        say("testcount", site, "on", building.surface.name, "inserted", i.name, building.insert{name = i.name, count = i.amount})
+      end
+    else
+      say("testcount", site, "on", building.surface.name, "inserted", warhead, building.insert{name = warhead, count = 1})
+    end
+  end
+  local function state(step)
+    local tests = (remote.call("True-Nukes Scripts", "getGlobal").nuclearTests or {})[force.index] or {}
+    local parts = {}
+    for pack, n in pairs(tests) do parts[#parts + 1] = pack .. "=" .. n end
+    table.sort(parts)
+    local techs = {}
+    for _, name in pairs(TESTED) do techs[#techs + 1] = name .. "=" .. tostring(researched(name)) end
+    say("testcount", step, "counts", table.concat(parts, " "), "researched", table.concat(techs, " "))
+    for _, b in pairs(sites) do
+      if b.valid then
+        say("testcount site", b.name, b.surface.name, "progress", b.crafting_progress, "status", b.status, "health", b.health, "output", b.get_output_inventory().get_item_count())
+      end
+    end
+    return tests
+  end
+  local function expect(what, value)
+    say("testcount expect", what, value and "yes" or "NO")
+    if not value then ok = false end
+  end
+  return {
+    {1, function()
+      force = game.forces.player
+      player_with_character()
+      local tested = {}
+      for _, name in pairs(TESTED) do tested[name] = true end
+      for _, name in pairs(TESTED) do
+        for prerequisite, _ in pairs(force.technologies[name].prerequisites) do
+          if not tested[prerequisite] and prerequisite ~= HELD then force.technologies[prerequisite].researched = true end
+        end
+      end
+      for _, name in pairs(TESTED) do
+        local trigger = prototypes.technology[name].research_trigger
+        say("testcount trigger", name, trigger and serpent.line(trigger), "unit count",
+          tostring(prototypes.technology[name].research_unit_count))
+      end
+      state("start")
+      test_site("nuclear-test-site", nil, "TN-warhead-500--1")
+      test_site("nuclear-test-site", nil, "TN-warhead-20--3")
+      test_site("fusion-test-site", "detonation-atomic-2-stage-100kt-1")
+    end},
+    {3000, function()
+      local tests = state("after the 500 t and 20 t-3 tests")
+      expect("500 t test counted", tests["test-pack-atomic-500t-1"] == 1)
+      expect("20 t-3 test counted", tests["test-pack-atomic-20t-3"] == 1)
+      expect("full-fission-atomics waits for " .. HELD, not researched("full-fission-atomics"))
+      expect("compact-full-fission-weapons waits for its 15 kt test", not researched("compact-full-fission-weapons"))
+      test_site("nuclear-test-site", nil, "TN-warhead-20--1")
+    end},
+    {5000, function()
+      state("after the 20 t-1 test")
+      expect("atomic-bomb completed by its test", researched("atomic-bomb"))
+      expect("full-fission-atomics still waits for " .. HELD, not researched("full-fission-atomics"))
+      force.technologies[HELD].researched = true
+      state("after " .. HELD .. " was researched")
+      expect("full-fission-atomics completed by its earlier test", researched("full-fission-atomics"))
+      expect("compact-full-fission-weapons still waits for its 15 kt test", not researched("compact-full-fission-weapons"))
+      test_site("nuclear-test-site", nil, "TN-warhead-15k--1")
+    end},
+    {10500, function()
+      state("after the 15 kt and 100 kt tests")
+      expect("compact-full-fission-weapons completed by its second test", researched("compact-full-fission-weapons"))
+      expect("compact-fusion-weapons completed by its test", researched("compact-fusion-weapons"))
+      finish(ok, "each tested technology completed once its tests were done and its prerequisites researched, and not before")
+    end},
+  }
+end
+
 -- Big detonations from util projectiles. Each runs alone, with ticks enough for the blast to spread.
 local function big_probe(name, effect, ticks)
   return function()
@@ -219,12 +343,17 @@ end
 
 -- What the save kept: both test sites, the warheads in the character and its corpse, research and
 -- recipes; and the two test sites True Nukes' on_init found, as nukeBuildings in its storage, read
--- through getGlobal.
+-- through getGlobal; and no nuclear test counted, as the counting it was made without starts at
+-- zero (#115).
 probes.fixture = function()
   return {
     {1, function()
       local tn_storage = remote.call("True-Nukes Scripts", "getGlobal")
       local nuke_buildings = type(tn_storage) == "table" and tn_storage.nukeBuildings and #tn_storage.nukeBuildings or 0
+      local counted = 0
+      for _, packs in pairs(type(tn_storage) == "table" and tn_storage.nuclearTests or {}) do
+        for _, n in pairs(packs) do counted = counted + n end
+      end
       local sites = fixture_sites()
       local n_site, n_fusion = #sites["nuclear-test-site"], #sites["fusion-test-site"]
       local in_characters, in_corpses = 0, 0
@@ -247,10 +376,10 @@ probes.fixture = function()
       end
       say("fixture sites", n_site, n_fusion, "characters", #characters, "warheads", in_characters,
         "corpses", #corpses, "warheads", in_corpses, "research", researched .. "/" .. techs,
-        "recipes", recipes, "nuclear tiles", nuclear_tiles(), "nukeBuildings", nuke_buildings)
+        "recipes", recipes, "nuclear tiles", nuclear_tiles(), "nukeBuildings", nuke_buildings, "tests counted", counted)
       finish(n_site == 1 and n_fusion == 1 and in_characters == 3 and in_corpses == 3
-        and researched == 200 and techs == 200 and recipes == 355 and nuke_buildings == 2,
-        "both test sites, 3 + 3 warheads, 200 of 200 finite research and 355 recipes kept, and on_init found 2 nukeBuildings")
+        and researched == 200 and techs == 200 and recipes == 355 and nuke_buildings == 2 and counted == 0,
+        "both test sites, 3 + 3 warheads, 200 of 200 finite research and 355 recipes kept, on_init found 2 nukeBuildings, and no test counted")
     end},
   }
 end
@@ -868,7 +997,8 @@ probes.savedglobals = function()
 end
 
 -- A short run for settings variants: count what was generated, set off two small warheads if they
--- exist. It passes if the game loads and runs 600 ticks without a script error.
+-- exist, and research automation by script, which runs the nuclear tests' on_research_finished
+-- handler (#115). It passes if the game loads and runs 600 ticks without a script error.
 probes.basic = function()
   return {
     {1, function()
@@ -882,6 +1012,7 @@ probes.basic = function()
       end
       say("generated", table.concat(counts, " "))
       player_with_character()
+      game.forces.player.technologies["automation"].researched = true
       if prototypes.entity["warhead-util-projectile-atomic-2t"] then detonate("-atomic-2t", {x = 200, y = 0}) end
       if prototypes.entity["warhead-util-projectile-thermobaric-1"] then detonate("-thermobaric-1", {x = -200, y = 0}) end
     end},
