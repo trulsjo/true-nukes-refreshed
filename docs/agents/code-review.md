@@ -21,8 +21,11 @@ finding is reported with its grade, and Truls chooses which of them are fixed, a
 The review panel runs a review here, through the `review-panel` skill, and Truls starts each one.
 Its parameters are in [`review-panel.md`](review-panel.md): the prefix `tn`, for each agent its
 command, with the model, and its clear command, and the line limit `switch_ids.py` holds the lines
-it changes to after a rebase-merge, 100. That limit is the switch's alone: it is borrowed from
-`.githooks/pre-commit`, and no check holds a pull request body or comment to it.
+it changes to after a rebase-merge, 100. It is the limit `.githooks/pre-commit` holds staged
+Markdown to, and since #132 `body.yml` holds a pull request body to it, and the session hook
+`refuse-pr-body.ps1` a pull request's, comment's or issue's body file. The switch's edits run
+from its script, which the hook never sees, and it edits a comment through the API, which
+`body.yml` does not read, so it holds the lines it changes to the limit itself.
 
 ## The procedure's parameters
 
