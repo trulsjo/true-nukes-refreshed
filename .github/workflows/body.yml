@@ -2,12 +2,12 @@
 # -MaxLineLength 100 (#132): the pr template's three headings and their markers, no commit cited
 # that is not on main, no closing keyword outside a lone `Closes #N` line, no format character
 # (Unicode category Cf) but those the script allows, and no prose line of the body over 100
-# characters, by markdown-check.ps1's rule, so a heading, a table row, a line in a code block and a
-# line with no space to break at may run longer. The session hook refuse-pr-body.ps1 holds a body
-# file to the same limit before it goes out (#132). `edited` is among the triggers so an edited
-# body is checked again. The body reaches the script through the environment, never pasted into
-# the command. The script refuses a shallow clone.
-# realistic-fusion-refreshed's gates.yml has the same job.
+# characters, by markdown-check.ps1's rule, so a `#` heading, a table row, a line in a code block
+# and a line with no space to break at may run longer. The session hook refuse-pr-body.ps1 holds a
+# body file to the same limit before it goes out (#132). `edited` is among the triggers so an edited
+# body is checked again. The body reaches the script through the environment, never pasted into the
+# command. The script refuses a shallow clone. realistic-fusion-refreshed's gates.yml has the same
+# job.
 #
 # The pull request's title, by the shared commit-check.ps1 -Title against commit-scopes.txt (#106),
 # on the same triggers, so a title edited on GitHub is checked again. The title reaches the script
