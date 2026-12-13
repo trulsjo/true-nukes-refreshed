@@ -1125,7 +1125,7 @@ end
 -- must gain the achievement (the detonating force's branch of building_detonated in
 -- true-nukes-refreshed/scripts/achievement-system.lua). multiforceb: A, then B (the other force's
 -- branch). multiforcec: A alone, and it must not unlock. The probe's own unlock of nuke-self, as
--- in achieve, shows that achievement events arrive.
+-- in achieve, shows that achievement events arrive, and a pass needs cheat mode off, as #116 asks.
 local function multiforce_probe(order)
   local forces, sites = {}, 0
   local function test_500t(force)
@@ -1162,7 +1162,7 @@ local function multiforce_probe(order)
         if counted(forces[name]) ~= 1 then all_counted = false end
       end
       local want = order[2] ~= nil
-      finish(control and all_counted and (gained == true) == want,
+      finish(control and all_counted and not game.players[1].cheat_mode and (gained == true) == want,
         "after " .. table.concat(order, " then ") .. " tested, multi-force-500t " .. (want and "unlocked" or "stayed locked"))
     end},
   }
