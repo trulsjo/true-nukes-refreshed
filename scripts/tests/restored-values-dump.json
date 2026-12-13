@@ -5,6 +5,17 @@
       "initial_lifetime": 5
     }
   },
+  "recipe": {
+    "californium-processing": { "allow_productivity": true },
+    "advanced-californium-processing": { "allow_productivity": true },
+    "tritium-breeder-fuel-cell": { "allow_productivity": true },
+    "advanced-tritium-breeder-fuel-cell": { "allow_productivity": true },
+    "tritium-extraction": { "allow_productivity": true },
+    "advanced-tritium-extraction": { "allow_productivity": true },
+    "advanced-kovarex-enrichment-process": { "allow_productivity": true },
+    "FOGBANK": { "allow_productivity": true },
+    "neutron-reflector": { "allow_productivity": true }
+  },
   "furnace": {
     "nuclear-test-site": {
       "resistances": [ { "type": "fire", "percent": 70 } ]

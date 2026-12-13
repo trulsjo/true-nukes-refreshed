@@ -379,35 +379,21 @@ table.insert(data.raw.recipe["tritium-breeder-fuel-cell"].ingredients, {type="fl
 table.insert(data.raw.recipe["advanced-tritium-breeder-fuel-cell"].ingredients, {type="fluid", name="water", amount=100})
 table.insert(data.raw.recipe["advanced-tritium-breeder-fuel-cell"].ingredients, {type="item", name=nuke_materials.reflector, amount=5})
 end
-for i = 0,100 do
-  if(data.raw.module["productivity-module-" .. i] and data.raw.module["productivity-module-" .. i].limitation) then
-    if(nuke_materials.smallBoomMaterial == "californium") then
-      table.insert(data.raw.module["productivity-module-" .. i].limitation, "californium-processing")
-      table.insert(data.raw.module["productivity-module-" .. i].limitation, "advanced-californium-processing")
-    end
-    if(nuke_materials.fusionMaterial == "tritium-canister") then
-      table.insert(data.raw.module["productivity-module-" .. i].limitation, "tritium-breeder-fuel-cell")
-      table.insert(data.raw.module["productivity-module-" .. i].limitation, "advanced-tritium-breeder-fuel-cell")
-      table.insert(data.raw.module["productivity-module-" .. i].limitation, "tritium-extraction")
-      table.insert(data.raw.module["productivity-module-" .. i].limitation, "advanced-tritium-extraction")
-    end
-    table.insert(data.raw.module["productivity-module-" .. i].limitation, "advanced-kovarex-enrichment-process")
-    table.insert(data.raw.module["productivity-module-" .. i].limitation, "FOGBANK")
-    table.insert(data.raw.module["productivity-module-" .. i].limitation, "neutron-reflector")
-  end
+-- The recipes 1.1 added to each productivity module's limitation list. 2.x modules have no
+-- limitation: a recipe takes productivity when it sets allow_productivity (#114).
+local productivity_recipes = {"advanced-kovarex-enrichment-process", "FOGBANK", "neutron-reflector"}
+if(nuke_materials.smallBoomMaterial == "californium") then
+  table.insert(productivity_recipes, "californium-processing")
+  table.insert(productivity_recipes, "advanced-californium-processing")
 end
-if(data.raw.module["productivity-module"] and data.raw.module["productivity-module"].limitation) then
-  if(nuke_materials.smallBoomMaterial == "californium") then
-    table.insert(data.raw.module["productivity-module"].limitation, "californium-processing")
-    table.insert(data.raw.module["productivity-module"].limitation, "advanced-californium-processing")
+if(nuke_materials.fusionMaterial == "tritium-canister") then
+  table.insert(productivity_recipes, "tritium-breeder-fuel-cell")
+  table.insert(productivity_recipes, "advanced-tritium-breeder-fuel-cell")
+  table.insert(productivity_recipes, "tritium-extraction")
+  table.insert(productivity_recipes, "advanced-tritium-extraction")
+end
+for _, name in pairs(productivity_recipes) do
+  if(data.raw.recipe[name]) then
+    data.raw.recipe[name].allow_productivity = true
   end
-  if(nuke_materials.fusionMaterial == "tritium-canister") then
-    table.insert(data.raw.module["productivity-module"].limitation, "tritium-breeder-fuel-cell")
-    table.insert(data.raw.module["productivity-module"].limitation, "advanced-tritium-breeder-fuel-cell")
-    table.insert(data.raw.module["productivity-module"].limitation, "tritium-extraction")
-    table.insert(data.raw.module["productivity-module"].limitation, "advanced-tritium-extraction")
-  end
-  table.insert(data.raw.module["productivity-module"].limitation, "advanced-kovarex-enrichment-process")
-  table.insert(data.raw.module["productivity-module"].limitation, "FOGBANK")
-  table.insert(data.raw.module["productivity-module"].limitation, "neutron-reflector")
 end
