@@ -6,8 +6,8 @@
 local blast_system = require("__true-nukes-refreshed__/scripts/blast-system")
 
 -- port-probe.ps1 writes windowed.lua, which returns the probe's name, into the copy of this mod
--- for a windowed run (achieve, achievecheat, everything); no other run has it. windowed_probe is
--- that name, or nil.
+-- for a windowed run (achieve, achievecheat, everything, crateredges); no other run has it.
+-- windowed_probe is that name, or nil.
 local has_windowed, windowed_probe = pcall(require, "windowed")
 if not has_windowed then windowed_probe = nil end
 
@@ -997,6 +997,173 @@ probes.everything = function()
       local got = storage.achievements["destroy-everything"] == true
       say("effects 100kt", effects_named("Atomic Weapon hit 100kt"), "buildings left", left, "destroy-everything", got)
       finish(got, "destroy-everything unlocked from an optimised 100 kt blast over 1024 assemblers")
+    end},
+  }
+end
+
+-- How the crater tiles' edges look (#113), windowed because a headless run draws nothing. Stills go
+-- to script-output/crateredges/, which port-probe.ps1 -OutputDir keeps; each tile is named in the
+-- picture by a text drawn beside it. Three scenes, each on grass-1 far from the character:
+-- - panel: each of nuclear-shallow, nuclear-crater, nuclear-deep and nuclear-high as an 8 by 8
+--   square on grass, and again as a square whose lower edge meets a strip of water;
+-- - rings: the tiles as a crater lays them, from the centre out nuclear-deep-fill,
+--   nuclear-deep-shallow-fill, nuclear-deep, nuclear-crater with a patch of
+--   nuclear-crater-shallow-fill, nuclear-shallow, nuclear-high and nuclear-ground;
+-- - blast: a real 20 t blast at the edge of a pond, with deepwater at its centre for nuclear-deep,
+--   as the landfill probe lays it (#124), 3600 ticks on: as it is, and again with every entity but
+--   the character and every decorative removed, since its radiation clouds, smoke entities, hid the
+--   tiles.
+-- A pass needs every tile set where it was put, every crater kind in the blast's crater but the
+-- fills, which water may or may not reach, and every screenshot call to return; it does not judge
+-- how the stills look, which is for a person. The result is printed 120 ticks after the last
+-- still, so -OutputDir's copy finds the files written.
+local EDGES = {panel = {x = 0, y = -1200}, rings = {x = 0, y = -1300}, blast = {x = 0, y = -1450}}
+local EDGE_TILES = {"nuclear-shallow", "nuclear-crater", "nuclear-deep", "nuclear-high"}
+
+local function label(text, position)
+  rendering.draw_text{text = text, surface = surface(), target = position, color = {1, 1, 1},
+    scale = 1.5, alignment = "center", vertical_alignment = "middle"}
+end
+
+local function clear_area(centre, half)
+  generate(centre, 3)
+  local area = {{centre.x - half, centre.y - half}, {centre.x + half, centre.y + half}}
+  for _, e in pairs(surface().find_entities(area)) do
+    if e.valid and e.type ~= "character" then e.destroy() end
+  end
+  local tiles = {}
+  for x = centre.x - half, centre.x + half - 1 do
+    for y = centre.y - half, centre.y + half - 1 do tiles[#tiles + 1] = {name = "grass-1", position = {x, y}} end
+  end
+  surface().set_tiles(tiles)
+end
+
+local function square(name, x0, y0, side)
+  local tiles = {}
+  for x = x0, x0 + side - 1 do
+    for y = y0, y0 + side - 1 do tiles[#tiles + 1] = {name = name, position = {x, y}} end
+  end
+  surface().set_tiles(tiles)
+end
+
+local function ring_tile(dx, dy)
+  local d = math.sqrt(dx * dx + dy * dy)
+  if d < 2 then return "nuclear-deep-fill" end
+  if d < 4 then return "nuclear-deep-shallow-fill" end
+  if d < 8 then return "nuclear-deep" end
+  if d < 13 then
+    if dx > 6 and math.abs(dy) < 4 then return "nuclear-crater-shallow-fill" end
+    return "nuclear-crater"
+  end
+  if d < 18 then return "nuclear-shallow" end
+  if d < 22 then return "nuclear-high" end
+  if d < 26 then return "nuclear-ground" end
+  return nil
+end
+
+local function shot(name, position, zoom, resolution)
+  local ok, err = pcall(game.take_screenshot, {surface = surface(), position = position, zoom = zoom,
+    resolution = resolution, path = "crateredges/" .. name .. ".png", show_gui = false,
+    show_entity_info = false, daytime = 0, hide_clouds = true})
+  say("screenshot", name, ok and "taken" or ("FAILED " .. tostring(err)))
+  return ok
+end
+
+probes.crateredges = function()
+  local shots_ok, tiles_ok = true, true
+  return {
+    {1, function()
+      player_with_character()
+      surface().always_day = true
+      local p = EDGES.panel
+      clear_area(p, 32)
+      square("water", p.x - 32, p.y + 6, 64)
+      for i, name in pairs(EDGE_TILES) do
+        local x0 = p.x - 28 + (i - 1) * 15
+        square(name, x0, p.y - 18, 8)
+        square(name, x0, p.y - 2, 8)
+        label(name, {x0 + 4, p.y - 21})
+        label(name, {x0 + 4, p.y - 5})
+        local on_grass = surface().get_tile(x0 + 4, p.y - 14).name
+        local by_water = surface().get_tile(x0 + 4, p.y + 7).name
+        say("panel", name, "square", on_grass, "below it", by_water)
+        if on_grass ~= name or by_water ~= "water" then tiles_ok = false end
+      end
+      local r = EDGES.rings
+      clear_area(r, 32)
+      local tiles = {}
+      for dx = -27, 26 do
+        for dy = -27, 26 do
+          local name = ring_tile(dx + 0.5, dy + 0.5)
+          if name then tiles[#tiles + 1] = {name = name, position = {r.x + dx, r.y + dy}} end
+        end
+      end
+      surface().set_tiles(tiles)
+      for _, l in pairs({{"nuclear-deep-fill", 0}, {"nuclear-deep-shallow-fill", -3}, {"nuclear-deep", -6},
+          {"nuclear-crater", -10.5}, {"nuclear-shallow", -15.5}, {"nuclear-high", -20}, {"nuclear-ground", -24}}) do
+        label(l[1], {r.x, r.y + l[2]})
+        local at = surface().get_tile(r.x, r.y + math.floor(l[2])).name
+        say("rings", l[1], "at", l[2], at)
+        if at ~= l[1] then tiles_ok = false end
+      end
+      label("nuclear-crater-shallow-fill", {r.x + 10, r.y + 6})
+      local b = EDGES.blast
+      clear_area(b, 64)
+      local water = {}
+      for x = 3, 30 do for y = -30, 30 do water[#water + 1] = {name = "water", position = {b.x + x, b.y + y}} end end
+      -- deepwater at the centre comes out as nuclear-deep, as in the landfill probe (#124).
+      for x = -2, 2 do
+        for y = -2, 2 do
+          if x * x + y * y <= 4 then water[#water + 1] = {name = "deepwater", position = {b.x + x, b.y + y}} end
+        end
+      end
+      surface().set_tiles(water)
+      detonate("-atomic-20t", b)
+    end},
+    -- The blast's crater as a player first sees it, radiation clouds and all; then, once every
+    -- entity but the character and the decoratives in it are removed, the bare tiles. The count by
+    -- type and name says what was removed.
+    {3600, function()
+      shots_ok = shot("blast", EDGES.blast, 0.5, {1920, 1920}) and shots_ok
+      local area = {{EDGES.blast.x - 64, EDGES.blast.y - 64}, {EDGES.blast.x + 64, EDGES.blast.y + 64}}
+      local types = {}
+      for _, e in pairs(surface().find_entities(area)) do
+        if e.valid and e.type ~= "character" then
+          types[e.type .. ":" .. e.name] = (types[e.type .. ":" .. e.name] or 0) + 1
+          e.destroy()
+        end
+      end
+      local parts = {}
+      for k, n in pairs(types) do parts[#parts + 1] = k .. "=" .. n end
+      table.sort(parts)
+      say("blast removed", table.concat(parts, " "))
+      surface().destroy_decoratives{area = area}
+    end},
+    {3660, function()
+      local area = {{EDGES.blast.x - 60, EDGES.blast.y - 60}, {EDGES.blast.x + 60, EDGES.blast.y + 60}}
+      local parts = {}
+      for _, name in pairs(fillable) do
+        parts[#parts + 1] = name .. "=" .. surface().count_tiles_filtered{area = area, name = name}
+      end
+      for _, name in pairs(permanent) do
+        parts[#parts + 1] = name .. "=" .. surface().count_tiles_filtered{area = area, name = name}
+      end
+      say("blast tiles", table.concat(parts, " "))
+      for _, name in pairs(EDGE_TILES) do
+        if surface().count_tiles_filtered{area = area, name = name} == 0 then
+          say("blast", "no", name)
+          tiles_ok = false
+        end
+      end
+      shots_ok = shot("panel", EDGES.panel, 1, {1920, 1440}) and shots_ok
+      shots_ok = shot("panel-close", {EDGES.panel.x - 16, EDGES.panel.y + 2}, 2, {1920, 1080}) and shots_ok
+      shots_ok = shot("rings", EDGES.rings, 1, {1920, 1920}) and shots_ok
+      shots_ok = shot("rings-close", {EDGES.rings.x + 12, EDGES.rings.y}, 2, {1920, 1080}) and shots_ok
+      shots_ok = shot("blast-bare", EDGES.blast, 0.5, {1920, 1920}) and shots_ok
+      shots_ok = shot("blast-close", EDGES.blast, 1, {1920, 1440}) and shots_ok
+    end},
+    {3780, function()
+      finish(shots_ok and tiles_ok, "every tile set where it was put, every crater kind in the 20 t crater, and every still taken")
     end},
   }
 end
