@@ -8,6 +8,7 @@ Date: 2026-11-02
     - Restored the thermobaric warheads' area fire and explosion damage to those of True Nukes 1.1, a tenth and a half of what they were, for all three sizes. The flames and the blast wave a thermobaric hit starts are unchanged.
     - Restored the nuclear test site's 70 % fire resistance from True Nukes 1.1, which the fusion test site has too.
   Changes:
+    - Nuclear tests are counted again, as in True Nukes 1.1. Compact fission weapons needs both its tests again, and a test made before a technology's prerequisites are researched completes it when the last of them is. After a test, each test still needed is named in chat. A Continued save starts counting from zero.
     - Renamed from True-Nukes_Continued to true-nukes-refreshed, and its dependency from Warheads_Continued to warheads-refreshed. It cannot run beside the Continued mods.
     - Blast damage is cut to a tenth for every rail type, not only straight and 1.1 curved rails, and flying vehicles take half the blast again.
   Bugfixes:

@@ -30,9 +30,10 @@ research, and `on_init` finds the test sites already built (#22). Blasts still r
 healing are lost, as #8 accepted. So is `optimisedNukes`, the record a blast of 100 kt or more
 keeps so that `on_chunk_generated` (`true-nukes-refreshed/control.lua`) carves its crater into
 chunks generated later: ground first explored after the port, next to such a crater, generates
-untouched. #8 did not cover that loss; the review of #28 found it. `nuclearTests` holds nothing
-to lose: the code in `testDetonation` (`true-nukes-refreshed/scripts/nuclear-test-system.lua`)
-that would fill it is commented out, in Continued too.
+untouched. #8 did not cover that loss; the review of #28 found it. `nuclearTests` held nothing
+to lose: Continued's `testDetonation` (`true-nukes-refreshed/scripts/nuclear-test-system.lua`)
+counts no test, so a Continued save starts counting from zero now that the port counts them
+again (#115).
 
 **Still open:** playing the port by hand (#27), which includes judging the levels of the two
 replacement sounds (#5, #6), heard in #16; and why the game runs slower after a 15 kt blast on 2.1

@@ -72,7 +72,8 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 # In a pwsh of its own: called with &, it would run under this script's strict mode, which it does
 # not set, and a read it makes of a property a dump may lack throws there.
-$localeArguments = @('-Prefix', 'TN-')
+# TN-nuclear-tests, the mod-data the nuclear tests are listed in (#115), is shown to no player.
+$localeArguments = @('-Prefix', 'TN-', '-Nameless', 'mod-data')
 if ($FactorioExe) { $localeArguments += '-FactorioExe', $FactorioExe }
 pwsh -NoProfile -File (Join-Path $root 'vendor/grado-factorio-tools/scripts/locale-check.ps1') @localeArguments @mods
 exit $LASTEXITCODE
