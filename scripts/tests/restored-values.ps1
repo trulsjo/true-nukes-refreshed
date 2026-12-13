@@ -3,17 +3,17 @@
     A -Check for load-check.ps1: the values restored from True Nukes 1.1 hold in the data dump.
 
 .DESCRIPTION
-    The dump is the final data, after every mod's data stages, so a later stage that changed
-    these values again would show here. Each single value is checked with its ticket: the
+    The dump is the final data, after every mod's data stages, so a later stage that changed these
+    values again would show here. Each single value is checked with its ticket: the
     thermobaric-wave-fire's damage and lifetime (#117). Each thermobaric warhead size, 1 to 3, is
     read from every prototype Warheads generated from it, a prototype named
-    <weapon>-thermobaric-<size>: at least one carries damage, and each that carries any carries
-    0.1 fire and 600 explosion and no other damage (#118). A damage table counts with or without
-    its amount and type. One of that name with no damage table, as the warhead's item and
-    recipe, is not read, so a weapon that lost its whole effect passes.
-    The match is by the name's end alone: another mod's prototype that ends so is read too, one
-    with a longer end, as -thermobaric-10 or -thermobaric-1-x, is not, and nor is a weapon that
-    Warheads names through warheadWeaponNameMap.
+    <weapon>-thermobaric-<size>: at least one carries damage, and each that carries any carries 0.1
+    fire and 600 explosion and no other damage (#118). A damage table counts with or without its
+    amount and type. One of that name with no damage table, as the warhead's item and recipe, is not
+    read, so a weapon that lost its whole effect passes. The match is by the name's end alone:
+    another mod's prototype that ends so is read too, one with a longer end, as -thermobaric-10 or
+    -thermobaric-1-x, is not, and a weapon Warheads renames through warheadWeaponNameMap is read
+    only where its new name still ends so.
 
 .PARAMETER Harness
     New-LoadHarness's object, from load-harness.ps1, whose dump is read.
@@ -22,8 +22,8 @@
     Invoke-HarnessLoad's object, from load-harness.ps1. Not read.
 
 .PARAMETER DumpFile
-    A dump file to read in place of the game's, as restored-values-dump.json beside this script,
-    a stub dump that passes, which a copy changed by hand turns into a failing case. Runs no game.
+    A dump file to read in place of the game's, as restored-values-dump.json beside this script, a
+    stub dump that passes, which a copy changed by hand turns into a failing case. Runs no game.
 
 .EXAMPLE
     pwsh -NoProfile -File scripts/load-check.ps1 -Check scripts/tests/restored-values.ps1
