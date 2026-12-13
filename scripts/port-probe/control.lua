@@ -6,7 +6,8 @@
 local blast_system = require("__true-nukes-refreshed__/scripts/blast-system")
 
 -- port-probe.ps1 writes windowed.lua, which returns the probe's name, into the copy of this mod
--- for a windowed run (achieve, achievecheat, everything, crateredges, testgui); no other run has it.
+-- for a windowed run (achieve, achievecheat, everything, crateredges, testgui and the multiforce
+-- probes); no other run has it.
 -- windowed_probe is that name, or nil.
 local has_windowed, windowed_probe = pcall(require, "windowed")
 if not has_windowed then windowed_probe = nil end
@@ -1116,6 +1117,61 @@ probes.achievecheat = function()
     end},
   }
 end
+
+-- multi-force-500t (#116), windowed like achieve: the one player is on force player, A, and a force
+-- B, made here, has none. Each named force tests a TN-warhead-500--1 at a test site of its own, in
+-- turn, the second once the first is counted; each site is on a lab-tile surface of its own, so
+-- no blast reaches the character or the other site. multiforcea: B tests, then A, and the player
+-- must gain the achievement (the detonating force's branch of building_detonated in
+-- true-nukes-refreshed/scripts/achievement-system.lua). multiforceb: A, then B (the other force's
+-- branch). multiforcec: A alone, and it must not unlock. The probe's own unlock of nuke-self, as
+-- in achieve, shows that achievement events arrive.
+local function multiforce_probe(order)
+  local forces, sites = {}, 0
+  local function test_500t(force)
+    sites = sites + 1
+    local lab = game.create_surface("tn-multiforce-" .. sites)
+    lab.generate_with_lab_tiles = true
+    generate({x = 0, y = 0}, 3, lab)
+    local site = lab.create_entity{name = "nuclear-test-site", position = {0, 0}, force = force, raise_built = true}
+    say("multiforce", force.name, "tests on", lab.name, "inserted", site.insert{name = "TN-warhead-500--1", count = 1})
+  end
+  local function counted(force)
+    local tests = (remote.call("True-Nukes Scripts", "getGlobal").nuclearTests or {})[force.index] or {}
+    return tests["test-pack-atomic-500t-1"] or 0
+  end
+  local steps = {
+    {1, function()
+      local p = player_with_character()
+      forces.A = game.forces.player
+      forces.B = game.create_force("tn-probe-b")
+      say("cheat_mode", p.cheat_mode, "player force", p.force.name, "B players", #forces.B.players)
+      p.unlock_achievement("nuke-self")
+      test_500t(forces[order[1]])
+    end},
+    {2400, function()
+      say("multiforce", order[1], "counted", counted(forces[order[1]]))
+      if order[2] then test_500t(forces[order[2]]) end
+    end},
+    {4800, function()
+      for _, name in pairs(order) do say("multiforce", name, "counted", counted(forces[name])) end
+      local gained, control = storage.achievements["multi-force-500t"], storage.achievements["nuke-self"]
+      say("multi-force-500t", tostring(gained), "nuke-self", tostring(control))
+      local all_counted = true
+      for _, name in pairs(order) do
+        if counted(forces[name]) ~= 1 then all_counted = false end
+      end
+      local want = order[2] ~= nil
+      finish(control and all_counted and (gained == true) == want,
+        "after " .. table.concat(order, " then ") .. " tested, multi-force-500t " .. (want and "unlocked" or "stayed locked"))
+    end},
+  }
+  return steps
+end
+
+probes.multiforcea = function() return multiforce_probe({"B", "A"}) end
+probes.multiforceb = function() return multiforce_probe({"A", "B"}) end
+probes.multiforcec = function() return multiforce_probe({"A"}) end
 
 -- nukedEverything (true-nukes-refreshed/scripts/achievement-system.lua) from an optimised blast
 -- (#35), windowed like achieve. A 100 kt blast, which optimise-100kt (default on) sends through

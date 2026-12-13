@@ -164,8 +164,8 @@ which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills, and fo
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `big15`, `big2s15`,
 `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `craters`, `landfill`,
 `productivity`, `testcount`, `globals`, `savedglobals`, `achieve`, `achievecheat`, `everything`,
-`crateredges` and `testgui`. The comment above each in `scripts/port-probe/control.lua` says what it
-does and what it needs to pass.
+`crateredges`, `testgui`, `multiforcea`, `multiforceb` and `multiforcec`. The comment above each in
+`scripts/port-probe/control.lua` says what it does and what it needs to pass.
 
 - `basic` is the one for startup settings. A hashtable cannot pass through `-File`, so `-Settings`
   goes through `-Command`, from the repository root:
@@ -174,17 +174,18 @@ does and what it needs to pass.
   its `README.md`).
 
 **Windowed probes.** `achieve`, `achievecheat` and `everything` each open a game window for about a
-minute, because headless runs never report achievements. `crateredges` opens one too, because a
-headless run draws nothing: with `-OutputDir` it keeps stills of the crater tiles' edges, each tile
-named in the panel and ring stills, for a person to judge (#113); and `testgui` keeps a still
-of the technology screen on a tested technology, showing its trigger description (#115).
+minute, because headless runs never report achievements, and so do `multiforcea` to `multiforcec`
+(#116). `crateredges` opens one too, because a headless run draws nothing: with `-OutputDir` it
+keeps stills of the crater tiles' edges, each tile named in the panel and ring stills, for a
+person to judge (#113); and `testgui` keeps a still of the technology screen on a tested
+technology, showing its trigger description (#115).
 
 - Run them alone, with `-TestTicks 60000`: beside another Factorio window they time out without a
   PROBE line, though the code is fine.
-- `achieve`, `achievecheat`, `everything` and `testgui` start the game at `video-memory-usage=low`,
-  and still stall beside a window at the default setting. `crateredges` starts it at the default,
-  `all`, as its stills are for judging how the tiles are drawn; no run has compared its stills at
-  `low`.
+- `achieve`, `achievecheat`, `everything`, `multiforcea` to `multiforcec` and `testgui` start the
+  game at `video-memory-usage=low`, and still stall beside a window at the default setting.
+  `crateredges` starts it at the default, `all`, as its stills are for judging how the tiles are
+  drawn; no run has compared its stills at `low`.
 - Windowed, `-TestTicks` never reaches the game; it only sets how long the runner waits,
   `TestTicks / 60 + 300` seconds.
 - Windowed runs take turns on a machine-wide lock, so a second one waits and says so, but the lock
