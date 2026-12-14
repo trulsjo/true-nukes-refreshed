@@ -159,7 +159,7 @@ runs behind this are on #32.
 
 `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe <name>` runs one in-game probe under
 `--test-scenario`, which gives the game a player and runs ticks. It passes on exit 0,
-which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills.
+which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills, and for `testgui` its one.
 
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `big15`, `big2s15`,
 `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `craters`, `landfill`,
@@ -207,8 +207,9 @@ find the same files, sizes and last write times (30 s at most). That wait cannot
 write whose time did not move, a write still going on whose size and time NTFS has left stale in
 the folder's entry while the file is held open (known Windows behaviour, not run here), nor a
 screenshot the game has not begun to write, so a probe that takes them prints `PROBE RESULT` a
-second or more after its last one; the help says the rest. A throwaway windowed probe still adds
-its name to the runner's windowed list.
+second or more after its last one, but for `testgui`, which prints it in the tick that asks for its
+still, as no tick follows once the technology screen is open; the help says the rest. A throwaway
+windowed probe still adds its name to the runner's windowed list.
 
 **Its test.** `pwsh -NoProfile -File scripts/tests/probe-runner-cleanup.ps1` checks those temp
 directories and the windowed lock however a run ends: a setup failure, an error closing the window,

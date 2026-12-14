@@ -45,8 +45,9 @@
     A windowed run whose deadline passes with no PROBE RESULT line prints TIMEOUT, how long it
     waited, the last PROBE line (or that the game printed none), and how many other factorio.exe
     processes are running, and exits 2. Exit 1 is FAIL: the probe printed PROBE RESULT FAIL, the
-    game exited by itself, the run errored, or, for crateredges, one of its seven stills is missing
-    or empty in script-output/crateredges/ after the wait -OutputDir describes.
+    game exited by itself, the run errored, or one of the stills a probe must leave, crateredges's
+    seven or testgui's one, is missing or empty in script-output/<probe>/ after the wait -OutputDir
+    describes.
 
 .PARAMETER Probe
     The probe's name, passed as --test-arg: testsite, testsite15, fusionsite, shotgunclear, big15,
@@ -87,8 +88,9 @@
     file is held open (known Windows behaviour, not run here). Nor can it see a screenshot the game
     has not begun to write, so a probe that takes them prints PROBE RESULT some ticks after its
     last game.take_screenshot call, a second (60 ticks) or more; how long the game takes to begin
-    one was not measured. A run that errors, times out or is stopped before then copies nothing. A
-    copy that fails fails the run, exit 1.
+    one was not measured. testgui cannot: no tick follows once the technology screen is open, so
+    it prints its result in the tick that asks for its still (#115). A run that errors, times out
+    or is stopped before then copies nothing. A copy that fails fails the run, exit 1.
 
 .EXAMPLE
     pwsh -File scripts/port-probe.ps1 -Probe craters
@@ -161,6 +163,7 @@ function Wait-FolderSettled([string] $Folder) {
 # (#113).
 $stillsFor = @{
     crateredges = @('panel', 'panel-close', 'rings', 'rings-close', 'blast', 'blast-bare', 'blast-close')
+    testgui = @('technology')
 }
 
 # Whether every still in $Names is in script-output/<probe>/ and not empty, after -Settle's wait as
