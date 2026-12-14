@@ -1011,7 +1011,7 @@ end
 --   nuclear-deep-shallow-fill, nuclear-deep, nuclear-crater with a patch of
 --   nuclear-crater-shallow-fill, nuclear-shallow, nuclear-high and nuclear-ground;
 -- - blast: a real 20 t blast at the edge of a pond, with deepwater at its centre for nuclear-deep,
---   as the landfill probe lays it (#124): 3540 ticks on as it is, and at 3660 with every entity
+--   as the landfill probe lays it (#124): 3540 ticks on as it is, and at 3600 with every entity
 --   but the character and every decorative removed, since its radiation clouds, smoke entities,
 --   hid the tiles.
 -- A pass needs each tile it reads back as set (a tile of each panel square, the water row under the
@@ -1141,8 +1141,9 @@ probes.crateredges = function()
     {3540, function()
       shots_ok = shot("blast", EDGES.blast, 0.5, {1920, 1920}) and shots_ok
     end},
-    -- Every entity but the character, and the decoratives, removed from the crater, for the bare
-    -- tiles taken at 3660. The count by type and name says what was removed.
+    -- Every entity but the character, and the decoratives, removed from the crater; the count by
+    -- type and name says what was removed. Then, in the same step, the crater's tiles counted and
+    -- its bare stills asked for, so both show the tiles as the removal left them.
     {3600, function()
       local area = {{EDGES.blast.x - 64, EDGES.blast.y - 64}, {EDGES.blast.x + 64, EDGES.blast.y + 64}}
       local types = {}
@@ -1157,10 +1158,8 @@ probes.crateredges = function()
       table.sort(parts)
       say("blast removed", table.concat(parts, " "))
       surface().destroy_decoratives{area = area}
-    end},
-    {3660, function()
-      local area = {{EDGES.blast.x - 60, EDGES.blast.y - 60}, {EDGES.blast.x + 60, EDGES.blast.y + 60}}
-      local parts = {}
+      area = {{EDGES.blast.x - 60, EDGES.blast.y - 60}, {EDGES.blast.x + 60, EDGES.blast.y + 60}}
+      parts = {}
       for _, name in pairs(fillable) do
         parts[#parts + 1] = name .. "=" .. surface().count_tiles_filtered{area = area, name = name}
       end
@@ -1174,13 +1173,15 @@ probes.crateredges = function()
           tiles_ok = false
         end
       end
+      shots_ok = shot("blast-bare", EDGES.blast, 0.5, {1920, 1920}) and shots_ok
+      shots_ok = shot("blast-close", EDGES.blast, 1, {1920, 1440}) and shots_ok
+    end},
+    {3660, function()
       check_placed("drawn", false)
       shots_ok = shot("panel", EDGES.panel, 1, {1920, 1440}) and shots_ok
       shots_ok = shot("panel-close", {EDGES.panel.x - 16, EDGES.panel.y + 2}, 2, {1920, 1080}) and shots_ok
       shots_ok = shot("rings", EDGES.rings, 1, {1920, 1920}) and shots_ok
       shots_ok = shot("rings-close", {EDGES.rings.x + 11, EDGES.rings.y}, 2, {2400, 1080}) and shots_ok
-      shots_ok = shot("blast-bare", EDGES.blast, 0.5, {1920, 1920}) and shots_ok
-      shots_ok = shot("blast-close", EDGES.blast, 1, {1920, 1440}) and shots_ok
     end},
     {3780, function()
       finish(shots_ok and tiles_ok, "every tile read back as set, the four crater tiles in the 20 t crater, and every still asked for")
