@@ -3,7 +3,8 @@
 -- the force's test sites have made. A technology the TN-nuclear-tests mod-data lists
 -- (prototypes/nukes/data-nukes-tests.lua) completes once each of its tests is done and its
 -- prerequisites are researched, whichever comes last. Where another mod has replaced its scripted
--- research trigger, the tests do not govern it.
+-- research trigger with one that is not scripted, the tests do not govern it; one replaced by
+-- another scripted trigger they still do.
 
 local function testsOf(technology)
   local trigger = technology.prototype.research_trigger
