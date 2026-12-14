@@ -178,7 +178,7 @@ probes.fusionsite = test_site_probe("fusion-test-site", "detonation-atomic-2-sta
 -- two of the player's are counted, once each, and atomic-bomb, full-fission-atomics (which waits
 -- for expanded-atomics) and compact-full-fission-weapons are unresearched, compact-fusion-weapons
 -- too unless its test is counted; the second force's compact-full-fission-weapons, one of its two
--- tests done and nothing else missing, is unresearched. The 20 t-1 and 15 kt tests follow. By tick 8500 they and the 100 kt test have completed atomic-bomb
+-- tests done and nothing else missing, is unresearched. The 20 t-1 and 15 kt tests follow. By tick 8500 they and the 100 kt test are counted once each and have completed atomic-bomb
 -- and compact-fusion-weapons, and compact-full-fission-weapons, both its tests done, waits for its
 -- prerequisite full-fission-atomics. Then expanded-atomics, researched by script, completes
 -- full-fission-atomics, its test made before, and that completion compact-full-fission-weapons.
@@ -307,6 +307,8 @@ probes.testcount = function()
       local tests = state("after the 20 t-1, 15 kt and 100 kt tests")
       expect("atomic-bomb completed by its test", researched("atomic-bomb"))
       expect("compact-fusion-weapons completed by its test", researched("compact-fusion-weapons"))
+      expect("20 t-1 test counted", tests["test-pack-atomic-20t-1"] == 1)
+      expect("100 kt test counted", tests["test-pack-atomic-2-stage-100kt-1"] == 1)
       expect("15 kt test counted", tests["test-pack-atomic-15kt-1"] == 1)
       expect("full-fission-atomics still waits for " .. HELD_BACK, not researched("full-fission-atomics"))
       expect("compact-full-fission-weapons, both tests done, waits for full-fission-atomics",
