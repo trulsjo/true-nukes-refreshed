@@ -45,7 +45,8 @@
     A windowed run whose deadline passes with no PROBE RESULT line prints TIMEOUT, how long it
     waited, the last PROBE line (or that the game printed none), and how many other factorio.exe
     processes are running, and exits 2. Exit 1 is FAIL: the probe printed PROBE RESULT FAIL, the
-    game exited by itself, or the run errored.
+    game exited by itself, the run errored, or, for crateredges, one of its seven stills is missing
+    or empty in script-output/crateredges/ after the wait -OutputDir describes.
 
 .PARAMETER Probe
     The probe's name, passed as --test-arg: testsite, testsite15, fusionsite, shotgunclear, big15,
@@ -138,22 +139,52 @@ function Get-FolderState([string] $Folder) {
         Sort-Object) -join "`n"
 }
 
-# Copies the harness's script-output folder into -OutputDir (#130). -Settle waits, 30 s at most,
-# until two looks 2 s apart find the same files, sizes and write times, for a game still running
-# that may still be writing a screenshot. It cannot see a write the game has not begun, which is
-# why the help asks a probe to print PROBE RESULT some ticks after its last screenshot.
+# Waits, 30 s at most, until two looks 2 s apart find the same files, sizes and write times under
+# $Folder, for a game still running that may still be writing a screenshot. It cannot see a write
+# the game has not begun, which is why the help asks a probe to print PROBE RESULT some ticks after
+# its last screenshot. Returns whether the folder settled.
+function Wait-FolderSettled([string] $Folder) {
+    $until = (Get-Date).AddSeconds(30)
+    $before = Get-FolderState $Folder
+    do {
+        Start-Sleep -Seconds 2
+        $now = Get-FolderState $Folder
+        $settled = $now -eq $before
+        $before = $now
+    } until ($settled -or (Get-Date) -ge $until)
+    $settled
+}
+
+# The stills a windowed probe must leave in script-output/<probe>/, each a PNG under its name. The
+# runner checks them, because game.take_screenshot returning shows only that a still was asked for
+# (#113).
+$stillsFor = @{
+    crateredges = @('panel', 'panel-close', 'rings', 'rings-close', 'blast', 'blast-bare', 'blast-close')
+}
+
+# Whether every still in $Names is in script-output/<probe>/ and not empty, after -Settle's wait as
+# Wait-FolderSettled's; it prints the stills it misses.
+function Test-Still($Harness, [string[]] $Names, [switch] $Settle) {
+    $folder = Join-Path $Harness.Temp "write-data/script-output/$Probe"
+    if ($Settle -and -not (Wait-FolderSettled $folder)) { Write-Host "stills: script-output/$Probe still changing after 30 s" }
+    $missing = @($Names | Where-Object {
+            $file = Get-Item -LiteralPath (Join-Path $folder "$_.png") -ErrorAction SilentlyContinue
+            -not $file -or $file.Length -eq 0
+        })
+    if ($missing.Count) {
+        Write-Host "stills: missing or empty in script-output/${Probe}: $($missing -join ', ')"
+        return $false
+    }
+    Write-Host "stills: all $($Names.Count) in script-output/$Probe"
+    $true
+}
+
+# Copies the harness's script-output folder into -OutputDir (#130), after -Settle's wait as
+# Wait-FolderSettled's.
 function Copy-ScriptOutput($Harness, [switch] $Settle) {
     $source = Join-Path $Harness.Temp 'write-data/script-output'
-    if ($Settle) {
-        $until = (Get-Date).AddSeconds(30)
-        $before = Get-FolderState $source
-        do {
-            Start-Sleep -Seconds 2
-            $now = Get-FolderState $source
-            $settled = $now -eq $before
-            $before = $now
-        } until ($settled -or (Get-Date) -ge $until)
-        if (-not $settled) { Write-Host "output: script-output still changing after 30 s; copying it as it is" }
+    if ($Settle -and -not (Wait-FolderSettled $source)) {
+        Write-Host "output: script-output still changing after 30 s; copying it as it is"
     }
     try {
         New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
@@ -293,7 +324,8 @@ try {
         $out | ForEach-Object { Write-Host $_ }
         Get-Content (Join-Path $harness.Temp 'write-data/factorio-current.log') -ErrorAction SilentlyContinue |
             Where-Object { $_ -match 'Error' } | Select-Object -First 30 | ForEach-Object { Write-Host $_ }
-        $passed = $out -match '^PROBE RESULT PASS'
+        $passed = [bool]($out -match '^PROBE RESULT PASS')
+        if ($passed -and $stillsFor.ContainsKey($Probe)) { $passed = Test-Still $harness $stillsFor[$Probe] -Settle:(-not $exited) }
         if (-not $exited -and -not ($out -match '^PROBE RESULT ')) {
             # The deadline passed with no result: a slow or stalled game, not a failed assertion.
             $probeLines = @($out | Where-Object { $_ -match '^PROBE ' })
