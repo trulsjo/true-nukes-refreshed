@@ -1067,7 +1067,7 @@ local function shot(name, position, zoom, resolution)
   local ok, err = pcall(game.take_screenshot, {surface = surface(), position = position, zoom = zoom,
     resolution = resolution, path = "crateredges/" .. name .. ".png", show_gui = false,
     show_entity_info = false, daytime = 0, hide_clouds = true})
-  say("screenshot", name, ok and "taken" or ("FAILED " .. tostring(err)))
+  say("screenshot", name, ok and "asked" or ("FAILED " .. tostring(err)))
   return ok
 end
 
@@ -1183,7 +1183,7 @@ probes.crateredges = function()
       shots_ok = shot("blast-close", EDGES.blast, 1, {1920, 1440}) and shots_ok
     end},
     {3780, function()
-      finish(shots_ok and tiles_ok, "every tile read back as set, the four crater tiles in the 20 t crater, and every still taken")
+      finish(shots_ok and tiles_ok, "every tile read back as set, the four crater tiles in the 20 t crater, and every still asked for")
     end},
   }
 end
