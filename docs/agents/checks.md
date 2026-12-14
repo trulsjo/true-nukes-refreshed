@@ -172,7 +172,7 @@ above each in `scripts/port-probe/control.lua` says what it does and what it nee
 **Windowed probes.** `achieve`, `achievecheat` and `everything` each open a game window for about a
 minute, because headless runs never report achievements. `crateredges` opens one too, because a
 headless run draws nothing: with `-OutputDir` it keeps stills of the crater tiles' edges, each tile
-named in the picture, for a person to judge (#113).
+named in the panel and ring stills, for a person to judge (#113).
 
 - Run them alone, with `-TestTicks 60000`: beside another Factorio window they time out without a
   PROBE line, though the code is fine.
