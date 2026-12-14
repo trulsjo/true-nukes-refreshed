@@ -1017,8 +1017,8 @@ end
 -- A pass needs each tile it reads back as set (a tile of each panel square, the water row under the
 -- by-water squares, each ring and the patch), when set and again when the stills are taken; every
 -- crater kind in the blast's crater but the fills, which water may or may not reach; and every
--- screenshot call to return; it does not judge how the stills look, which is for a person. The result is printed 120 ticks after the last
--- still, so -OutputDir's copy finds the files written.
+-- screenshot call to return; it does not judge how the stills look, which is for a person. The
+-- result is printed 120 ticks after the last still, so -OutputDir's copy finds the files written.
 local EDGES = {panel = {x = 0, y = -1200}, rings = {x = 0, y = -1300}, blast = {x = 0, y = -1450}}
 local EDGE_TILES = {"nuclear-shallow", "nuclear-crater", "nuclear-deep", "nuclear-high"}
 
@@ -1175,7 +1175,7 @@ probes.crateredges = function()
         end
       end
       check_placed("drawn", false)
-      shots_ok = shot("panel",EDGES.panel, 1, {1920, 1440}) and shots_ok
+      shots_ok = shot("panel", EDGES.panel, 1, {1920, 1440}) and shots_ok
       shots_ok = shot("panel-close", {EDGES.panel.x - 16, EDGES.panel.y + 2}, 2, {1920, 1080}) and shots_ok
       shots_ok = shot("rings", EDGES.rings, 1, {1920, 1920}) and shots_ok
       shots_ok = shot("rings-close", {EDGES.rings.x + 11, EDGES.rings.y}, 2, {2400, 1080}) and shots_ok
