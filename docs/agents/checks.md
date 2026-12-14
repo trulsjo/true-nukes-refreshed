@@ -17,12 +17,12 @@ changes only the title or body the step reads, never the step, so a pair of edit
 broken input and a green on a sound one, not a run with the change reverted. A local copy of the
 step, such as a script copying GitHub's shell wrapper, is extra evidence at most: PR #108's first
 such copy left out the line that makes a pwsh step exit with its last code, and two renames of its
-title gave the red and green runs on GitHub in about a minute (#110). **A new assertion in a test,
-or a new claim that a test or form covers something, goes in with a run in which that assertion, or
-the assertion behind the claim, itself goes red:** on the code before the change where that does it,
-otherwise with the checked code or its input broken for one run. A failure elsewhere in the test is
-not that run. PR #83's "mod folders unchanged" assertion and PR #84's claim to cover `-Disabled`,
-which no assertion read, went up for review without one.
+title gave the red and green runs on GitHub, 48391051580 and 48391181996, in about a minute (#110).
+**A new assertion in a test, or a new claim that a test or form covers something, goes in with a run
+in which that assertion, or the assertion behind the claim, itself goes red:** on the code before
+the change where that does it, otherwise with the checked code or its input broken for one run. A
+failure elsewhere in the test is not that run. PR #83's "mod folders unchanged" assertion and PR
+#84's claim to cover `-Disabled`, which no assertion read, went up for review without one.
 
 **The code before the change runs as an untracked copy beside the file it changes**, in the same
 folder, so `$PSScriptRoot` and each path the copy works out from it name this checkout. That gives
