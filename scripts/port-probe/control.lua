@@ -1120,14 +1120,15 @@ end
 
 -- multi-force-500t (#116), windowed like achieve: the one player is on force player, A, and a force
 -- B, made here, has none. Each named force tests a TN-warhead-500--1 at a test site of its own, in
--- turn, the second once the first is counted; each site is on a lab-tile surface of its own, so
--- no blast reaches the character or the other site. multiforcea: B tests, then A, and the player
+-- turn, the second at tick 2400, where a pass needs the first counted and the achievement still
+-- locked; each site is on a lab-tile surface of its own, so no blast reaches the character or the
+-- other site. multiforcea: B tests, then A, and the player
 -- must gain the achievement (the detonating force's branch of building_detonated in
 -- true-nukes-refreshed/scripts/achievement-system.lua). multiforceb: A, then B (the other force's
 -- branch). multiforcec: A alone, and it must not unlock. The probe's own unlock of nuke-self, as
 -- in achieve, shows that achievement events arrive, and a pass needs cheat mode off, as #116 asks.
 local function multiforce_probe(order)
-  local forces, sites = {}, 0
+  local forces, sites, first_ok = {}, 0, false
   local function test_500t(force)
     sites = sites + 1
     local lab = game.create_surface("tn-multiforce-" .. sites)
@@ -1150,7 +1151,9 @@ local function multiforce_probe(order)
       test_500t(forces[order[1]])
     end},
     {2400, function()
-      say("multiforce", order[1], "counted", counted(forces[order[1]]))
+      local early = (storage.achievements or {})["multi-force-500t"]
+      first_ok = counted(forces[order[1]]) == 1 and not early
+      say("multiforce", order[1], "counted", counted(forces[order[1]]), "multi-force-500t", tostring(early))
       if order[2] then test_500t(forces[order[2]]) end
     end},
     {4800, function()
@@ -1162,7 +1165,7 @@ local function multiforce_probe(order)
         if counted(forces[name]) ~= 1 then all_counted = false end
       end
       local want = order[2] ~= nil
-      finish(control and all_counted and not game.players[1].cheat_mode and (gained == true) == want,
+      finish(first_ok and control and all_counted and not game.players[1].cheat_mode and (gained == true) == want,
         "after " .. table.concat(order, " then ") .. " tested, multi-force-500t " .. (want and "unlocked" or "stayed locked"))
     end},
   }
