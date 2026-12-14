@@ -10,10 +10,13 @@ local function addTest(technology, pack)
   end
   local tests = data.raw["mod-data"]["TN-nuclear-tests"].data
   tests[technology] = tests[technology] or {}
+  local known = false
   for _, listed in pairs(tests[technology]) do
-    if listed == pack then return end
+    if listed == pack then known = true end
   end
-  table.insert(tests[technology], pack)
+  -- A pack listed already is not listed twice, but the trigger is set again: data-final-fixes.lua
+  -- calls this for atomic-bomb to put back a trigger another mod replaced in its data-updates.
+  if not known then table.insert(tests[technology], pack) end
 
   local description = {""}
   for i, listed in pairs(tests[technology]) do
