@@ -1183,7 +1183,7 @@ probes.crateredges = function()
       shots_ok = shot("blast-close", EDGES.blast, 1, {1920, 1440}) and shots_ok
     end},
     {3780, function()
-      finish(shots_ok and tiles_ok, "every tile set where it was put, every crater kind in the 20 t crater, and every still taken")
+      finish(shots_ok and tiles_ok, "every tile read back as set, the four crater tiles in the 20 t crater, and every still taken")
     end},
   }
 end
