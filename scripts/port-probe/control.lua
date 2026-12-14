@@ -1032,7 +1032,9 @@ probes.productivity = function()
           local machine
           for _, kind in pairs({"assembling-machine-3", "centrifuge", "chemical-plant"}) do
             local e = surface().create_entity{name = kind, position = {i * 8, 20}, force = force}
-            if e and pcall(e.set_recipe, name) and e.get_recipe() then machine = e break end
+            -- The machine counts only when it now holds the recipe asked for.
+            local recipe = e and pcall(e.set_recipe, name) and e.get_recipe()
+            if recipe and recipe.name == name then machine = e break end
             if e then e.destroy() end
           end
           if not machine then
