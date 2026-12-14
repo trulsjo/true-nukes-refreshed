@@ -1004,11 +1004,14 @@ end
 -- Productivity on the nine recipes 1.1 let it reach (#114). For each, a machine that can make it
 -- (the first of an assembler, a centrifuge and a chemical plant whose set_recipe takes it) is set
 -- to it, and a productivity-module-3 inserted into its module inventory. A pass needs every recipe
--- to exist, find a machine and take the module; nothing about the output is read. All recipes are
--- enabled first, so set_recipe is not refused for one still locked.
+-- to exist, find a machine and take the module; nothing about the output is read. A recipe of the
+-- mod outside the nine, nuclear-test-site, must find a machine and refuse the module, so a change
+-- that gives every recipe productivity fails. All recipes are enabled first, so set_recipe is not
+-- refused for one still locked.
 local PRODUCTIVITY_RECIPES = {"californium-processing", "advanced-californium-processing",
   "tritium-breeder-fuel-cell", "advanced-tritium-breeder-fuel-cell", "tritium-extraction",
   "advanced-tritium-extraction", "advanced-kovarex-enrichment-process", "FOGBANK", "neutron-reflector"}
+local NO_PRODUCTIVITY_RECIPES = {"nuclear-test-site"}
 
 probes.productivity = function()
   return {
@@ -1017,7 +1020,11 @@ probes.productivity = function()
       force.enable_all_recipes()
       generate({x = 0, y = 0}, 2)
       local ok = true
-      for i, name in pairs(PRODUCTIVITY_RECIPES) do
+      local cases = {}
+      for _, name in pairs(PRODUCTIVITY_RECIPES) do cases[#cases + 1] = {name, 1} end
+      for _, name in pairs(NO_PRODUCTIVITY_RECIPES) do cases[#cases + 1] = {name, 0} end
+      for i, case in pairs(cases) do
+        local name, want = case[1], case[2]
         local verdict
         if not prototypes.recipe[name] then
           verdict = "NO RECIPE"
@@ -1033,13 +1040,14 @@ probes.productivity = function()
           else
             local inserted = machine.get_module_inventory().insert{name = "productivity-module-3", count = 1}
             verdict = machine.name .. " took " .. inserted
-            if inserted ~= 1 then verdict = verdict .. " REFUSED" end
+            if inserted ~= want then verdict = verdict .. ", not " .. want end
           end
         end
         say("productivity", name, verdict)
-        if not string.find(verdict, " took 1$") then ok = false end
+        if not string.find(verdict, " took " .. want .. "$") then ok = false end
       end
-      finish(ok, "a productivity module went into the machine making each of the nine recipes")
+      finish(ok, "a productivity module went into the machine making each of the nine recipes, and not"
+        .. " into the one making nuclear-test-site")
     end},
   }
 end
