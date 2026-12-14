@@ -1013,9 +1013,10 @@ end
 --   as the landfill probe lays it (#124), 3600 ticks on: as it is, and again with every entity but
 --   the character and every decorative removed, since its radiation clouds, smoke entities, hid the
 --   tiles.
--- A pass needs every tile set where it was put, every crater kind in the blast's crater but the
--- fills, which water may or may not reach, and every screenshot call to return; it does not judge
--- how the stills look, which is for a person. The result is printed 120 ticks after the last
+-- A pass needs each tile it reads back as set (a tile of each panel square, the water row under the
+-- by-water squares, each ring and the patch), when set and again when the stills are taken; every
+-- crater kind in the blast's crater but the fills, which water may or may not reach; and every
+-- screenshot call to return; it does not judge how the stills look, which is for a person. The result is printed 120 ticks after the last
 -- still, so -OutputDir's copy finds the files written.
 local EDGES = {panel = {x = 0, y = -1200}, rings = {x = 0, y = -1300}, blast = {x = 0, y = -1450}}
 local EDGE_TILES = {"nuclear-shallow", "nuclear-crater", "nuclear-deep", "nuclear-high"}
@@ -1071,6 +1072,19 @@ end
 
 probes.crateredges = function()
   local shots_ok, tiles_ok = true, true
+  -- Each tile the probe reads back: what it is, where, and the tile set there. check_placed reads
+  -- them all when they are set and again in the step that takes the panel and rings stills.
+  local placed = {}
+  local function place(what, position, name) placed[#placed + 1] = {what, position, name} end
+  local function check_placed(when, each)
+    local right = 0
+    for _, c in pairs(placed) do
+      local at = surface().get_tile(c[2][1], c[2][2]).name
+      if at == c[3] then right = right + 1 else tiles_ok = false end
+      if each or at ~= c[3] then say(when, c[1], "at", c[2][1] .. "," .. c[2][2], at) end
+    end
+    say(when, right, "of", #placed, "tiles as set")
+  end
   return {
     {1, function()
       player_with_character()
@@ -1084,10 +1098,10 @@ probes.crateredges = function()
         square(name, x0, p.y - 2, 8)
         label(name, {x0 + 4, p.y - 21})
         label(name, {x0 + 4, p.y - 5})
-        local on_grass = surface().get_tile(x0 + 4, p.y - 14).name
-        local by_water = surface().get_tile(x0 + 4, p.y + 7).name
-        say("panel", name, "square", on_grass, "below it", by_water)
-        if on_grass ~= name or by_water ~= "water" then tiles_ok = false end
+        place("panel " .. name .. " on grass", {x0 + 4, p.y - 14}, name)
+        -- The by-water square's last row, and the water row under it.
+        place("panel " .. name .. " by water", {x0 + 4, p.y + 5}, name)
+        place("panel water under " .. name, {x0 + 4, p.y + 6}, "water")
       end
       local r = EDGES.rings
       clear_area(r, 32)
@@ -1102,11 +1116,11 @@ probes.crateredges = function()
       for _, l in pairs({{"nuclear-deep-fill", 0}, {"nuclear-deep-shallow-fill", -3}, {"nuclear-deep", -6},
           {"nuclear-crater", -10.5}, {"nuclear-shallow", -15.5}, {"nuclear-high", -20}, {"nuclear-ground", -24}}) do
         label(l[1], {r.x, r.y + l[2]})
-        local at = surface().get_tile(r.x, r.y + math.floor(l[2])).name
-        say("rings", l[1], "at", l[2], at)
-        if at ~= l[1] then tiles_ok = false end
+        place("rings " .. l[1], {r.x, r.y + math.floor(l[2])}, l[1])
       end
       label("nuclear-crater-shallow-fill", {r.x + 10, r.y + 6})
+      place("rings nuclear-crater-shallow-fill", {r.x + 9, r.y}, "nuclear-crater-shallow-fill")
+      check_placed("set", true)
       local b = EDGES.blast
       clear_area(b, 64)
       local water = {}
@@ -1155,7 +1169,8 @@ probes.crateredges = function()
           tiles_ok = false
         end
       end
-      shots_ok = shot("panel", EDGES.panel, 1, {1920, 1440}) and shots_ok
+      check_placed("drawn", false)
+      shots_ok = shot("panel",EDGES.panel, 1, {1920, 1440}) and shots_ok
       shots_ok = shot("panel-close", {EDGES.panel.x - 16, EDGES.panel.y + 2}, 2, {1920, 1080}) and shots_ok
       shots_ok = shot("rings", EDGES.rings, 1, {1920, 1920}) and shots_ok
       shots_ok = shot("rings-close", {EDGES.rings.x + 12, EDGES.rings.y}, 2, {1920, 1080}) and shots_ok
