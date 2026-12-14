@@ -1002,8 +1002,9 @@ probes.everything = function()
 end
 
 -- How the crater tiles' edges look (#113), windowed because a headless run draws nothing. Stills go
--- to script-output/crateredges/, which port-probe.ps1 -OutputDir keeps; each tile is named in the
--- picture by a text drawn beside it. Three scenes, each on grass-1 far from the character:
+-- to script-output/crateredges/, which port-probe.ps1 -OutputDir keeps; in the panel and the rings
+-- each tile is named by a text drawn beside it. Three scenes, each on grass-1 far from the
+-- character:
 -- - panel: each of nuclear-shallow, nuclear-crater, nuclear-deep and nuclear-high as an 8 by 8
 --   square on grass, and again as a square whose lower edge meets a strip of water;
 -- - rings: the tiles as a crater lays them, from the centre out nuclear-deep-fill,
