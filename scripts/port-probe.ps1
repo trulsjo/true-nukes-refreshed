@@ -21,9 +21,10 @@
     achieve, achievecheat, everything, crateredges, testgui and multiforcea to multiforcec are the
     exceptions: achievements, and the stills of the crater tiles (#113) and the technology screen
     (#115), need a real game, so each creates a new save in the harness's write-data directory and
-    loads it in a window, which stays open on the machine for about a minute while the game loads
-    its graphics and runs. The runner closes the window once the probe has printed its result; the
-    probe also writes its lines to script-output/probe.txt, because the game buffers stdout.
+    loads it in a window, which stays open on the machine for about a minute (three for the
+    multiforce probes) while the game loads its graphics and runs. The runner closes the window
+    once the probe has printed its result; the probe also writes its lines to
+    script-output/probe.txt, because the game buffers stdout.
 
     Windowed runs take turns. Before creating its save, a windowed run takes the named mutex
     Global\tn-port-probe-windowed, which every session on the machine shares, whichever worktree
