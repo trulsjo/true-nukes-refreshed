@@ -1126,9 +1126,11 @@ end
 -- must gain the achievement (the detonating force's branch of building_detonated in
 -- true-nukes-refreshed/scripts/achievement-system.lua). multiforceb: A, then B (the other force's
 -- branch). multiforcec: A alone, and it must not unlock. The probe's own unlock of nuke-self, as
--- in achieve, shows that achievement events arrive, and a pass needs cheat mode off, as #116 asks.
+-- in achieve, shows that achievement events arrive, and a pass needs cheat mode off at the start
+-- and the end, as #116 asks, and True Nukes' achievements still allowed at the end: the probe's
+-- own unlock does not go through checkAllowAchievements, so only that says the mod could award.
 local function multiforce_probe(order)
-  local forces, sites, first_ok = {}, 0, false
+  local forces, sites, first_ok, cheat_at_start = {}, 0, false, nil
   local function test_500t(force)
     sites = sites + 1
     local lab = game.create_surface("tn-multiforce-" .. sites)
@@ -1146,6 +1148,7 @@ local function multiforce_probe(order)
       local p = player_with_character()
       forces.A = game.forces.player
       forces.B = game.create_force("tn-probe-b")
+      cheat_at_start = p.cheat_mode
       say("cheat_mode", p.cheat_mode, "player force", p.force.name, "B players", #forces.B.players)
       p.unlock_achievement("nuke-self")
       test_500t(forces[order[1]])
@@ -1159,13 +1162,16 @@ local function multiforce_probe(order)
     {4800, function()
       for _, name in pairs(order) do say("multiforce", name, "counted", counted(forces[name])) end
       local gained, control = storage.achievements["multi-force-500t"], storage.achievements["nuke-self"]
-      say("multi-force-500t", tostring(gained), "nuke-self", tostring(control))
+      local allowed = remote.call("True-Nukes Scripts", "getGlobal").allowAchievements == true
+      say("multi-force-500t", tostring(gained), "nuke-self", tostring(control),
+        "cheat_mode", tostring(game.players[1].cheat_mode), "allowAchievements", tostring(allowed))
       local all_counted = true
       for _, name in pairs(order) do
         if counted(forces[name]) ~= 1 then all_counted = false end
       end
       local want = order[2] ~= nil
-      finish(first_ok and control and all_counted and not game.players[1].cheat_mode and (gained == true) == want,
+      local no_cheat = cheat_at_start == false and not game.players[1].cheat_mode
+      finish(first_ok and control and all_counted and no_cheat and allowed and (gained == true) == want,
         "after " .. table.concat(order, " then ") .. " tested, multi-force-500t " .. (want and "unlocked" or "stayed locked"))
     end},
   }
