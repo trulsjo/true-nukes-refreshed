@@ -119,10 +119,11 @@ jobs:
         shell: pwsh
         run: ./vendor/grado-factorio-tools/scripts/cited-commit-check.ps1
 
-      # Each tools script a gate runs, in .githooks/, .github/workflows/ or .claude/settings.json,
-      # has a form in scripts/pin-forms.psd1, by the shared form-check.ps1 (#109, from
-      # grado-factorio-tools#470). A -SelfTest form is enough, so a form is matched by script, not
-      # by the switches a gate passes.
+      # Each tools script a gate names literally, in .githooks/, .github/workflows/ or
+      # .claude/settings.json, has a form in scripts/pin-forms.psd1, by the shared form-check.ps1
+      # (#109, from grado-factorio-tools#470). A name built from a variable, as the $lint and $hook
+      # loops in this file build theirs, is not read and stays with review. A -SelfTest form is
+      # enough, so a form is matched by script, not by the switches a gate passes.
       - name: form-check.ps1
         if: ${{ !cancelled() }}
         shell: pwsh
