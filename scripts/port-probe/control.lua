@@ -1118,7 +1118,7 @@ probes.crateredges = function()
         label(l[1], {r.x, r.y + l[2]})
         place("rings " .. l[1], {r.x, r.y + math.floor(l[2])}, l[1])
       end
-      label("nuclear-crater-shallow-fill", {r.x + 10, r.y + 6})
+      label("nuclear-crater-shallow-fill", {r.x + 10, r.y})
       place("rings nuclear-crater-shallow-fill", {r.x + 9, r.y}, "nuclear-crater-shallow-fill")
       check_placed("set", true)
       local b = EDGES.blast
@@ -1177,7 +1177,7 @@ probes.crateredges = function()
       shots_ok = shot("panel",EDGES.panel, 1, {1920, 1440}) and shots_ok
       shots_ok = shot("panel-close", {EDGES.panel.x - 16, EDGES.panel.y + 2}, 2, {1920, 1080}) and shots_ok
       shots_ok = shot("rings", EDGES.rings, 1, {1920, 1920}) and shots_ok
-      shots_ok = shot("rings-close", {EDGES.rings.x + 12, EDGES.rings.y}, 2, {1920, 1080}) and shots_ok
+      shots_ok = shot("rings-close", {EDGES.rings.x + 11, EDGES.rings.y}, 2, {2400, 1080}) and shots_ok
       shots_ok = shot("blast-bare", EDGES.blast, 0.5, {1920, 1920}) and shots_ok
       shots_ok = shot("blast-close", EDGES.blast, 1, {1920, 1440}) and shots_ok
     end},
