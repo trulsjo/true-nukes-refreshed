@@ -172,10 +172,13 @@ probes.fusionsite = test_site_probe("fusion-test-site", "detonation-atomic-2-sta
 -- Nuclear tests counted per force (#115), each a real detonation at a test site on a lab-tile
 -- surface of its own, so that no blast reaches another site. Every prerequisite of the four
 -- tested technologies is researched at the start but the tested ones and expanded-atomics, which
--- full-fission-atomics needs. The 500 t, 20 t-3 and 100 kt tests start at once. By tick 3000 the
--- first two are counted, full-fission-atomics waits for expanded-atomics, and
--- compact-full-fission-weapons, which needs the 20 t-3 and the 15 kt test, stays incomplete. The
--- 20 t-1 and 15 kt tests follow. By tick 8500 they and the 100 kt test have completed atomic-bomb
+-- full-fission-atomics needs, and all four must then be unresearched. The 500 t, 20 t-3 and 100 kt
+-- tests start at once. A second force, tn-testcount-b, has every prerequisite of
+-- compact-full-fission-weapons researched and makes its 20 t-3 test alone. By tick 3000 the first
+-- two of the player's are counted, once each, and atomic-bomb, full-fission-atomics (which waits
+-- for expanded-atomics) and compact-full-fission-weapons are unresearched, compact-fusion-weapons
+-- too unless its test is counted; the second force's compact-full-fission-weapons, one of its two
+-- tests done and nothing else missing, is unresearched. The 20 t-1 and 15 kt tests follow. By tick 8500 they and the 100 kt test have completed atomic-bomb
 -- and compact-fusion-weapons, and compact-full-fission-weapons, both its tests done, waits for its
 -- prerequisite full-fission-atomics. Then expanded-atomics, researched by script, completes
 -- full-fission-atomics, its test made before, and that completion compact-full-fission-weapons.
@@ -183,6 +186,7 @@ probes.fusionsite = test_site_probe("fusion-test-site", "detonation-atomic-2-sta
 -- described.
 local TESTED = {"atomic-bomb", "full-fission-atomics", "compact-full-fission-weapons", "compact-fusion-weapons"}
 local HELD_BACK = "expanded-atomics"
+local ONE_TEST_FORCE = "tn-testcount-b"
 
 -- A tested technology's trigger description on the technology screen (#115), windowed because a
 -- headless run draws nothing. The prerequisites of compact-full-fission-weapons are researched and
@@ -212,12 +216,12 @@ end
 probes.testcount = function()
   local force, ok, sites = nil, true, {}
   local function researched(name) return force.technologies[name].researched end
-  local function test_site(site, recipe, warhead)
+  local function test_site(site, recipe, warhead, owner)
     local pos = {x = 0, y = 0}
     local lab = game.create_surface("tn-testcount-" .. #sites + 1)
     lab.generate_with_lab_tiles = true
     generate(pos, 3, lab)
-    local building = lab.create_entity{name = site, position = pos, force = "player", raise_built = true}
+    local building = lab.create_entity{name = site, position = pos, force = owner or "player", raise_built = true}
     sites[#sites + 1] = building
     if recipe then
       building.set_recipe(recipe)
@@ -264,16 +268,37 @@ probes.testcount = function()
           tostring(prototypes.technology[name].research_unit_count))
       end
       state("start")
+      for _, name in pairs(TESTED) do expect(name .. " unresearched before its tests", not researched(name)) end
+      local other = game.create_force(ONE_TEST_FORCE)
+      for prerequisite, _ in pairs(other.technologies["compact-full-fission-weapons"].prerequisites) do
+        other.technologies[prerequisite].researched = true
+      end
       test_site("nuclear-test-site", nil, "TN-warhead-500--1")
       test_site("nuclear-test-site", nil, "TN-warhead-20--3")
       test_site("fusion-test-site", "detonation-atomic-2-stage-100kt-1")
+      test_site("nuclear-test-site", nil, "TN-warhead-20--3", other)
     end},
     {3000, function()
       local tests = state("after the 500 t and 20 t-3 tests")
       expect("500 t test counted", tests["test-pack-atomic-500t-1"] == 1)
-      expect("20 t-3 test counted", tests["test-pack-atomic-20t-3"] == 1)
+      expect("20 t-3 test counted once, the other force's apart", tests["test-pack-atomic-20t-3"] == 1)
+      expect("atomic-bomb unresearched before its test", not researched("atomic-bomb"))
+      expect("compact-fusion-weapons unresearched unless its test is counted",
+        not researched("compact-fusion-weapons") or tests["test-pack-atomic-2-stage-100kt-1"] == 1)
       expect("full-fission-atomics waits for " .. HELD_BACK, not researched("full-fission-atomics"))
-      expect("compact-full-fission-weapons waits for its 15 kt test", not researched("compact-full-fission-weapons"))
+      expect("compact-full-fission-weapons unresearched", not researched("compact-full-fission-weapons"))
+      local other = game.forces[ONE_TEST_FORCE]
+      local other_tests = (remote.call("True-Nukes Scripts", "getGlobal").nuclearTests or {})[other.index] or {}
+      local waiting = {}
+      for prerequisite, technology in pairs(other.technologies["compact-full-fission-weapons"].prerequisites) do
+        if not technology.researched then waiting[#waiting + 1] = prerequisite end
+      end
+      say("testcount", ONE_TEST_FORCE, "20 t-3", other_tests["test-pack-atomic-20t-3"], "prerequisites unresearched",
+        #waiting, "compact-full-fission-weapons", other.technologies["compact-full-fission-weapons"].researched)
+      expect(ONE_TEST_FORCE .. "'s 20 t-3 test counted", other_tests["test-pack-atomic-20t-3"] == 1)
+      expect(ONE_TEST_FORCE .. " has every prerequisite of compact-full-fission-weapons", #waiting == 0)
+      expect(ONE_TEST_FORCE .. "'s compact-full-fission-weapons waits for its 15 kt test",
+        not other.technologies["compact-full-fission-weapons"].researched)
       test_site("nuclear-test-site", nil, "TN-warhead-20--1")
       test_site("nuclear-test-site", nil, "TN-warhead-15k--1")
     end},
