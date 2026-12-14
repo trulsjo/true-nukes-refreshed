@@ -1010,9 +1010,9 @@ end
 --   nuclear-deep-shallow-fill, nuclear-deep, nuclear-crater with a patch of
 --   nuclear-crater-shallow-fill, nuclear-shallow, nuclear-high and nuclear-ground;
 -- - blast: a real 20 t blast at the edge of a pond, with deepwater at its centre for nuclear-deep,
---   as the landfill probe lays it (#124), 3600 ticks on: as it is, and again with every entity but
---   the character and every decorative removed, since its radiation clouds, smoke entities, hid the
---   tiles.
+--   as the landfill probe lays it (#124): 3540 ticks on as it is, and at 3660 with every entity
+--   but the character and every decorative removed, since its radiation clouds, smoke entities,
+--   hid the tiles.
 -- A pass needs each tile it reads back as set (a tile of each panel square, the water row under the
 -- by-water squares, each ring and the patch), when set and again when the stills are taken; every
 -- crater kind in the blast's crater but the fills, which water may or may not reach; and every
@@ -1134,11 +1134,15 @@ probes.crateredges = function()
       surface().set_tiles(water)
       detonate("-atomic-20t", b)
     end},
-    -- The blast's crater as a player first sees it, radiation clouds and all; then, once every
-    -- entity but the character and the decoratives in it are removed, the bare tiles. The count by
-    -- type and name says what was removed.
-    {3600, function()
+    -- The blast's crater as a player first sees it, radiation clouds and all. A still shows the
+    -- world as the step that asks for it leaves it (seen on 2.1.24, #140), so the clouds are
+    -- removed in a later step.
+    {3540, function()
       shots_ok = shot("blast", EDGES.blast, 0.5, {1920, 1920}) and shots_ok
+    end},
+    -- Every entity but the character, and the decoratives, removed from the crater, for the bare
+    -- tiles taken at 3660. The count by type and name says what was removed.
+    {3600, function()
       local area = {{EDGES.blast.x - 64, EDGES.blast.y - 64}, {EDGES.blast.x + 64, EDGES.blast.y + 64}}
       local types = {}
       for _, e in pairs(surface().find_entities(area)) do
