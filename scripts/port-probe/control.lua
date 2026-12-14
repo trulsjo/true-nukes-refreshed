@@ -191,11 +191,12 @@ local ONE_TEST_FORCE = "tn-testcount-b"
 -- A tested technology's trigger description on the technology screen (#115), windowed because a
 -- headless run draws nothing. The prerequisites of compact-full-fission-weapons are researched and
 -- the screen opened on it; the still, script-output/testgui/technology.png, should show its two
--- tests. No tick followed once the screen was open, so the still is taken and the result printed
--- in the tick that opens it, though port-probe.ps1 asks for a second between the two (it was
--- copied in each run so far), and a run shows one technology: testcount prints all four
--- descriptions. A pass needs the still taken; what it shows is for a person. The message after a
--- test is not shown: in a first version, stills taken after one showed no chat.
+-- tests. No tick followed once the screen was open, so the still is asked for and the result
+-- printed in the tick that opens it, though port-probe.ps1 asks for a second between the two (it
+-- was copied in each run so far), and a run shows one technology: testcount prints all four
+-- descriptions. A pass needs the still asked for here and, in port-probe.ps1, its file written and
+-- not empty; what it shows is for a person. The message after a test is not shown: in a first
+-- version, stills taken after one showed no chat.
 probes.testgui = function()
   return {
     {1, function()
@@ -207,8 +208,8 @@ probes.testgui = function()
       p.open_technology_gui("compact-full-fission-weapons")
       local taken, err = pcall(game.take_screenshot, {player = p, path = "testgui/technology.png",
         show_gui = true, resolution = {1920, 1080}})
-      say("screenshot", "technology", taken and "taken" or ("FAILED " .. tostring(err)))
-      finish(taken, "the technology screen's still taken")
+      say("screenshot", "technology", taken and "asked" or ("FAILED " .. tostring(err)))
+      finish(taken, "the technology screen's still asked for")
     end},
   }
 end
