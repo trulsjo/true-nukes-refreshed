@@ -176,8 +176,9 @@ named in the picture, for a person to judge (#113).
 
 - Run them alone, with `-TestTicks 60000`: beside another Factorio window they time out without a
   PROBE line, though the code is fine.
-- They start the game at `video-memory-usage=low`, and still stall beside a window at the default
-  setting. `crateredges` keeps the default, so its stills show the tiles at full resolution.
+- `achieve`, `achievecheat` and `everything` start the game at `video-memory-usage=low`, and still
+  stall beside a window at the default setting. `crateredges` starts it at the default, `all`, as
+  its stills are for judging how the tiles are drawn; no run has compared its stills at `low`.
 - Windowed, `-TestTicks` never reaches the game; it only sets how long the runner waits,
   `TestTicks / 60 + 300` seconds.
 - Windowed runs take turns on a machine-wide lock, so a second one waits and says so, but the lock
