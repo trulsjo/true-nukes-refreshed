@@ -75,6 +75,9 @@
         @{ Name = 'line-cite-check-tree'; From = 'tools'; Script = 'line-cite-check.ps1'; Args = @('-Foreign', '\.lua:\d+: attempt to ', '-MinCitations', '2') }
         @{ Name = 'cited-commit-check-selftest'; From = 'tools'; Script = 'cited-commit-check.ps1'; Args = @('-SelfTest') }
         @{ Name = 'cited-commit-check-tree'; From = 'tools'; Script = 'cited-commit-check.ps1'; Args = @() }
+        # check.yml runs it from the root on this file (#109). Without this form it fails on
+        # itself, as a tools script a gate runs with no form.
+        @{ Name = 'form-check-selftest'; From = 'tools'; Script = 'form-check.ps1'; Args = @('-SelfTest') }
         # body.yml runs it on a pull request's body. The body form runs once for each of the last
         # two merged pull requests, as realistic-fusion-refreshed's does: each body is one more run
         # at each pin.
