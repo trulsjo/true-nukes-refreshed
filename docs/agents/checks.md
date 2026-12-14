@@ -175,10 +175,10 @@ which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills, and fo
 
 **Windowed probes.** `achieve`, `achievecheat` and `everything` each open a game window for about a
 minute, because headless runs never report achievements, and so do `multiforcea` to `multiforcec`
-(#116). `crateredges` opens one too, because a headless run draws nothing: with `-OutputDir` it
-keeps stills of the crater tiles' edges, each tile named in the panel and ring stills, for a
-person to judge (#113); and `testgui` keeps a still of the technology screen on a tested
-technology, showing its trigger description (#115).
+(#116), for about three minutes each. `crateredges` opens one too, because a headless run draws
+nothing: with `-OutputDir` it keeps stills of the crater tiles' edges, each tile named in the panel
+and ring stills, for a person to judge (#113); and `testgui` keeps a still of the technology screen
+on a tested technology, showing its trigger description (#115).
 
 - Run them alone, with `-TestTicks 60000`: beside another Factorio window they time out without a
   PROBE line, though the code is fine.
