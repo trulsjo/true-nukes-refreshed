@@ -2,7 +2,8 @@
 # the mode of each .githooks/ file, the citations by line number and of commits off main (#73), the
 # self-tests of the session hooks .claude/settings.json wires (#71), the shared param-check.ps1 and
 # variable-case-check.ps1 on each folder under scripts/ (#104), scripts/tests/restored-values.ps1
-# on its stub dump (#118), and the two shared lints of the three scripts scripts/load-check.ps1
+# on its stub dump (#118), the shared form-check.ps1 on scripts/pin-forms.psd1 (#109), and the two
+# shared lints of the three scripts scripts/load-check.ps1
 # runs before it starts Factorio, over scripts/ (#75). The third, the test
 # scripts/tests/harness-lib.ps1, reads an install's data folder. It needs an install, and the load
 # check itself and the port probes need the game, so they run only where a person starts them
@@ -117,6 +118,15 @@ jobs:
         if: ${{ !cancelled() }}
         shell: pwsh
         run: ./vendor/grado-factorio-tools/scripts/cited-commit-check.ps1
+
+      # Each tools script a gate runs, in .githooks/, .github/workflows/ or .claude/settings.json,
+      # has a form in scripts/pin-forms.psd1, by the shared form-check.ps1 (#109, from
+      # grado-factorio-tools#470). A -SelfTest form is enough, so a form is matched by script, not
+      # by the switches a gate passes.
+      - name: form-check.ps1
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/form-check.ps1
 
       # The session hooks .claude/settings.json wires from vendor/ (#71) refuse or warn in an agent
       # session and check nothing here, so their self-tests are the one place a change that breaks
