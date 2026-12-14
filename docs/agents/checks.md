@@ -11,18 +11,18 @@ PR #79's first evidence, `load-check.ps1` with a `-FactorioExe` that names no fi
 without the new call too. **For a step of a workflow in `.github/workflows/`, the red and the green
 run are runs of the workflow on GitHub, quoted by their run IDs, with what differs between
 them:** each is started by a push to the pull request's branch, by an edit of its title or body
-where the workflow runs on `edited`, or by a throwaway commit pushed and then removed by
-force-push. A push or a throwaway commit can revert the step, or break the input it reads; an edit
-changes only the title or body the step reads, never the step, so a pair of edits is a red on a
-broken input and a green on a sound one, not a run with the change reverted. A local copy of the
-step, such as a script copying GitHub's shell wrapper, is extra evidence at most: PR #108's first
-such copy left out the line that makes a pwsh step exit with its last code, and two renames of its
-title gave the red and green runs on GitHub, 48391051580 and 48391181996, in about a minute (#110).
-**A new assertion in a test, or a new claim that a test or form covers something, goes in with a run
-in which that assertion, or the assertion behind the claim, itself goes red:** on the code before
-the change where that does it, otherwise with the checked code or its input broken for one run. A
-failure elsewhere in the test is not that run. PR #83's "mod folders unchanged" assertion and PR
-#84's claim to cover `-Disabled`, which no assertion read, went up for review without one.
+where the workflow runs on `edited` (`body.yml` alone, today), or by a throwaway commit pushed and
+then removed by force-push. A push or a throwaway commit can revert the step, or break the input it
+reads; an edit changes only the title or body the step reads, never the step, so a pair of edits is
+a red on a broken input and a green on a sound one, not a run with the change reverted. A local copy
+of the step, such as a script copying GitHub's shell wrapper, is extra evidence at most: PR #108's
+first such copy left out the line that makes a pwsh step exit with its last code, and two renames of
+its title gave the red and green runs on GitHub, 48391051580 and 48391181996, in about a minute
+(#110). **A new assertion in a test, or a new claim that a test or form covers something, goes in
+with a run in which that assertion, or the assertion behind the claim, itself goes red:** on the
+code before the change where that does it, otherwise with the checked code or its input broken for
+one run. A failure elsewhere in the test is not that run. PR #83's "mod folders unchanged" assertion
+and PR #84's claim to cover `-Disabled`, which no assertion read, went up for review without one.
 
 **The code before the change runs as an untracked copy beside the file it changes**, in the same
 folder, so `$PSScriptRoot` and each path the copy works out from it name this checkout. That gives
