@@ -156,7 +156,8 @@ runs behind this are on #32.
 ## `scripts/port-probe.ps1`
 
 `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe <name>` runs one in-game probe under
-`--test-scenario`, which gives the game a player and runs ticks. It passes on `PROBE RESULT PASS`.
+`--test-scenario`, which gives the game a player and runs ticks. It passes on exit 0,
+which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills.
 
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `big15`, `big2s15`,
 `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `craters`, `landfill`,
