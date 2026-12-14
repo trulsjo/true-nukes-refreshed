@@ -1007,7 +1007,8 @@ end
 -- to exist, find a machine and take the module; nothing about the output is read. A recipe of the
 -- mod outside the nine, nuclear-test-site, must find a machine and refuse the module, so a change
 -- that gives every recipe productivity fails. All recipes are enabled first, so set_recipe is not
--- refused for one still locked.
+-- refused for one still locked. It needs the default startup settings: with small-boom-material at
+-- same-as-boom the two californium recipes do not exist, and it fails on them with NO RECIPE.
 local PRODUCTIVITY_RECIPES = {"californium-processing", "advanced-californium-processing",
   "tritium-breeder-fuel-cell", "advanced-tritium-breeder-fuel-cell", "tritium-extraction",
   "advanced-tritium-extraction", "advanced-kovarex-enrichment-process", "FOGBANK", "neutron-reflector"}
