@@ -22,6 +22,9 @@
 # - scripts/freeze-time.ps1 takes hours. Its reference names load-harness-lib.ps1, which a form
 #   runs, so the measurement does not list it. Its timing runs are measured nowhere; its setup and
 #   cleanup through the library are, by the freeze-time-cleanup form below.
+# - form-check.ps1 as check.yml runs it, with no arguments, on the gates and this file. Its
+#   -SelfTest form stands for it (Truls, at the review of PR #138), as "A -SelfTest form is
+#   enough" (Truls, recorded on grado-factorio-tools#470).
 # The windowed probes of scripts/port-probe.ps1 must run alone (docs/agents/checks.md), so its
 # form runs the headless basic.
 # Six forms start the game, each saying so in its comment. They and harness-lib, which reads the
@@ -75,8 +78,8 @@
         @{ Name = 'line-cite-check-tree'; From = 'tools'; Script = 'line-cite-check.ps1'; Args = @('-Foreign', '\.lua:\d+: attempt to ', '-MinCitations', '2') }
         @{ Name = 'cited-commit-check-selftest'; From = 'tools'; Script = 'cited-commit-check.ps1'; Args = @('-SelfTest') }
         @{ Name = 'cited-commit-check-tree'; From = 'tools'; Script = 'cited-commit-check.ps1'; Args = @() }
-        # check.yml runs it from the root on this file (#109). Without this form it fails on
-        # itself, as a tools script a gate runs with no form.
+        # check.yml runs it with no arguments, which no form makes (above) (#109). Without this
+        # form it fails on itself, as a tools script a gate runs with no form.
         @{ Name = 'form-check-selftest'; From = 'tools'; Script = 'form-check.ps1'; Args = @('-SelfTest') }
         # body.yml runs it on a pull request's body. The body form runs once for each of the last
         # two merged pull requests, as realistic-fusion-refreshed's does: each body is one more run
