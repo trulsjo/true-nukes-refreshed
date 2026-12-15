@@ -13,9 +13,17 @@ local function nuclear_ground_transitions_to(to_tiles)
   transitions[1].to_tiles = to_tiles
   return transitions
 end
-local nuclear_shallow_transitions = nuclear_ground_transitions_to(
-  {"nuclear-deep", "nuclear-crater", "nuclear-deep-fill", "nuclear-deep-shallow-fill", "nuclear-crater-shallow-fill"})
-local nuclear_crater_transitions = nuclear_ground_transitions_to({"nuclear-deep", "nuclear-deep-shallow-fill"})
+-- Unlike 1.1, the shallow and crater tiles also edge onto water, as nuclear-ground does, so a
+-- crater keeps its shoreline at a lake.
+local function and_water_tiles(to_tiles)
+  for _, name in pairs(water_tile_type_names) do
+    table.insert(to_tiles, name)
+  end
+  return to_tiles
+end
+local nuclear_shallow_transitions = nuclear_ground_transitions_to(and_water_tiles(
+  {"nuclear-deep", "nuclear-crater", "nuclear-deep-fill", "nuclear-deep-shallow-fill", "nuclear-crater-shallow-fill"}))
+local nuclear_crater_transitions = nuclear_ground_transitions_to(and_water_tiles({"nuclear-deep", "nuclear-deep-shallow-fill"}))
 local tileNames = {"nuclear-deep", "nuclear-crater", "nuclear-deep-fill", "nuclear-deep-shallow-fill", "nuclear-crater-shallow-fill", "nuclear-shallow"}
 for _,tile in pairs(data.raw["tile"]) do
   table.insert(tileNames, tile.name)
