@@ -6,7 +6,7 @@
     nuclear-shallow, nuclear-crater and nuclear-high each carry one transition drawn from base's
     water-transitions/nuclear-ground.png, whose to_tiles are 1.1's list: shallow and crater with
     the seven water tiles as well, high with every other tile in the dump, each once.
-    nuclear-deep carries none, and no tile keeps the transition key 2.x does not read.
+    nuclear-deep carries none, and none of the four keeps the transition key 2.x does not read.
 
 .EXAMPLE
     pwsh -File scripts/load-check.ps1 -Check scripts/tests/crater-transitions.ps1
@@ -34,9 +34,11 @@ $want = @{
     'nuclear-shallow' = $crater + $water
     'nuclear-crater'  = @('nuclear-deep', 'nuclear-deep-shallow-fill') + $water
 }
+foreach ($name in 'nuclear-shallow', 'nuclear-crater', 'nuclear-deep', 'nuclear-high') {
+    Test-That (-not $tiles[$name].ContainsKey('transition')) "$name has no 'transition' key"
+}
 foreach ($name in 'nuclear-shallow', 'nuclear-crater', 'nuclear-high') {
     $tile = $tiles[$name]
-    Test-That (-not $tile.ContainsKey('transition')) "$name has no 'transition' key"
     $list = if ($tile.ContainsKey('transitions')) { @($tile['transitions']) } else { @() }
     $fromSheet = @($list | Where-Object {
             $_ -is [System.Collections.IDictionary] -and $_['spritesheet'] -eq $sheet })
