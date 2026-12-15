@@ -120,7 +120,9 @@ prototype validates and every `on_init` runs. It runs no ticks.
   behind a setting the load leaves at its default, one in commented-out Lua, and an extension other
   than `.png` or `.ogg`, or one in upper case, are checked nowhere. The asset-path check #75
   deleted read every literal path in the Lua; Truls accepted the loss on PR #102. A `-Check` given
-  `load-check.ps1` runs after it, in the same harness.
+  `load-check.ps1` runs after it, in the same harness. When that check exits non-zero or throws,
+  a `FAILED - the given check <path> ...` line names it, above the harness's last line, which
+  names `missing-assets.ps1` (#146).
 - Then the shared `locale-check.ps1 -Prefix TN-`, in a harness of its own, starts the game twice
   for two dumps, and creates no map. It fails if a prototype whose name starts with `TN-` would
   show a player something other than its name. It reads no other prototype: the warheads'

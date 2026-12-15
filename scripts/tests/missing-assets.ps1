@@ -20,7 +20,9 @@
 
     A CALLER'S -Check. load-harness.ps1 runs one -Check, and load-check.ps1 gives it this script,
     so the -Check load-check.ps1 was given reaches it in $env:TN_LOAD_CHECK_THEN and is called
-    here, on the same load, as load-harness.ps1 would have called it.
+    here, on the same load, as load-harness.ps1 would have called it. When it exits non-zero or
+    throws, a FAILED line here names it, before load-harness.ps1's own line, which names this
+    script (#146).
 
 .PARAMETER Harness
     New-LoadHarness's object, from load-harness.ps1.
@@ -58,5 +60,11 @@ $then = $env:TN_LOAD_CHECK_THEN
 if (-not $then) { exit 0 }
 Write-Host "check: $then"
 $global:LASTEXITCODE = 0
-& $then -Harness $Harness -Load $Load | Out-Host
+# load-harness.ps1 names this script when the run fails, so the given check is named here first.
+try { & $then -Harness $Harness -Load $Load | Out-Host }
+catch {
+    Write-Host "FAILED - the given check $then threw: $($_.Exception.Message)"
+    exit 1
+}
+if ($LASTEXITCODE -ne 0) { Write-Host "FAILED - the given check $then exited $LASTEXITCODE." }
 exit $LASTEXITCODE
