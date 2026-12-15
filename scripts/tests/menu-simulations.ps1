@@ -41,9 +41,10 @@ function Read-Dump([string] $Path) { Get-Content -LiteralPath $Path -Raw | Conve
 function Get-MenuSimulations([hashtable] $Dump) {
     $Dump['utility-constants']['default']['main_menu_simulations']
 }
-# An init's Lua with its comments, block and line, taken out, so a call commented out is not read.
+# An init's Lua with its block comments and the line comments that start a line taken out, so a
+# call commented out is not read. A "--" after code stays, since it may sit inside a string.
 function Remove-LuaComment([string] $Init) {
-    ($Init -replace '--\[(=*)\[[\s\S]*?\]\1\]', '') -replace '--[^\r\n]*', ''
+    ($Init -replace '--\[(=*)\[[\s\S]*?\]\1\]', '') -replace '(?m)^[ \t]*--[^\r\n]*', ''
 }
 # Each name an init's code gives create_entity, once per call.
 function Get-Fired([string] $Init) {
