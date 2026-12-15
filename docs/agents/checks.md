@@ -138,11 +138,14 @@ prototype validates and every `on_init` runs. It runs no ticks.
 - `-Check scripts/tests/menu-simulations.ps1` also requires the three menu simulations as ported
   (#31): each registered with `mods` naming the two mods, no 1.1 call in its `init` and no
   `script.on_event`, which stands in for the deleted copy of the runtime, and each projectile an
-  `init` fires a projectile in the dump. It then dumps again in a harness of its own with the stub
-  `scripts/tests/menu-simulations-off/`, which turns `enable-menu-backgrounds` off and keeps the
-  value the data stage reads in a `mod-data` prototype, and requires that value false and none of
-  the three. How a menu simulation plays is not checked: that
-  needs the main menu.
+  `init` fires a projectile in the dump. It then dumps six times more, each in a harness of its own
+  with a stub it writes from `scripts/tests/menu-simulations-off/info.json`, which turns one of the
+  settings the gates in `data.lua` read off and keeps the value the data stage reads in a
+  `mod-data` prototype: `enable-menu-backgrounds`, `enable-compact-medium-atomics`,
+  `enable-medium-atomics`, Warheads' `enable-big-rocket` and `enable-cannon-shell`, and
+  `enable-large-atomics`. Each time it requires that value false, exactly the menu simulations the
+  other settings allow, and each projectile those fire a projectile in that dump. Two settings off
+  at once are not tried. How a menu simulation plays is not checked: that needs the main menu.
 - `-Check scripts/tests/restored-values.ps1` also requires the values restored from 1.1 in the
   final data: `thermobaric-wave-fire`'s damage and lifetime (#117), and the damage of every
   prototype Warheads generates from the three thermobaric warheads (#118), and the
