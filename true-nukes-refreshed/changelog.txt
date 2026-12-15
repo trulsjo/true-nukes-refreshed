@@ -20,6 +20,7 @@ Date: 2026-11-02
     - Fixed a blast hit weaker than an entity's flat explosion resistance (trees included) healing it instead of doing nothing.
     - Fixed landfill refusing crater tiles. As in 1.1, a crater can be filled in before water reaches it.
     - Fixed the blast flash's light shrinking instead of fading out as in 1.1.
+    - Fixed crater tiles losing their own edges on Factorio 2.x. As in 1.1, each ring of a crater edges down onto the deeper rings as ground does onto water, and a crater mound edges onto the ground around it.
     - Fixed productivity modules being refused by the californium, tritium, advanced kovarex, FOGBANK and neutron reflector recipes, which took them in 1.1. As in 1.1, productivity on advanced kovarex enrichment multiplies its whole output.
   Info:
     - A True Nukes Continued save keeps its items, entities and research, and test sites already built keep working. Blasts still running and crater healing are lost, and ground explored later next to a crater of 100 kt or more generates untouched.
