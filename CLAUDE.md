@@ -92,8 +92,6 @@ new decision:
   (`true-nukes-refreshed/scripts/achievement-system.lua`) is called from `full_fireball` and
   `partial_fireball` (`true-nukes-refreshed/scripts/fireball-system.lua`), so the spec's "nothing
   calls it" was wrong. Whether a real blast unlocks it has not been measured.
-- **Menu simulations** (`true-nukes-refreshed/menu-simulations/`), including the dead
-  `enable-menu-backgrounds` setting.
 - **Birdshot** (`shotgun-shell-birdshot` in
   `warheads-refreshed/prototypes/basegame-weapontype-add.lua`): no base-game warhead fits it.
 - **The stray `1`** in the detonation recipe's `test-pack` result, in
