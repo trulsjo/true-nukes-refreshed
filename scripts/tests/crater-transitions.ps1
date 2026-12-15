@@ -59,7 +59,8 @@ foreach ($name in 'nuclear-shallow', 'nuclear-crater', 'nuclear-high') {
         Test-That ($unique.Count -eq $to.Count -and $to.Count -eq $every.Count) "$name to_tiles count $($to.Count), each once, of $($every.Count) other tiles"
     }
 }
-Test-That (-not $tiles['nuclear-deep'].ContainsKey('transitions')) 'nuclear-deep has no transitions'
+$deep = @(if ($tiles['nuclear-deep'].ContainsKey('transitions')) { $tiles['nuclear-deep']['transitions'] })
+Test-That ($deep.Count -eq 0) "nuclear-deep has no transitions ($($deep.Count))"
 if ($failed) { Write-Host "CHECK FAILED: $failed expectation(s) unmet"; exit 1 }
 Write-Host "CHECK PASSED: the crater tiles carry 1.1's transitions"
 exit 0
