@@ -60,7 +60,6 @@ $then = $env:TN_LOAD_CHECK_THEN
 if (-not $then) { exit 0 }
 Write-Host "check: $then"
 $global:LASTEXITCODE = 0
-# load-harness.ps1 names this script when the run fails, so the given check is named here first.
 try { & $then -Harness $Harness -Load $Load | Out-Host }
 catch {
     Write-Host "FAILED - the given check $then threw: $($_.Exception.Message)"
