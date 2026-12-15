@@ -129,6 +129,10 @@ prototype validates and every `on_init` runs. It runs no ticks.
   `load-check.ps1` so starts the game four times: the load, the asset dump and the two locale
   dumps.
 - `-Check scripts/tests/shotgun-items.ps1` also requires the six generated shotgun items.
+- `-Check scripts/tests/crater-transitions.ps1` also requires the crater tiles' own edges (#113):
+  `nuclear-shallow`, `nuclear-crater` and `nuclear-high` each with one transition from base's
+  `nuclear-ground.png` and 1.1's `to_tiles`, shallow and crater with the seven water tiles too,
+  and `nuclear-deep` with none.
 - `-Check scripts/tests/restored-values.ps1` also requires the values restored from 1.1 in the
   final data: `thermobaric-wave-fire`'s damage and lifetime (#117), and the damage of every
   prototype Warheads generates from the three thermobaric warheads (#118), and the
