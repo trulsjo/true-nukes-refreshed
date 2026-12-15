@@ -5,7 +5,7 @@
 .DESCRIPTION
     nuclear-shallow, nuclear-crater and nuclear-high each carry one transition drawn from base's
     water-transitions/nuclear-ground.png, whose to_tiles are 1.1's list: shallow and crater with
-    the seven water tiles as well, high with the crater tiles and the tiles before it.
+    the seven water tiles as well, high with every other tile in the dump, each once.
     nuclear-deep carries none, and no tile keeps the transition key 2.x does not read.
 
 .EXAMPLE
@@ -48,9 +48,15 @@ foreach ($name in 'nuclear-shallow', 'nuclear-crater', 'nuclear-high') {
         $differ = @(Compare-Object $want[$name] $to)
         Test-That ($differ.Count -eq 0) "$name to_tiles are 1.1's and the water tiles"
     } else {
-        $sample = $crater + 'nuclear-shallow', 'water', 'grass-1'
-        $missing = @($sample | Where-Object { $_ -notin $to })
-        Test-That ($missing.Count -eq 0) "$name to_tiles hold the crater tiles, water and grass-1 (missing: $($missing -join ', '))"
+        # Every tile but nuclear-high itself, each once: 1.1 listed the crater tiles and every
+        # tile defined before nuclear-high, which this mod defines last.
+        $every = @($tiles.Keys | Where-Object { $_ -ne 'nuclear-high' })
+        $missing = @($every | Where-Object { $_ -notin $to })
+        $extra = @($to | Where-Object { $_ -notin $every })
+        $unique = @($to | Sort-Object -Unique)
+        Test-That ($missing.Count -eq 0) "$name to_tiles hold every other tile (missing: $($missing -join ', '))"
+        Test-That ($extra.Count -eq 0) "$name to_tiles hold no other name, itself included (extra: $($extra -join ', '))"
+        Test-That ($unique.Count -eq $to.Count -and $to.Count -eq $every.Count) "$name to_tiles count $($to.Count), each once, of $($every.Count) other tiles"
     }
 }
 Test-That (-not $tiles['nuclear-deep'].ContainsKey('transitions')) 'nuclear-deep has no transitions'
