@@ -4,13 +4,17 @@ data.raw["tile"]["sand-3"].layer = 13
 
 
 -- The crater tiles edge onto deeper crater tiles as nuclear-ground edges onto water, as 1.1 had
--- them (BicycleEater, True Nukes 0.3.33): base nuclear-ground's own transitions, whose first
--- entry is that water edge, with its to_tiles replaced.
+-- them (BicycleEater, True Nukes 0.3.33): base nuclear-ground's own transitions, with the
+-- to_tiles of its water edge replaced. Where another mod has removed that edge, the tiles keep
+-- nuclear-ground's transitions as they are.
 local function nuclear_ground_transitions_to(to_tiles)
   local transitions = table.deepcopy(data.raw["tile"]["nuclear-ground"].transitions)
-  assert(transitions[1].spritesheet == "__base__/graphics/terrain/water-transitions/nuclear-ground.png",
-    "nuclear-ground's first transition is no longer its water edge")
-  transitions[1].to_tiles = to_tiles
+  for _, transition in pairs(transitions or {}) do
+    if transition.spritesheet == "__base__/graphics/terrain/water-transitions/nuclear-ground.png" then
+      transition.to_tiles = to_tiles
+      break
+    end
+  end
   return transitions
 end
 -- The shallow and crater tiles also edge onto water, as nuclear-ground does, so a crater keeps
