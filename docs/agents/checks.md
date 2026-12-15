@@ -139,7 +139,8 @@ prototype validates and every `on_init` runs. It runs no ticks.
   (#31): each registered with `mods` naming the two mods; in its `init`, read with its Lua
   comments taken out, no 1.1 call and no `script.on_event`, which stands in for the deleted copy of
   the runtime; `create_entity` called once for the 20 t, twice for the 2 t and never for the 1 kt;
-  and each projectile an `init` fires a projectile in the dump. It then dumps six times more, each
+  and each projectile an `init` fires a projectile in the dump carrying the mod's trigger of that
+  yield, `Atomic Weapon hit 20t` or `2t`. It then dumps six times more, each
   in a harness of its own with a stub it writes from `scripts/tests/menu-simulations-off/info.json`,
   which turns one of the settings the gates in `data.lua` read off and keeps the value the data
   stage reads in a `mod-data` prototype: `enable-menu-backgrounds`, `enable-compact-medium-atomics`,

@@ -9,7 +9,8 @@
     with its Lua comments taken out, has no 1.1 call (game.camera_position, game.camera_zoom,
     evolution_factor =), nor script.on_event, which stands in for the 2021 runtime copy that
     registered its events so. It calls create_entity as many times as 1.1's had shots, 20 t once,
-    2 t twice and 1 kt never, and each name it gives is a projectile in the dump.
+    2 t twice and 1 kt never, and each name it gives is a projectile in the dump whose entry
+    carries the mod's script trigger of that yield, Atomic Weapon hit 20t or 2t.
 
     Then, for each startup setting a gate in data.lua reads (enable-menu-backgrounds,
     enable-compact-medium-atomics, enable-medium-atomics, Warheads' enable-big-rocket and
@@ -50,7 +51,19 @@ function Get-Fired([string] $Init) {
             ForEach-Object { $_.Groups[1].Value })
 }
 
+# Every effect_id anywhere under a prototype's dump entry.
+function Get-EffectId([object] $Node) {
+    if ($Node -is [System.Collections.IDictionary]) {
+        foreach ($key in $Node.Keys) {
+            if ($key -eq 'effect_id') { $Node[$key] } else { Get-EffectId $Node[$key] }
+        }
+    }
+    elseif ($Node -is [System.Collections.IList]) { foreach ($item in $Node) { Get-EffectId $item } }
+}
+
 $names = @('nuke_1x20t', 'nuke_many_2t', 'nuke_1x1kt')
+# The mod's own script trigger each fired projectile must carry, so base's atomic-rocket fails.
+$trigger = @{ 'nuke_1x20t' = 'Atomic Weapon hit 20t'; 'nuke_many_2t' = 'Atomic Weapon hit 2t' }
 # The 1 kt menu simulation's blast comes from its save; the 20 t fires one, the 2 t two.
 $shots = @{ 'nuke_1x20t' = 1; 'nuke_many_2t' = 2; 'nuke_1x1kt' = 0 }
 $on = Read-Dump (Invoke-HarnessDump -Harness $Harness -Tag 'menusim-on')
@@ -72,6 +85,9 @@ foreach ($name in $names) {
     Test-That ($fired.Count -eq $shots[$name]) "$name's init fires $($shots[$name]) projectile(s) ($($fired.Count))"
     foreach ($p in @($fired | Sort-Object -Unique)) {
         Test-That $on['projectile'].ContainsKey($p) "$name fires '$p', a projectile in the dump"
+        if (-not $on['projectile'].ContainsKey($p)) { continue }
+        $ids = @(Get-EffectId $on['projectile'][$p] | Sort-Object -Unique)
+        Test-That ($trigger[$name] -in $ids) "$name's '$p' carries '$($trigger[$name])' ($($ids -join ', '))"
     }
 }
 
