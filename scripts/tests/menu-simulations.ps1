@@ -5,22 +5,23 @@
 .DESCRIPTION
     With enable-menu-backgrounds at its default, on, the dump's main_menu_simulations hold
     nuke_1x20t, nuke_many_2t and nuke_1x1kt. Each sets mods to true-nukes-refreshed and
-    warheads-refreshed, so the menu simulation runs the mod's own control.lua. Its init, read
-    with its Lua comments taken out, has no 1.1 call (game.camera_position, game.camera_zoom,
-    evolution_factor =), nor script.on_event, which stands in for the 2021 runtime copy that
-    registered its events so. It calls create_entity as many times as 1.1's had shots, 20 t once,
-    2 t twice and 1 kt never, and each name it gives is a projectile in the dump whose entry
-    carries the mod's script trigger of that yield, Atomic Weapon hit 20t or 2t.
+    warheads-refreshed, so the menu simulation runs the mod's own control.lua. Its init, read with
+    its block comments and line-start comments taken out, has no `--` after code and no 1.1 call
+    (game.camera_position, game.camera_zoom, evolution_factor =), nor script.on_event, which stands
+    in for the 2021 runtime copy that registered its events so. It calls create_entity as many times
+    as 1.1's had shots, 20 t once, 2 t twice and 1 kt never, and each name it gives is a projectile
+    in the dump whose entry carries the mod's script trigger of that yield, Atomic Weapon hit 20t or
+    2t.
 
     Then, for each startup setting a gate in data.lua reads (enable-menu-backgrounds,
     enable-compact-medium-atomics, enable-medium-atomics, Warheads' enable-big-rocket and
-    enable-cannon-shell, and enable-large-atomics), it builds a harness of the same mods and a
-    stub, menu-simulations-off, written to a temp folder from its info.json, whose
-    settings-final-fixes sets that setting's default to false and whose data.lua keeps the value
-    the data stage reads in a mod-data prototype. It requires that value false, exactly the menu
-    simulations the other settings allow registered, and each projectile those fire a projectile
-    in that dump. It turns one setting off at a time,
-    never two. It cannot see how a menu simulation plays: that needs the game's main menu.
+    enable-cannon-shell, and enable-large-atomics), it builds a harness of the same mods and a stub,
+    menu-simulations-off, written to a temp folder from its info.json, whose settings-final-fixes
+    sets that setting's default to false and whose data.lua keeps the value the data stage reads in
+    a mod-data prototype. It requires that value false, exactly the menu simulations the other
+    settings allow registered, and each projectile those fire a projectile in that dump. It turns
+    one setting off at a time, never two. It cannot see how a menu simulation plays: that needs the
+    game's main menu.
 
 .EXAMPLE
     pwsh -File scripts/load-check.ps1 -Check scripts/tests/menu-simulations.ps1
@@ -82,6 +83,8 @@ foreach ($name in $names) {
         'script.on_event') {
         Test-That (-not $code.Contains($old)) "$name's init code has no '$old'"
     }
+    # A "--" after code may open a comment or sit in a string; the check reads neither, so it fails.
+    Test-That (-not $code.Contains('--')) "$name's init has no '--' after code"
     $fired = @(Get-Fired $init)
     Test-That ($fired.Count -eq $shots[$name]) "$name's init fires $($shots[$name]) projectile(s) ($($fired.Count))"
     foreach ($p in @($fired | Sort-Object -Unique)) {
