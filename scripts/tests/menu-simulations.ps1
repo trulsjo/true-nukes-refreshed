@@ -5,11 +5,11 @@
 .DESCRIPTION
     With enable-menu-backgrounds at its default, on, the dump's main_menu_simulations hold
     nuke_1x20t, nuke_many_2t and nuke_1x1kt. Each sets mods to true-nukes-refreshed and
-    warheads-refreshed, so the menu simulation runs the mod's own control.lua, and its init has no
-    1.1 call (game.camera_position, game.camera_zoom, evolution_factor =). Nor has it
-    script.on_event, which stands in for the 2021 runtime copy that registered its events so. The
-    20 t and 2 t inits each fire a projectile, and each name an init gives create_entity is a
-    projectile in the dump.
+    warheads-refreshed, so the menu simulation runs the mod's own control.lua. Its init, read
+    with its Lua comments taken out, has no 1.1 call (game.camera_position, game.camera_zoom,
+    evolution_factor =), nor script.on_event, which stands in for the 2021 runtime copy that
+    registered its events so. It calls create_entity as many times as 1.1's had shots, 20 t once,
+    2 t twice and 1 kt never, and each name it gives is a projectile in the dump.
 
     Then, for each startup setting a gate in data.lua reads (enable-menu-backgrounds,
     enable-compact-medium-atomics, enable-medium-atomics, Warheads' enable-big-rocket and
@@ -40,12 +40,19 @@ function Read-Dump([string] $Path) { Get-Content -LiteralPath $Path -Raw | Conve
 function Get-MenuSimulations([hashtable] $Dump) {
     $Dump['utility-constants']['default']['main_menu_simulations']
 }
+# An init's Lua with its comments, block and line, taken out, so a call commented out is not read.
+function Remove-LuaComment([string] $Init) {
+    ($Init -replace '--\[(=*)\[[\s\S]*?\]\1\]', '') -replace '--[^\r\n]*', ''
+}
+# Each name an init's code gives create_entity, once per call.
 function Get-Fired([string] $Init) {
-    @([regex]::Matches($Init, 'create_entity\s*\{\s*name\s*=\s*"([^"]+)"') |
-            ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+    @([regex]::Matches((Remove-LuaComment $Init), 'create_entity\s*\{\s*name\s*=\s*"([^"]+)"') |
+            ForEach-Object { $_.Groups[1].Value })
 }
 
 $names = @('nuke_1x20t', 'nuke_many_2t', 'nuke_1x1kt')
+# The 1 kt menu simulation's blast comes from its save; the 20 t fires one, the 2 t two.
+$shots = @{ 'nuke_1x20t' = 1; 'nuke_many_2t' = 2; 'nuke_1x1kt' = 0 }
 $on = Read-Dump (Invoke-HarnessDump -Harness $Harness -Tag 'menusim-on')
 $onSims = Get-MenuSimulations $on
 foreach ($name in $names) {
@@ -56,14 +63,14 @@ foreach ($name in $names) {
     $got = ($mods | Sort-Object) -join ', '
     Test-That ($got -eq 'true-nukes-refreshed, warheads-refreshed') "$name sets mods to the two mods ($got)"
     $init = [string] $sim['init']
+    $code = Remove-LuaComment $init
     foreach ($old in 'game.camera_position', 'game.camera_zoom', 'evolution_factor =',
         'script.on_event') {
-        Test-That (-not $init.Contains($old)) "$name's init has no '$old'"
+        Test-That (-not $code.Contains($old)) "$name's init code has no '$old'"
     }
     $fired = @(Get-Fired $init)
-    # The 1 kt menu simulation's blast comes from its save; the other two fire their own.
-    if ($name -ne 'nuke_1x1kt') { Test-That ($fired.Count -gt 0) "$name's init fires a projectile" }
-    foreach ($p in $fired) {
+    Test-That ($fired.Count -eq $shots[$name]) "$name's init fires $($shots[$name]) projectile(s) ($($fired.Count))"
+    foreach ($p in @($fired | Sort-Object -Unique)) {
         Test-That $on['projectile'].ContainsKey($p) "$name fires '$p', a projectile in the dump"
     }
 }
@@ -99,7 +106,7 @@ try {
                 $want = $name -in $cases[$setting]
                 Test-That ($offSims.ContainsKey($name) -eq $want) "$setting off: $name is $(if ($want) { '' } else { 'not ' })registered"
                 if (-not $offSims.ContainsKey($name)) { continue }
-                foreach ($p in Get-Fired ([string] $offSims[$name]['init'])) {
+                foreach ($p in @(Get-Fired ([string] $offSims[$name]['init']) | Sort-Object -Unique)) {
                     Test-That $offDump['projectile'].ContainsKey($p) "$setting off: $name fires '$p', a projectile in the dump"
                 }
             }
