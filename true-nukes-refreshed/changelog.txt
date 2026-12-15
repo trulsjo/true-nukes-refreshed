@@ -4,7 +4,7 @@ Date: 2026-11-02
   Major Features:
     - Ported to Factorio 2.1, base game. Space Age and the optional mod integrations are not tested.
   Features:
-    - The three menu simulations play again behind the main menu, switched off since True Nukes 0.3.0, run by the mod's own scripts for their blasts, craters and flash.
+    - The three menu simulations play again behind the main menu, switched off since True Nukes 0.3.0, run by the mod's own scripts for their blasts.
   Balancing:
     - Restored the thermobaric wave fire's damage per tick and starting lifetime to those of True Nukes 1.1, a thirtieth and a tenth of what they were.
     - Restored the thermobaric warheads' area fire and explosion damage to those of True Nukes 1.1, a tenth and a half of what they were, for all three sizes. The flames and the blast wave a thermobaric hit starts are unchanged.
