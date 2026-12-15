@@ -136,18 +136,20 @@ prototype validates and every `on_init` runs. It runs no ticks.
   `nuclear-ground.png` and 1.1's `to_tiles`, shallow and crater with the seven water tiles too,
   and `nuclear-deep` with none.
 - `-Check scripts/tests/menu-simulations.ps1` also requires the three menu simulations as ported
-  (#31): each registered with `mods` naming the two mods; in its `init`, read with its Lua
-  comments taken out, no 1.1 call and no `script.on_event`, which stands in for the deleted copy of
-  the runtime; `create_entity` called once for the 20 t, twice for the 2 t and never for the 1 kt;
-  and each projectile an `init` fires a projectile in the dump carrying the mod's trigger of that
-  yield, `Atomic Weapon hit 20t` or `2t`. It then dumps six times more, each
-  in a harness of its own with a stub it writes from `scripts/tests/menu-simulations-off/info.json`,
-  which turns one of the settings the gates in `data.lua` read off and keeps the value the data
-  stage reads in a `mod-data` prototype: `enable-menu-backgrounds`, `enable-compact-medium-atomics`,
-  `enable-medium-atomics`, Warheads' `enable-big-rocket` and `enable-cannon-shell`, and
-  `enable-large-atomics`. Each time it requires that value false, exactly the menu simulations the
-  other settings allow, and each projectile those fire a projectile in that dump. Two settings off
-  at once are not tried. How a menu simulation plays is not checked: that needs the main menu.
+  (#31): each registered with `mods` naming the two mods; in its `init`, read with its block
+  comments and the line comments that start a line taken out, no `--` after code (a trailing comment
+  or a string's `--` is refused, as the check reads neither), no 1.1 call and no `script.on_event`,
+  which stands in for the deleted copy of the runtime; `create_entity` called once for the 20 t,
+  twice for the 2 t and never for the 1 kt; and each projectile an `init` fires a projectile in the
+  dump carrying the mod's trigger of that yield, `Atomic Weapon hit 20t` or `2t`. It then dumps six
+  times more, each in a harness of its own with a stub it writes from
+  `scripts/tests/menu-simulations-off/info.json`, which turns one of the settings the gates in
+  `data.lua` read off and keeps the value the data stage reads in a `mod-data` prototype:
+  `enable-menu-backgrounds`, `enable-compact-medium-atomics`, `enable-medium-atomics`, Warheads'
+  `enable-big-rocket` and `enable-cannon-shell`, and `enable-large-atomics`. Each time it requires
+  that value false, exactly the menu simulations the other settings allow, and each projectile those
+  fire a projectile in that dump. Two settings off at once are not tried. How a menu simulation
+  plays is not checked: that needs the main menu.
 - `-Check scripts/tests/restored-values.ps1` also requires the values restored from 1.1 in the
   final data: `thermobaric-wave-fire`'s damage and lifetime (#117), and the damage of every
   prototype Warheads generates from the three thermobaric warheads (#118), and the
