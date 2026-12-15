@@ -13,8 +13,8 @@ local function nuclear_ground_transitions_to(to_tiles)
   transitions[1].to_tiles = to_tiles
   return transitions
 end
--- Unlike 1.1, the shallow and crater tiles also edge onto water, as nuclear-ground does, so a
--- crater keeps its shoreline at a lake.
+-- The shallow and crater tiles also edge onto water, as nuclear-ground does, so a crater keeps
+-- its shoreline at a lake.
 local function and_water_tiles(to_tiles)
   for _, name in pairs(water_tile_type_names) do
     table.insert(to_tiles, name)
