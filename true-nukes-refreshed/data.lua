@@ -136,11 +136,15 @@ end
 
 
 if(settings.startup["enable-menu-backgrounds"].value)then
-  if(settings.startup["enable-compact-medium-atomics"].value) then
+  -- The 20 t and 2 t ones fire atomic-bomb and cannon-shell-atomic-2t, which exist only with
+  -- the medium atomics and Warheads' big rocket or cannon shell.
+  if(settings.startup["enable-compact-medium-atomics"].value and settings.startup["enable-medium-atomics"].value
+      and settings.startup["enable-big-rocket"].value) then
     require("menu-simulations.nuke-1x20t")
   end
 
-  if(settings.startup["enable-compact-medium-atomics"].value) then
+  if(settings.startup["enable-compact-medium-atomics"].value and settings.startup["enable-medium-atomics"].value
+      and settings.startup["enable-cannon-shell"].value) then
     require("menu-simulations.nuke-2x2t")
   end
 

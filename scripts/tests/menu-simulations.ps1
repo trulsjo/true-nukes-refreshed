@@ -11,11 +11,15 @@
     20 t and 2 t inits each fire a projectile, and each name an init gives create_entity is a
     projectile in the dump.
 
-    Then it builds a second harness of the same mods and menu-simulations-off, a stub whose
-    settings-final-fixes sets the setting's default to false and whose data.lua keeps the value the
-    data stage reads in a mod-data prototype. It requires that dump to show false there and to
-    hold none of the three. It cannot see how a menu simulation plays: that
-    needs the game's main menu.
+    Then, for each startup setting a gate in data.lua reads (enable-menu-backgrounds,
+    enable-compact-medium-atomics, enable-medium-atomics, Warheads' enable-big-rocket and
+    enable-cannon-shell, and enable-large-atomics), it builds a harness of the same mods and a
+    stub, menu-simulations-off, written to a temp folder from its info.json, whose
+    settings-final-fixes sets that setting's default to false and whose data.lua keeps the value
+    the data stage reads in a mod-data prototype. It requires that value false, exactly the menu
+    simulations the other settings allow registered, and each projectile those fire a projectile
+    in that dump. It turns one setting off at a time,
+    never two. It cannot see how a menu simulation plays: that needs the game's main menu.
 
 .EXAMPLE
     pwsh -File scripts/load-check.ps1 -Check scripts/tests/menu-simulations.ps1
@@ -36,6 +40,10 @@ function Read-Dump([string] $Path) { Get-Content -LiteralPath $Path -Raw | Conve
 function Get-MenuSimulations([hashtable] $Dump) {
     $Dump['utility-constants']['default']['main_menu_simulations']
 }
+function Get-Fired([string] $Init) {
+    @([regex]::Matches($Init, 'create_entity\s*\{\s*name\s*=\s*"([^"]+)"') |
+            ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+}
 
 $names = @('nuke_1x20t', 'nuke_many_2t', 'nuke_1x1kt')
 $on = Read-Dump (Invoke-HarnessDump -Harness $Harness -Tag 'menusim-on')
@@ -52,8 +60,7 @@ foreach ($name in $names) {
         'script.on_event') {
         Test-That (-not $init.Contains($old)) "$name's init has no '$old'"
     }
-    $fired = @([regex]::Matches($init, 'create_entity\s*\{\s*name\s*=\s*"([^"]+)"') |
-            ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+    $fired = @(Get-Fired $init)
     # The 1 kt menu simulation's blast comes from its save; the other two fire their own.
     if ($name -ne 'nuke_1x1kt') { Test-That ($fired.Count -gt 0) "$name's init fires a projectile" }
     foreach ($p in $fired) {
@@ -61,18 +68,46 @@ foreach ($name in $names) {
     }
 }
 
-$stub = Join-Path $PSScriptRoot 'menu-simulations-off'
-$off = New-LoadHarness -Mods (@($Harness.Mods | ForEach-Object Path) + $stub) -FactorioExe $Harness.FactorioExe
+# Each setting a gate reads, turned off alone, and the menu simulations left registered.
+$cases = [ordered]@{
+    'enable-menu-backgrounds'       = @()
+    'enable-compact-medium-atomics' = @('nuke_1x1kt')
+    'enable-medium-atomics'         = @('nuke_1x1kt')
+    'enable-big-rocket'             = @('nuke_many_2t', 'nuke_1x1kt')
+    'enable-cannon-shell'           = @('nuke_1x20t', 'nuke_1x1kt')
+    'enable-large-atomics'          = @('nuke_1x20t', 'nuke_many_2t')
+}
+$stubRoot = Join-Path ([IO.Path]::GetTempPath()) ('menusim-stub-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$stub = Join-Path $stubRoot 'menu-simulations-off'
 try {
-    $offDump = Read-Dump (Invoke-HarnessDump -Harness $off -Tag 'menusim-off')
-    $value = $offDump['mod-data']['menu-simulations-off']['data']['enable-menu-backgrounds']
-    Test-That ($value -eq $false) "setting off: the data stage read enable-menu-backgrounds as false ($value)"
-    $offSims = Get-MenuSimulations $offDump
-    foreach ($name in $names) {
-        Test-That (-not $offSims.ContainsKey($name)) "setting off: $name is not registered"
+    New-Item -ItemType Directory -Path $stub -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'menu-simulations-off/info.json') -Destination $stub
+    foreach ($setting in $cases.Keys) {
+        # The stub sets the one setting's default to false, and keeps the value the data stage
+        # reads in a mod-data prototype, as the dump holds no settings.
+        "data.raw['bool-setting']['$setting'].default_value = false" |
+            Set-Content -LiteralPath (Join-Path $stub 'settings-final-fixes.lua')
+        "data:extend({{type = 'mod-data', name = 'menu-simulations-off', data = {value = settings.startup['$setting'].value}}})" |
+            Set-Content -LiteralPath (Join-Path $stub 'data.lua')
+        $off = New-LoadHarness -Mods (@($Harness.Mods | ForEach-Object Path) + $stub) -FactorioExe $Harness.FactorioExe
+        try {
+            $offDump = Read-Dump (Invoke-HarnessDump -Harness $off -Tag 'menusim-off')
+            $value = $offDump['mod-data']['menu-simulations-off']['data']['value']
+            Test-That ($value -eq $false) "$setting off: the data stage read it as false ($value)"
+            $offSims = Get-MenuSimulations $offDump
+            foreach ($name in $names) {
+                $want = $name -in $cases[$setting]
+                Test-That ($offSims.ContainsKey($name) -eq $want) "$setting off: $name is $(if ($want) { '' } else { 'not ' })registered"
+                if (-not $offSims.ContainsKey($name)) { continue }
+                foreach ($p in Get-Fired ([string] $offSims[$name]['init'])) {
+                    Test-That $offDump['projectile'].ContainsKey($p) "$setting off: $name fires '$p', a projectile in the dump"
+                }
+            }
+        }
+        finally { Remove-LoadHarness -Harness $off }
     }
 }
-finally { Remove-LoadHarness -Harness $off }
+finally { Remove-Item -LiteralPath $stubRoot -Recurse -Force -ErrorAction SilentlyContinue }
 
 if ($failed) { Write-Host "CHECK FAILED: $failed expectation(s) unmet"; exit 1 }
 Write-Host "CHECK PASSED: the three menu simulations are registered as ported, and only with the setting on"
