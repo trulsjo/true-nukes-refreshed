@@ -29,8 +29,8 @@ likely each item is to stop the load, because it feeds the spike.
   `true-nukes-refreshed/compatibility/`,
   `true-nukes-refreshed/prototypes/nukes/compatibility/` and
   `warheads-refreshed/prototypes/compatibility/`, and the `?` dependencies in each
-  `info.json`) are out of scope. Some of them use the same changed fields, for example `fuel_category` in
-  `true-nukes-refreshed/prototypes/nukes/compatibility/apm-nuclear.lua`.
+  `info.json`) are out of scope. Some of them use the same changed fields, for example
+  `fuel_category` in `true-nukes-refreshed/prototypes/nukes/compatibility/apm-nuclear.lua`.
 
 ## How it was checked
 
@@ -277,7 +277,8 @@ above. Most of them are dormant or silent.
   called global"). *Inference*, from the code and the docs, not run: `getGlobal` returns nil, and
   `setGlobal` sets a plain Lua global that is not saved and does not reach `storage`. It is
   silent, and only an outside caller reaches it.
-- **The menu simulations, which are switched off.** The `require("menu-simulations.…")` lines in
+- **Ported by #31.** **The menu simulations, which are switched off.** The
+  `require("menu-simulations.…")` lines in
   `true-nukes-refreshed/data.lua` are commented out, so none of this runs. If they were
   switched back on:
   - `true-nukes-refreshed/menu-simulations/control-script.lua` uses `global` throughout

@@ -256,7 +256,7 @@ gaps: that "the mod will place ghost landfill across the pool, and set drones to
 crater rim", and that the filling "can be toggled in the settings". Landfill ghosts and
 `order_deconstruction` appear only in `menu-simulations/control-script.lua`, which no
 `data.lua` loads in any version (the `require` lines are commented out in the original too), and
-no setting turns filling off.
+no setting turns filling off. #31 later ported the menu simulations and deleted that file.
 
 Fallout and fire, which also outlast the blast, are engine entities with no script after they
 are made:
@@ -448,7 +448,7 @@ which it does not mention:
   only add switches.
 - **Graphics mod:** `true-nukes-graphics-refreshed/data.lua` differs from the original only in
   its mod path.
-- **Menu simulations:** already switched off in the original's `data.lua`; see `CLAUDE.md`.
+- **Menu simulations:** already switched off in the original's `data.lua`. Ported by #31.
 - **Atomic bomb prerequisite:** `rocket-control-unit` became `processing-unit`, because 2.0
   removed the former.
 
