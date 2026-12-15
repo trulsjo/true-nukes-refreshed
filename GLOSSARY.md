@@ -56,3 +56,10 @@ on, lasting five seconds. It has a light and a sprite.
 **Flash light**:
 The blast flash's light.
 _Avoid_: base light, flashBase
+
+### The main menu
+
+**Menu simulation**:
+One of the mod's scenes that the game plays behind its main menu, each a nuclear blast by the
+Factorio logo, switched on by a startup setting. The game's own term, from `main_menu_simulations`.
+_Avoid_: menu background, scene
