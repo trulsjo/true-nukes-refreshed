@@ -1,0 +1,9 @@
+{
+	"name": "menu-simulations-off",
+	"version": "0.0.1",
+	"title": "Menu simulations off (test fixture)",
+	"author": "Truls Johnsen",
+	"description": "Not a mod to play. Sets the enable-menu-backgrounds startup setting's default to false, for scripts/tests/menu-simulations.ps1.",
+	"factorio_version": "2.1",
+	"dependencies": []
+}
