@@ -36,8 +36,7 @@ counts no test, so a Continued save starts counting from zero now that the port 
 again (#115).
 
 **Still open:** playing the port by hand (#27), which includes judging the levels of the two
-replacement sounds (#5, #6), heard in #16; and why the game runs slower after a 15 kt blast on 2.1
-than on 2.0 (#29). A 15 kt blast is playable, just slower afterwards.
+replacement sounds (#5, #6), heard in #16.
 
 ## Checks
 
