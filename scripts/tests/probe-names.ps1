@@ -97,6 +97,10 @@ try {
         }
         Check ($refusal.Contains('big1M')) 'check: the refusal names the probes as control.lua spells them'
 
+        # A character a culture comparison ignores: probes[arg] compares bytes, so it must not pass.
+        $softHyphen = 'ba' + [char] 0x00AD + 'sic'
+        Check ([bool] (Get-Refusal $softHyphen)) 'check: basic with a soft hyphen (U+00AD) in it is refused'
+
         $empty = Join-Path $fixtures 'control.lua'
         Set-Content -LiteralPath $empty "local probes = {}`nlocal probe = arg and probes[arg]"
         $refusal = Get-Refusal 'basic' $empty
