@@ -186,7 +186,11 @@ which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills, and fo
 `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `craters`, `landfill`,
 `productivity`, `testcount`, `globals`, `savedglobals`, `achieve`, `achievecheat`, `everything`,
 `crateredges`, `testgui`, `multiforcea`, `multiforceb` and `multiforcec`. The comment above each in
-`scripts/port-probe/control.lua` says what it does and what it needs to pass.
+`scripts/port-probe/control.lua` says what it does and what it needs to pass. The runner checks
+`-Probe` against that file, the lines that start `probes.<name> =`, before it builds anything or
+starts the game, and refuses a name it does not define in exact case, as `Achieve` or `BIG1M`,
+since the probe mod finds a probe by its exact name (#145). `pwsh -NoProfile -File
+scripts/tests/probe-names.ps1` tests that check and starts no game.
 
 - `basic` is the one for startup settings. A hashtable cannot pass through `-File`, so `-Settings`
   goes through `-Command`, from the repository root:
