@@ -58,7 +58,10 @@
     above each probe in port-probe/control.lua says what it does and what it needs to pass.
 
     A name control.lua does not define in exact case, as Achieve, is refused, exit 1, before
-    anything is built or the game started (#145).
+    anything is built or the game started (#145). The runner reads a probe only from a line that
+    starts probes.<name> =, the way each probe there is defined, so a new probe is written so too.
+    A line commented out with -- is not read, nor is one written probes["<name>"] =; a line that
+    starts probes.<name> = inside a --[[ ]] block comment is read, though the mod never defines it.
 
     fixture and fixturesite load the Continued fixture save (port-probe/fixtures) with --test-save
     instead of a new map, after checking its SHA-256.
