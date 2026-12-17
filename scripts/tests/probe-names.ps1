@@ -83,7 +83,8 @@ try {
 
         $empty = Join-Path $fixtures 'control.lua'
         Set-Content -LiteralPath $empty "local probes = {}`nlocal probe = arg and probes[arg]"
-        Check ([bool] (Get-Refusal 'basic' $empty)) 'check: a control.lua that defines no probe refuses basic'
+        $refusal = Get-Refusal 'basic' $empty
+        Check ($refusal.Contains('found no probe')) "check: a control.lua that defines no probe refuses basic, saying it found none$(if ($refusal) { ": $refusal" })"
         Check ([bool] (Get-Refusal 'basic' (Join-Path $fixtures 'missing.lua'))) 'check: a missing control.lua refuses basic'
     }
 
