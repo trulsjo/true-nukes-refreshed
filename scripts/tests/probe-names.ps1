@@ -82,7 +82,8 @@ function Get-Refusal([string] $Name, [string] $ControlFile = $control) {
 
 # Where the list a refusal gives after "the probes are " and the names this test read from
 # control.lua ($read) differ, each name marked, or nothing where they agree. Compared ordinally, as
-# probes[arg] compares: Compare-Object compares by culture, which ignores a soft hyphen.
+# probes[arg] compares: Compare-Object compares by culture, which ignores a soft hyphen. The sets
+# hold a name once, so a name the list gives more than once is reported apart.
 function Get-ListDifference([string] $Refusal) {
     $named = @(if ($Refusal -match '; the probes are (.+)$') { $Matches[1] -split ', ' })
     if (-not $named.Count) { return 'no list of probes' }
@@ -90,6 +91,10 @@ function Get-ListDifference([string] $Refusal) {
     $isNamed = [Collections.Generic.HashSet[string]]::new([string[]] $named, [StringComparer]::Ordinal)
     $named | Where-Object { -not $isRead.Contains($_) } | ForEach-Object { "$_ (not a probe)" }
     $read | Where-Object { -not $isNamed.Contains($_) } | ForEach-Object { "$_ (left out)" }
+    $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $repeated = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $named | Where-Object { -not $seen.Add($_) -and $repeated.Add($_) } |
+        ForEach-Object { "$_ (listed more than once)" }
 }
 
 # The test's own folder, removed however the test ends: fixtures/ holds the control.lua files made
