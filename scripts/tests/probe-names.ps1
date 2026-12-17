@@ -5,9 +5,9 @@
 
 .DESCRIPTION
     Three kinds of case:
-      order   the runner, read by the parser: it calls Assert-ProbeName as a top-level statement
-              before its try, which makes the probe-mod copy and the harness. Only a read can show
-              this, as that try's finally removes both again.
+      order   the runner, read by the parser: it calls Assert-ProbeName -Name $Probe as a
+              top-level statement before its try, which makes the probe-mod copy and the
+              harness. Only a read can show this, as that try's finally removes both again.
       check   Assert-ProbeName, taken from the runner by the parser and run alone: every probe
               scripts/port-probe/control.lua defines passes, both the 26 #145 lists and each name
               this test's own read of the file finds; Achieve, Basic, nosuchprobe and BIG1M are
@@ -60,6 +60,13 @@ $call = @(0..($top.Count - 1) | Where-Object {
     })
 $try = @(0..($top.Count - 1) | Where-Object { $top[$_] -is [System.Management.Automation.Language.TryStatementAst] })
 Check ($call.Count -and $try.Count -and $call[0] -lt $try[0]) 'port-probe.ps1 calls Assert-ProbeName at the top level, before its try'
+# Given -Name $Probe itself, so a call that checks some other name cannot stand in for it.
+$bound = if ($call.Count) {
+    [System.Management.Automation.Language.StaticParameterBinder]::BindCommand($top[$call[0]].PipelineElements[0]).BoundParameters['Name']
+}
+$given = if ($bound) { $bound.Value }
+$ok = $given -is [System.Management.Automation.Language.VariableExpressionAst] -and $given.VariablePath.UserPath -eq 'Probe'
+Check $ok "that call is given -Name `$Probe$(if (-not $ok) { ", not $(if ($given) { $given } else { 'any -Name' })" })"
 
 # The message Assert-ProbeName throws for $Name, or '' where it passes it.
 function Get-Refusal([string] $Name, [string] $ControlFile = $control) {
