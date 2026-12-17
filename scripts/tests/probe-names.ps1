@@ -77,6 +77,18 @@ function Get-Refusal([string] $Name, [string] $ControlFile = $control) {
     catch { "$_" }
 }
 
+# Where the list a refusal gives after "the probes are " and the names this test read from
+# control.lua ($read) differ, each name marked, or nothing where they agree. Compared ordinally, as
+# probes[arg] compares: Compare-Object compares by culture, which ignores a soft hyphen.
+function Get-ListDifference([string] $Refusal) {
+    $named = @(if ($Refusal -match '; the probes are (.+)$') { $Matches[1] -split ', ' })
+    if (-not $named.Count) { return 'no list of probes' }
+    $isRead = [Collections.Generic.HashSet[string]]::new([string[]] $read, [StringComparer]::Ordinal)
+    $isNamed = [Collections.Generic.HashSet[string]]::new([string[]] $named, [StringComparer]::Ordinal)
+    $named | Where-Object { -not $isRead.Contains($_) } | ForEach-Object { "$_ (not a probe)" }
+    $read | Where-Object { -not $isNamed.Contains($_) } | ForEach-Object { "$_ (left out)" }
+}
+
 # The test's own folder, removed however the test ends: fixtures/ holds the control.lua files made
 # for the check cases, and tmp/ is TMP and TEMP for the runner cases.
 $scratch = Join-Path ([IO.Path]::GetTempPath()) ('tnn-test-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
@@ -106,9 +118,8 @@ try {
             $refusal = Get-Refusal $name
             Check ($refusal -and $refusal.Contains("'$name'")) "check: $name is refused, naming it$(if ($refusal) { ": $refusal" })"
         }
-        $named = @(if ($refusal -match '; the probes are (.+)$') { $Matches[1] -split ', ' })
-        $differ = @(Compare-Object $read $named -CaseSensitive | ForEach-Object { "$($_.InputObject) $($_.SideIndicator)" })
-        Check (-not $differ.Count -and $named.Count) "check: the refusal names every probe as control.lua spells it, and no other$(if ($differ.Count) { ": $($differ -join ', ')" })"
+        $differ = @(Get-ListDifference $refusal)
+        Check (-not $differ.Count) "check: the refusal names every probe as control.lua spells it, and no other$(if ($differ.Count) { ": $($differ -join ', ')" })"
 
         # A character a culture comparison ignores: probes[arg] compares bytes, so it must not pass.
         $softHyphen = 'ba' + [char] 0x00AD + 'sic'
