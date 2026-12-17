@@ -142,7 +142,12 @@ function Assert-ProbeName([string] $Name, [string] $ControlFile) {
     if (-not $names.Count) { throw "found no probe in $ControlFile, read as lines that start probes.<name> =" }
     # Ordinal, as probes[arg] compares bytes: -cnotin compares by culture, which ignores a soft
     # hyphen, so ba<U+00AD>sic would pass as basic.
-    if (-not [Linq.Enumerable]::Contains([string[]] $names, $Name, [StringComparer]::Ordinal)) { throw "no probe named '$Name' in ${ControlFile}; the probes are $($names -join ', ')" }
+    if (-not [Linq.Enumerable]::Contains([string[]] $names, $Name, [StringComparer]::Ordinal)) {
+        $message = "no probe named '$Name' in ${ControlFile}; the probes are $($names -join ', ')"
+        # Said as a line of its own too, as the error view wraps a long message across lines.
+        Write-Host $message
+        throw $message
+    }
 }
 
 # Refused here, before anything is built or the game started, so a wrong name, as Achieve for

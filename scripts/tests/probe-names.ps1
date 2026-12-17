@@ -11,16 +11,19 @@
       check   Assert-ProbeName, taken from the runner by the parser and run alone: every probe
               scripts/port-probe/control.lua defines passes, both the 26 docs/agents/checks.md
               lists and each name this test's own read of the file finds; Achieve, Basic,
-              nosuchprobe and BIG1M are refused with a message naming them and listing exactly the
-              probes that read found, while big1M passes; basic with a soft hyphen in it, which a
-              culture comparison would take for basic, is refused; a missing control.lua refuses
-              basic, and one that defines no probe refuses it, saying it found none; a name defined
-              only on a line commented out with -- is refused, as the runner's help says.
+              nosuchprobe and BIG1M are refused, each with a message naming it and listing exactly
+              the probes that read found, compared ordinally, while big1M passes; basic with a soft
+              hyphen in it, which a culture comparison would take for basic, is refused; a missing
+              control.lua refuses basic, and one that defines no probe refuses it, saying it found
+              none; a name defined only on a line commented out with -- is refused, as the
+              runner's help says.
       runner  the runner itself, with Achieve, Basic and nosuchprobe: it exits non-zero, says it
-              found no such probe, and leaves no tnp-* or load-harness-* folder. TMP and TEMP point
-              at a scratch folder of the test's own, and FACTORIO_EXE at a file that does not
-              exist, so no game can start even where the check is gone. A folder made and removed
-              again before the refusal is not seen; that is what the order case is for.
+              found no such probe, prints the refusal on a line of its own, which the error view
+              would wrap, listing exactly the probes as the check cases do, and leaves no tnp-* or
+              load-harness-* folder. TMP and TEMP point at a scratch folder of the test's own, and
+              FACTORIO_EXE at a file that does not exist, so no game can start even where the check
+              is gone. A folder made and removed again before the refusal is not seen; that is what
+              the order case is for.
 
     The names this test reads itself are every probes.<name> = in control.lua, wherever on a line,
     so a probe the runner's read missed would fail here.
@@ -73,7 +76,7 @@ Check $ok "that call is given -Name `$Probe$(if (-not $ok) { ", not $(if ($given
 
 # The message Assert-ProbeName throws for $Name, or '' where it passes it.
 function Get-Refusal([string] $Name, [string] $ControlFile = $control) {
-    try { Assert-ProbeName -Name $Name -ControlFile $ControlFile; '' }
+    try { Assert-ProbeName -Name $Name -ControlFile $ControlFile 6>$null; '' }
     catch { "$_" }
 }
 
@@ -98,17 +101,18 @@ $saved = $env:TMP, $env:TEMP, $env:FACTORIO_EXE
 try {
     New-Item -ItemType Directory $fixtures, $tmp | Out-Null
 
+    # The probes docs/agents/checks.md lists under port-probe.ps1, as it spells them.
+    $listed = @('testsite', 'testsite15', 'fusionsite', 'shotgunclear', 'big15', 'big2s15', 'big100',
+        'big1M', 'blastdamage', 'basic', 'fixture', 'fixturesite', 'craters', 'landfill', 'productivity',
+        'testcount', 'globals', 'savedglobals', 'achieve', 'achievecheat', 'everything', 'crateredges',
+        'testgui', 'multiforcea', 'multiforceb', 'multiforcec')
+    $read = @([regex]::Matches((Get-Content -LiteralPath $control -Raw), 'probes\.(\w+)\s*=') |
+        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)
+    Check ($read.Count -ge $listed.Count) "this test's read of control.lua finds $($read.Count) probes, at least the $($listed.Count) docs/agents/checks.md lists"
+
     if ($definition) {
         . ([scriptblock]::Create($definition.Extent.Text))
 
-        # The probes docs/agents/checks.md lists under port-probe.ps1, as it spells them.
-        $listed = @('testsite', 'testsite15', 'fusionsite', 'shotgunclear', 'big15', 'big2s15', 'big100',
-            'big1M', 'blastdamage', 'basic', 'fixture', 'fixturesite', 'craters', 'landfill', 'productivity',
-            'testcount', 'globals', 'savedglobals', 'achieve', 'achievecheat', 'everything', 'crateredges',
-            'testgui', 'multiforcea', 'multiforceb', 'multiforcec')
-        $read = @([regex]::Matches((Get-Content -LiteralPath $control -Raw), 'probes\.(\w+)\s*=') |
-            ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)
-        Check ($read.Count -ge $listed.Count) "this test's read of control.lua finds $($read.Count) probes, at least the $($listed.Count) docs/agents/checks.md lists"
         foreach ($name in @($listed) + @($read | Where-Object { $_ -cnotin $listed })) {
             $refusal = Get-Refusal $name
             Check (-not $refusal) "check: $name passes$(if ($refusal) { ", but: $refusal" })"
@@ -117,9 +121,9 @@ try {
         foreach ($name in 'Achieve', 'Basic', 'nosuchprobe', 'BIG1M') {
             $refusal = Get-Refusal $name
             Check ($refusal -and $refusal.Contains("'$name'")) "check: $name is refused, naming it$(if ($refusal) { ": $refusal" })"
+            $differ = @(Get-ListDifference $refusal)
+            Check (-not $differ.Count) "check: $name's refusal names every probe as control.lua spells it, and no other$(if ($differ.Count) { ": $($differ -join ', ')" })"
         }
-        $differ = @(Get-ListDifference $refusal)
-        Check (-not $differ.Count) "check: the refusal names every probe as control.lua spells it, and no other$(if ($differ.Count) { ": $($differ -join ', ')" })"
 
         # A character a culture comparison ignores: probes[arg] compares bytes, so it must not pass.
         $softHyphen = 'ba' + [char] 0x00AD + 'sic'
@@ -146,6 +150,10 @@ try {
         $code = $LASTEXITCODE
         Check ($code -ne 0) "runner: -Probe $name exits non-zero ($code)"
         Check ($out.Contains("no probe named '$name'")) "runner: -Probe $name says no probe is named so"
+        # The refusal as the runner prints it on a line of its own, since the error view wraps it.
+        $line = @($out -split '\r?\n' | Where-Object { $_.StartsWith("no probe named '$name'", [StringComparison]::Ordinal) })
+        $differ = @(if ($line.Count) { Get-ListDifference $line[0] } else { 'no line of its own' })
+        Check (-not $differ.Count) "runner: -Probe $name's refusal names every probe as control.lua spells it, and no other$(if ($differ.Count) { ": $($differ -join ', ')" })"
         $left = @(Get-ChildItem -LiteralPath $tmp -Force | ForEach-Object Name)
         Check (-not $left.Count) "runner: -Probe $name leaves nothing in TMP$(if ($left.Count) { ": $($left -join ', ')" })"
     }
