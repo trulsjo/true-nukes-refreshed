@@ -260,7 +260,8 @@ directory, junctions first.
 Times a 15 kt blast's freeze on 2.0 with Continued against 2.1 with these mods (#25).
 
 - It needs a 2.0 install and the Continued zips, and **takes hours**: run it only to re-measure. Its
-  numbers are on #25 and #29, and the slowdown it found is open as #29.
+  numbers are on #25 and #29. #29 closed the slowdown it found as a base-game change in 2.1.7, not
+  a bug in the mod; the windowed 11 s stall left over is #151.
 - `-Logs` remakes the table from kept session logs without the game, and
   `scripts/tests/freeze-time.ps1` checks that reading on made-up logs in seconds.
 - Its wall times hold only on a machine with no other Factorio running and memory to spare. On #33
