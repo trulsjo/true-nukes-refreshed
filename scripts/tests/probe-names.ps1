@@ -4,16 +4,20 @@
     probe mod defines, before it builds anything (#145). Starts no game.
 
 .DESCRIPTION
-    Two kinds of case:
+    Three kinds of case:
+      order   the runner, read by the parser: it calls Assert-ProbeName as a top-level statement
+              before its try, which makes the probe-mod copy and the harness. Only a read can show
+              this, as that try's finally removes both again.
       check   Assert-ProbeName, taken from the runner by the parser and run alone: every probe
               scripts/port-probe/control.lua defines passes, both the 26 #145 lists and each name
               this test's own read of the file finds; Achieve, Basic, nosuchprobe and BIG1M are
-              refused with a message naming them, while big1M passes; a control.lua that is missing
-              or defines no probe refuses every name.
+              refused with a message naming them, while big1M passes; a missing control.lua refuses
+              basic, and one that defines no probe refuses it, saying it found none.
       runner  the runner itself, with Achieve, Basic and nosuchprobe: it exits non-zero, says it
               found no such probe, and leaves no tnp-* or load-harness-* folder. TMP and TEMP point
               at a scratch folder of the test's own, and FACTORIO_EXE at a file that does not
-              exist, so no game can start even where the check is gone.
+              exist, so no game can start even where the check is gone. A folder made and removed
+              again before the refusal is not seen; that is what the order case is for.
 
     The names this test reads itself are every probes.<name> = in control.lua, wherever on a line,
     so a probe the runner's read missed would fail here.
@@ -44,6 +48,18 @@ $definition = $ast.Find({
         $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Assert-ProbeName'
     }, $true)
 Check ([bool] $definition) 'port-probe.ps1 defines Assert-ProbeName'
+
+# Where the runner calls the check: a statement of its own at the top level, before the try that
+# makes the probe-mod copy and the harness. A run cannot show this, since the try's finally removes
+# both again, whether or not they were made.
+$top = @($ast.EndBlock.Statements)
+$call = @(0..($top.Count - 1) | Where-Object {
+        $top[$_] -is [System.Management.Automation.Language.PipelineAst] -and
+        $top[$_].PipelineElements[0] -is [System.Management.Automation.Language.CommandAst] -and
+        $top[$_].PipelineElements[0].GetCommandName() -eq 'Assert-ProbeName'
+    })
+$try = @(0..($top.Count - 1) | Where-Object { $top[$_] -is [System.Management.Automation.Language.TryStatementAst] })
+Check ($call.Count -and $try.Count -and $call[0] -lt $try[0]) 'port-probe.ps1 calls Assert-ProbeName at the top level, before its try'
 
 # The message Assert-ProbeName throws for $Name, or '' where it passes it.
 function Get-Refusal([string] $Name, [string] $ControlFile = $control) {
