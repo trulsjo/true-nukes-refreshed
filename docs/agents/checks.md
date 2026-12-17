@@ -73,11 +73,13 @@ the commit check, the mode of each `.githooks/` file, the shared `line-cite-chec
 each folder under `scripts/` that holds a `.ps1`, found as the step runs (#104), and two of the
 three scripts `load-check.ps1` runs before the game: the shared lints `strict-list-check.ps1` and
 `help-check.ps1` over `scripts/`, not the test. It also runs `scripts/tests/restored-values.ps1` on
-its stub dump (#118), and the shared `form-check.ps1`, which fails where a tools script a gate names
-literally, in `.githooks/`, `.github/workflows/` or `.claude/settings.json`, has no form in
-`scripts/pin-forms.psd1`; a `-SelfTest` form is enough (#109). A name a gate builds from a
-variable, as `check.yml`'s `$lint` and `$hook` loops do, is not read, and stays with review. CI
-checks no asset path: that needs the game, and `load-check.ps1` does it after the load (#75).
+its stub dump (#118), `scripts/tests/probe-names.ps1`, which checks that `port-probe.ps1` refuses
+a `-Probe` that `control.lua` does not define and starts no game (#145), and the shared
+`form-check.ps1`, which fails where a tools script a gate names literally, in `.githooks/`,
+`.github/workflows/` or `.claude/settings.json`, has no form in `scripts/pin-forms.psd1`; a
+`-SelfTest` form is enough (#109). A name a gate builds from a variable, as `check.yml`'s `$lint`
+and `$hook` loops do, is not read, and stays with review. CI checks no asset path: that needs the
+game, and `load-check.ps1` does it after the load (#75).
 `.github/workflows/body.yml` checks a pull request's body with the shared `pr-body-check.ps1`, which
 holds each prose line to 100 characters (#132), and its title with `commit-check.ps1 -Title` against
 `commit-scopes.txt` (#106), again whenever either is edited, in a workflow of its own so that an
@@ -190,7 +192,7 @@ which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills, and fo
 `-Probe` against that file, the lines that start `probes.<name> =`, before it builds anything or
 starts the game, and refuses a name it does not define in exact case, as `Achieve` or `BIG1M`,
 since the probe mod finds a probe by its exact name (#145). `pwsh -NoProfile -File
-scripts/tests/probe-names.ps1` tests that check and starts no game.
+scripts/tests/probe-names.ps1` tests that check and starts no game; `check.yml` runs it.
 
 - `basic` is the one for startup settings. A hashtable cannot pass through `-File`, so `-Settings`
   goes through `-Command`, from the repository root:
