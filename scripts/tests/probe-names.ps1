@@ -9,11 +9,11 @@
               top-level statement before its try, which makes the probe-mod copy and the
               harness. Only a read can show this, as that try's finally removes both again.
       check   Assert-ProbeName, taken from the runner by the parser and run alone: every probe
-              scripts/port-probe/control.lua defines passes, both the 26 #145 lists and each name
-              this test's own read of the file finds; Achieve, Basic, nosuchprobe and BIG1M are
-              refused with a message naming them and listing exactly the probes that read found,
-              while big1M passes; basic with a soft hyphen in it, which a culture comparison would
-              take for basic, is refused; a missing control.lua refuses
+              scripts/port-probe/control.lua defines passes, both the 26 docs/agents/checks.md
+              lists and each name this test's own read of the file finds; Achieve, Basic,
+              nosuchprobe and BIG1M are refused with a message naming them and listing exactly the
+              probes that read found, while big1M passes; basic with a soft hyphen in it, which a
+              culture comparison would take for basic, is refused; a missing control.lua refuses
               basic, and one that defines no probe refuses it, saying it found none; a name defined
               only on a line commented out with -- is refused, as the runner's help says.
       runner  the runner itself, with Achieve, Basic and nosuchprobe: it exits non-zero, says it
@@ -89,13 +89,14 @@ try {
     if ($definition) {
         . ([scriptblock]::Create($definition.Extent.Text))
 
+        # The probes docs/agents/checks.md lists under port-probe.ps1, as it spells them.
         $listed = @('testsite', 'testsite15', 'fusionsite', 'shotgunclear', 'big15', 'big2s15', 'big100',
             'big1M', 'blastdamage', 'basic', 'fixture', 'fixturesite', 'craters', 'landfill', 'productivity',
             'testcount', 'globals', 'savedglobals', 'achieve', 'achievecheat', 'everything', 'crateredges',
             'testgui', 'multiforcea', 'multiforceb', 'multiforcec')
         $read = @([regex]::Matches((Get-Content -LiteralPath $control -Raw), 'probes\.(\w+)\s*=') |
             ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)
-        Check ($read.Count -ge $listed.Count) "this test's read of control.lua finds $($read.Count) probes, at least the $($listed.Count) #145 lists"
+        Check ($read.Count -ge $listed.Count) "this test's read of control.lua finds $($read.Count) probes, at least the $($listed.Count) docs/agents/checks.md lists"
         foreach ($name in @($listed) + @($read | Where-Object { $_ -cnotin $listed })) {
             $refusal = Get-Refusal $name
             Check (-not $refusal) "check: $name passes$(if ($refusal) { ", but: $refusal" })"
