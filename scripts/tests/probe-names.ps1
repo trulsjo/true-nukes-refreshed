@@ -14,7 +14,8 @@
               refused with a message naming them and listing exactly the probes that read found,
               while big1M passes; basic with a soft hyphen in it, which a culture comparison would
               take for basic, is refused; a missing control.lua refuses
-              basic, and one that defines no probe refuses it, saying it found none.
+              basic, and one that defines no probe refuses it, saying it found none; a name defined
+              only on a line commented out with -- is refused, as the runner's help says.
       runner  the runner itself, with Achieve, Basic and nosuchprobe: it exits non-zero, says it
               found no such probe, and leaves no tnp-* or load-harness-* folder. TMP and TEMP point
               at a scratch folder of the test's own, and FACTORIO_EXE at a file that does not
@@ -117,6 +118,12 @@ try {
         $refusal = Get-Refusal 'basic' $empty
         Check ($refusal.Contains('found no probe')) "check: a control.lua that defines no probe refuses basic, saying it found none$(if ($refusal) { ": $refusal" })"
         Check ([bool] (Get-Refusal 'basic' (Join-Path $fixtures 'missing.lua'))) 'check: a missing control.lua refuses basic'
+
+        # The convention the runner's help states: a probe commented out with -- is not one.
+        $commented = Join-Path $fixtures 'commented.lua'
+        Set-Content -LiteralPath $commented "local probes = {}`nprobes.basic = function() end`n-- probes.ghost = function() end"
+        Check (-not (Get-Refusal 'basic' $commented)) 'check: beside a commented-out probe, basic passes'
+        Check ([bool] (Get-Refusal 'ghost' $commented)) 'check: ghost, defined only on a line commented out with --, is refused'
     }
 
     # The runner itself. The child pwsh inherits TMP, TEMP and FACTORIO_EXE from this process.
