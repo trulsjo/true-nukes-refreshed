@@ -51,51 +51,51 @@ function Get-Refusal([string] $Name, [string] $ControlFile = $control) {
     catch { "$_" }
 }
 
-if ($definition) {
-    . ([scriptblock]::Create($definition.Extent.Text))
+# The test's own folder, removed however the test ends: fixtures/ holds the control.lua files made
+# for the check cases, and tmp/ is TMP and TEMP for the runner cases.
+$scratch = Join-Path ([IO.Path]::GetTempPath()) ('tnn-test-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+$fixtures = Join-Path $scratch 'fixtures'
+$tmp = Join-Path $scratch 'tmp'
+$saved = $env:TMP, $env:TEMP, $env:FACTORIO_EXE
+try {
+    New-Item -ItemType Directory $fixtures, $tmp | Out-Null
 
-    $listed = @('testsite', 'testsite15', 'fusionsite', 'shotgunclear', 'big15', 'big2s15', 'big100',
-        'big1M', 'blastdamage', 'basic', 'fixture', 'fixturesite', 'craters', 'landfill', 'productivity',
-        'testcount', 'globals', 'savedglobals', 'achieve', 'achievecheat', 'everything', 'crateredges',
-        'testgui', 'multiforcea', 'multiforceb', 'multiforcec')
-    $read = @([regex]::Matches((Get-Content -LiteralPath $control -Raw), 'probes\.(\w+)\s*=') |
-        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)
-    Check ($read.Count -ge $listed.Count) "this test's read of control.lua finds $($read.Count) probes, at least the $($listed.Count) #145 lists"
-    foreach ($name in @($listed) + @($read | Where-Object { $_ -cnotin $listed })) {
-        $refusal = Get-Refusal $name
-        Check (-not $refusal) "check: $name passes$(if ($refusal) { ", but: $refusal" })"
-    }
+    if ($definition) {
+        . ([scriptblock]::Create($definition.Extent.Text))
 
-    foreach ($name in 'Achieve', 'Basic', 'nosuchprobe', 'BIG1M') {
-        $refusal = Get-Refusal $name
-        Check ($refusal -and $refusal.Contains("'$name'")) "check: $name is refused, naming it$(if ($refusal) { ": $refusal" })"
-    }
-    Check ($refusal.Contains('big1M')) 'check: the refusal names the probes as control.lua spells them'
+        $listed = @('testsite', 'testsite15', 'fusionsite', 'shotgunclear', 'big15', 'big2s15', 'big100',
+            'big1M', 'blastdamage', 'basic', 'fixture', 'fixturesite', 'craters', 'landfill', 'productivity',
+            'testcount', 'globals', 'savedglobals', 'achieve', 'achievecheat', 'everything', 'crateredges',
+            'testgui', 'multiforcea', 'multiforceb', 'multiforcec')
+        $read = @([regex]::Matches((Get-Content -LiteralPath $control -Raw), 'probes\.(\w+)\s*=') |
+            ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)
+        Check ($read.Count -ge $listed.Count) "this test's read of control.lua finds $($read.Count) probes, at least the $($listed.Count) #145 lists"
+        foreach ($name in @($listed) + @($read | Where-Object { $_ -cnotin $listed })) {
+            $refusal = Get-Refusal $name
+            Check (-not $refusal) "check: $name passes$(if ($refusal) { ", but: $refusal" })"
+        }
 
-    $scratch = Join-Path ([IO.Path]::GetTempPath()) ('tnn-test-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
-    New-Item -ItemType Directory $scratch | Out-Null
-    try {
-        $empty = Join-Path $scratch 'control.lua'
+        foreach ($name in 'Achieve', 'Basic', 'nosuchprobe', 'BIG1M') {
+            $refusal = Get-Refusal $name
+            Check ($refusal -and $refusal.Contains("'$name'")) "check: $name is refused, naming it$(if ($refusal) { ": $refusal" })"
+        }
+        Check ($refusal.Contains('big1M')) 'check: the refusal names the probes as control.lua spells them'
+
+        $empty = Join-Path $fixtures 'control.lua'
         Set-Content -LiteralPath $empty "local probes = {}`nlocal probe = arg and probes[arg]"
         Check ([bool] (Get-Refusal 'basic' $empty)) 'check: a control.lua that defines no probe refuses basic'
-        Check ([bool] (Get-Refusal 'basic' (Join-Path $scratch 'missing.lua'))) 'check: a missing control.lua refuses basic'
+        Check ([bool] (Get-Refusal 'basic' (Join-Path $fixtures 'missing.lua'))) 'check: a missing control.lua refuses basic'
     }
-    finally { Remove-Item -LiteralPath $scratch -Recurse -Force }
-}
 
-# The runner itself. The child pwsh inherits TMP, TEMP and FACTORIO_EXE from this process.
-$saved = $env:TMP, $env:TEMP, $env:FACTORIO_EXE
-$scratch = Join-Path ([IO.Path]::GetTempPath()) ('tnn-test-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
-New-Item -ItemType Directory $scratch | Out-Null
-try {
-    $env:TMP = $env:TEMP = $scratch
+    # The runner itself. The child pwsh inherits TMP, TEMP and FACTORIO_EXE from this process.
+    $env:TMP = $env:TEMP = $tmp
     $env:FACTORIO_EXE = Join-Path $scratch 'no-factorio.exe'
     foreach ($name in 'Achieve', 'Basic', 'nosuchprobe') {
         $out = (& pwsh -NoProfile -File $runner -Probe $name 2>&1 | Out-String)
         $code = $LASTEXITCODE
         Check ($code -ne 0) "runner: -Probe $name exits non-zero ($code)"
         Check ($out.Contains("no probe named '$name'")) "runner: -Probe $name says no probe is named so"
-        $left = @(Get-ChildItem -LiteralPath $scratch -Force | ForEach-Object Name)
+        $left = @(Get-ChildItem -LiteralPath $tmp -Force | ForEach-Object Name)
         Check (-not $left.Count) "runner: -Probe $name leaves nothing in TMP$(if ($left.Count) { ": $($left -join ', ')" })"
     }
 }
