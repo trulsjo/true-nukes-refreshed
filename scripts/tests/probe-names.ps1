@@ -17,13 +17,13 @@
               control.lua refuses basic, and one that defines no probe refuses it, saying it found
               none; a name defined only on a line commented out with -- is refused, as the
               runner's help says.
-      runner  the runner itself, with Achieve, Basic and nosuchprobe: it exits non-zero, says it
-              found no such probe, prints the refusal on a line of its own, which the error view
-              would wrap, listing exactly the probes as the check cases do, and leaves no tnp-* or
-              load-harness-* folder. TMP and TEMP point at a scratch folder of the test's own, and
-              FACTORIO_EXE at a file that does not exist, so no game can start even where the check
-              is gone. A folder made and removed again before the refusal is not seen; that is what
-              the order case is for.
+      runner  the runner itself, with Achieve, Basic, nosuchprobe and basic with a soft hyphen in
+              it, its output read as UTF-8: it exits non-zero, says it found no such probe, prints
+              the refusal on a line of its own, which the error view would wrap, listing exactly
+              the probes as the check cases do, and leaves no tnp-* or load-harness-* folder. TMP
+              and TEMP point at a scratch folder of the test's own, and FACTORIO_EXE at a file that
+              does not exist, so no game can start even where the check is gone. A folder made and
+              removed again before the refusal is not seen; that is what the order case is for.
 
     The names this test reads itself are every probes.<name> = in control.lua, wherever on a line,
     so a probe the runner's read missed would fail here.
@@ -98,6 +98,9 @@ $scratch = Join-Path ([IO.Path]::GetTempPath()) ('tnn-test-' + [guid]::NewGuid()
 $fixtures = Join-Path $scratch 'fixtures'
 $tmp = Join-Path $scratch 'tmp'
 $saved = $env:TMP, $env:TEMP, $env:FACTORIO_EXE
+$savedEncoding = [Console]::OutputEncoding
+# A character a culture comparison ignores: probes[arg] compares bytes, so it must not pass.
+$softHyphen = 'ba' + [char] 0x00AD + 'sic'
 try {
     New-Item -ItemType Directory $fixtures, $tmp | Out-Null
 
@@ -125,8 +128,6 @@ try {
             Check (-not $differ.Count) "check: $name's refusal names every probe as control.lua spells it, and no other$(if ($differ.Count) { ": $($differ -join ', ')" })"
         }
 
-        # A character a culture comparison ignores: probes[arg] compares bytes, so it must not pass.
-        $softHyphen = 'ba' + [char] 0x00AD + 'sic'
         Check ([bool] (Get-Refusal $softHyphen)) 'check: basic with a soft hyphen (U+00AD) in it is refused'
 
         $empty = Join-Path $fixtures 'control.lua'
@@ -142,24 +143,28 @@ try {
         Check ([bool] (Get-Refusal 'ghost' $commented)) 'check: ghost, defined only on a line commented out with --, is refused'
     }
 
-    # The runner itself. The child pwsh inherits TMP, TEMP and FACTORIO_EXE from this process.
+    # The runner itself. The child pwsh inherits TMP, TEMP and FACTORIO_EXE from this process, and
+    # its output is read as UTF-8, which the console's code page, as IBM437, would garble.
     $env:TMP = $env:TEMP = $tmp
     $env:FACTORIO_EXE = Join-Path $scratch 'no-factorio.exe'
-    foreach ($name in 'Achieve', 'Basic', 'nosuchprobe') {
+    [Console]::OutputEncoding = [Text.Encoding]::UTF8
+    foreach ($name in 'Achieve', 'Basic', 'nosuchprobe', $softHyphen) {
+        $label = $name.Replace([string] [char] 0x00AD, '<U+00AD>')
         $out = (& pwsh -NoProfile -File $runner -Probe $name 2>&1 | Out-String)
         $code = $LASTEXITCODE
-        Check ($code -ne 0) "runner: -Probe $name exits non-zero ($code)"
-        Check ($out.Contains("no probe named '$name'")) "runner: -Probe $name says no probe is named so"
+        Check ($code -ne 0) "runner: -Probe $label exits non-zero ($code)"
+        Check ($out.Contains("no probe named '$name'")) "runner: -Probe $label says no probe is named so"
         # The refusal as the runner prints it on a line of its own, since the error view wraps it.
         $line = @($out -split '\r?\n' | Where-Object { $_.StartsWith("no probe named '$name'", [StringComparison]::Ordinal) })
         $differ = @(if ($line.Count) { Get-ListDifference $line[0] } else { 'no line of its own' })
-        Check (-not $differ.Count) "runner: -Probe $name's refusal names every probe as control.lua spells it, and no other$(if ($differ.Count) { ": $($differ -join ', ')" })"
+        Check (-not $differ.Count) "runner: -Probe $label's refusal names every probe as control.lua spells it, and no other$(if ($differ.Count) { ": $($differ -join ', ')" })"
         $left = @(Get-ChildItem -LiteralPath $tmp -Force | ForEach-Object Name)
-        Check (-not $left.Count) "runner: -Probe $name leaves nothing in TMP$(if ($left.Count) { ": $($left -join ', ')" })"
+        Check (-not $left.Count) "runner: -Probe $label leaves nothing in TMP$(if ($left.Count) { ": $($left -join ', ')" })"
     }
 }
 finally {
     $env:TMP, $env:TEMP, $env:FACTORIO_EXE = $saved
+    [Console]::OutputEncoding = $savedEncoding
     Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction SilentlyContinue
 }
 
