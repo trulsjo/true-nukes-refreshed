@@ -110,10 +110,6 @@ clear, the fix is a line or two, and saves are unaffected. Anything else gets a 
 
 **The open decisions above are Truls's to make.**
 
-**This project may be thrown away.** If either ancestor is updated to 2.1, the work may stop. Do not
-build anything that only makes sense if the project is long-lived, and keep changes close to the
-Continued code so they stay easy to offer back upstream.
-
 Do not settle any of these as a side effect of other work — no "I picked X to get started". If a
 task cannot proceed without one, say so and ask. Recording options with trade-offs is welcome;
 choosing between them is not.
