@@ -11,7 +11,9 @@
       check   Assert-ProbeName, taken from the runner by the parser and run alone: every probe
               scripts/port-probe/control.lua defines passes, both the 26 #145 lists and each name
               this test's own read of the file finds; Achieve, Basic, nosuchprobe and BIG1M are
-              refused with a message naming them, while big1M passes; a missing control.lua refuses
+              refused with a message naming them and listing exactly the probes that read found,
+              while big1M passes; basic with a soft hyphen in it, which a culture comparison would
+              take for basic, is refused; a missing control.lua refuses
               basic, and one that defines no probe refuses it, saying it found none.
       runner  the runner itself, with Achieve, Basic and nosuchprobe: it exits non-zero, says it
               found no such probe, and leaves no tnp-* or load-harness-* folder. TMP and TEMP point
@@ -102,7 +104,9 @@ try {
             $refusal = Get-Refusal $name
             Check ($refusal -and $refusal.Contains("'$name'")) "check: $name is refused, naming it$(if ($refusal) { ": $refusal" })"
         }
-        Check ($refusal.Contains('big1M')) 'check: the refusal names the probes as control.lua spells them'
+        $named = @(if ($refusal -match '; the probes are (.+)$') { $Matches[1] -split ', ' })
+        $differ = @(Compare-Object $read $named -CaseSensitive | ForEach-Object { "$($_.InputObject) $($_.SideIndicator)" })
+        Check (-not $differ.Count -and $named.Count) "check: the refusal names every probe as control.lua spells it, and no other$(if ($differ.Count) { ": $($differ -join ', ')" })"
 
         # A character a culture comparison ignores: probes[arg] compares bytes, so it must not pass.
         $softHyphen = 'ba' + [char] 0x00AD + 'sic'
