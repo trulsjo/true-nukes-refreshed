@@ -1,0 +1,108 @@
+<#
+.SYNOPSIS
+    Checks that scripts/port-probe.ps1 refuses a -Probe that is not, in exact case, a probe the
+    probe mod defines, before it builds anything (#145). Starts no game.
+
+.DESCRIPTION
+    Two kinds of case:
+      check   Assert-ProbeName, taken from the runner by the parser and run alone: every probe
+              scripts/port-probe/control.lua defines passes, both the 26 #145 lists and each name
+              this test's own read of the file finds; Achieve, Basic, nosuchprobe and BIG1M are
+              refused with a message naming them, while big1M passes; a control.lua that is missing
+              or defines no probe refuses every name.
+      runner  the runner itself, with Achieve, Basic and nosuchprobe: it exits non-zero, says it
+              found no such probe, and leaves no tnp-* or load-harness-* folder. TMP and TEMP point
+              at a scratch folder of the test's own, and FACTORIO_EXE at a file that does not
+              exist, so no game can start even where the check is gone.
+
+    The names this test reads itself are every probes.<name> = in control.lua, wherever on a line,
+    so a probe the runner's read missed would fail here.
+
+.EXAMPLE
+    pwsh -NoProfile -File scripts/tests/probe-names.ps1
+#>
+
+#Requires -Version 7.2
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$runner = (Resolve-Path (Join-Path $PSScriptRoot '../port-probe.ps1')).Path
+$control = (Resolve-Path (Join-Path $PSScriptRoot '../port-probe/control.lua')).Path
+
+$failed = 0
+$checked = 0
+function Check([bool] $Ok, [string] $What) {
+    $script:checked++
+    if ($Ok) { Write-Host "ok: $What" } else { Write-Host "FAILED: $What"; $script:failed++ }
+}
+
+# The check as the runner defines it, run here alone.
+$tokens = $errors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($runner, [ref] $tokens, [ref] $errors)
+$definition = $ast.Find({
+        param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Assert-ProbeName'
+    }, $true)
+Check ([bool] $definition) 'port-probe.ps1 defines Assert-ProbeName'
+
+# The message Assert-ProbeName throws for $Name, or '' where it passes it.
+function Get-Refusal([string] $Name, [string] $ControlFile = $control) {
+    try { Assert-ProbeName -Name $Name -ControlFile $ControlFile; '' }
+    catch { "$_" }
+}
+
+if ($definition) {
+    . ([scriptblock]::Create($definition.Extent.Text))
+
+    $listed = @('testsite', 'testsite15', 'fusionsite', 'shotgunclear', 'big15', 'big2s15', 'big100',
+        'big1M', 'blastdamage', 'basic', 'fixture', 'fixturesite', 'craters', 'landfill', 'productivity',
+        'testcount', 'globals', 'savedglobals', 'achieve', 'achievecheat', 'everything', 'crateredges',
+        'testgui', 'multiforcea', 'multiforceb', 'multiforcec')
+    $read = @([regex]::Matches((Get-Content -LiteralPath $control -Raw), 'probes\.(\w+)\s*=') |
+        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)
+    Check ($read.Count -ge $listed.Count) "this test's read of control.lua finds $($read.Count) probes, at least the $($listed.Count) #145 lists"
+    foreach ($name in @($listed) + @($read | Where-Object { $_ -cnotin $listed })) {
+        $refusal = Get-Refusal $name
+        Check (-not $refusal) "check: $name passes$(if ($refusal) { ", but: $refusal" })"
+    }
+
+    foreach ($name in 'Achieve', 'Basic', 'nosuchprobe', 'BIG1M') {
+        $refusal = Get-Refusal $name
+        Check ($refusal -and $refusal.Contains("'$name'")) "check: $name is refused, naming it$(if ($refusal) { ": $refusal" })"
+    }
+    Check ($refusal.Contains('big1M')) 'check: the refusal names the probes as control.lua spells them'
+
+    $scratch = Join-Path ([IO.Path]::GetTempPath()) ('tnn-test-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+    New-Item -ItemType Directory $scratch | Out-Null
+    try {
+        $empty = Join-Path $scratch 'control.lua'
+        Set-Content -LiteralPath $empty "local probes = {}`nlocal probe = arg and probes[arg]"
+        Check ([bool] (Get-Refusal 'basic' $empty)) 'check: a control.lua that defines no probe refuses basic'
+        Check ([bool] (Get-Refusal 'basic' (Join-Path $scratch 'missing.lua'))) 'check: a missing control.lua refuses basic'
+    }
+    finally { Remove-Item -LiteralPath $scratch -Recurse -Force }
+}
+
+# The runner itself. The child pwsh inherits TMP, TEMP and FACTORIO_EXE from this process.
+$saved = $env:TMP, $env:TEMP, $env:FACTORIO_EXE
+$scratch = Join-Path ([IO.Path]::GetTempPath()) ('tnn-test-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+New-Item -ItemType Directory $scratch | Out-Null
+try {
+    $env:TMP = $env:TEMP = $scratch
+    $env:FACTORIO_EXE = Join-Path $scratch 'no-factorio.exe'
+    foreach ($name in 'Achieve', 'Basic', 'nosuchprobe') {
+        $out = (& pwsh -NoProfile -File $runner -Probe $name 2>&1 | Out-String)
+        $code = $LASTEXITCODE
+        Check ($code -ne 0) "runner: -Probe $name exits non-zero ($code)"
+        Check ($out.Contains("no probe named '$name'")) "runner: -Probe $name says no probe is named so"
+        $left = @(Get-ChildItem -LiteralPath $scratch -Force | ForEach-Object Name)
+        Check (-not $left.Count) "runner: -Probe $name leaves nothing in TMP$(if ($left.Count) { ": $($left -join ', ')" })"
+    }
+}
+finally {
+    $env:TMP, $env:TEMP, $env:FACTORIO_EXE = $saved
+    Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+Write-Host "$checked checks, $failed failed"
+exit [int] [bool] $failed

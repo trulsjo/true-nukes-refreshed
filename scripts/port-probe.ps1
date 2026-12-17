@@ -57,6 +57,9 @@
     crateredges, testgui, multiforcea, multiforceb and multiforcec, which run windowed. The comment
     above each probe in port-probe/control.lua says what it does and what it needs to pass.
 
+    A name control.lua does not define in exact case, as Achieve, is refused, exit 1, before
+    anything is built or the game started (#145).
+
     fixture and fixturesite load the Continued fixture save (port-probe/fixtures) with --test-save
     instead of a new map, after checking its SHA-256.
 
@@ -124,6 +127,22 @@ $root = Split-Path $PSScriptRoot -Parent
 $lib = Join-Path $root 'vendor/grado-factorio-tools/scripts/load-harness-lib.ps1'
 if (-not (Test-Path $lib)) { throw "No load harness at $lib. Run: git submodule update --init" }
 . $lib
+
+# Throws unless $Name is, in exact case, a probe $ControlFile defines on a line that starts
+# probes.<name> =, since the probe mod finds a probe by its exact name with probes[arg]. A file that
+# cannot be read, or defines no probe that way, refuses every name. The test is
+# tests/probe-names.ps1 (#145).
+function Assert-ProbeName([string] $Name, [string] $ControlFile) {
+    $names = @(Get-Content -LiteralPath $ControlFile | ForEach-Object {
+            if ($_ -cmatch '^probes\.(\w+)\s*=') { $Matches[1] }
+        })
+    if (-not $names.Count) { throw "found no probe in $ControlFile, read as lines that start probes.<name> =" }
+    if ($Name -cnotin $names) { throw "no probe named '$Name' in ${ControlFile}; the probes are $($names -join ', ')" }
+}
+
+# Refused here, before anything is built or the game started, so a wrong name, as Achieve for
+# achieve, never loads the game's graphics before the probe mod fails to find it (#145).
+Assert-ProbeName -Name $Probe -ControlFile (Join-Path $PSScriptRoot 'port-probe/control.lua')
 
 # Refused here, before anything is built, so a refused run leaves nothing behind (#130). The path
 # is resolved against PowerShell's location, which .NET's current directory need not follow.
