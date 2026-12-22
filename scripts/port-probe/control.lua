@@ -440,6 +440,31 @@ probes.fixturesite = function()
   }
 end
 
+-- Research on a second Continued save (#158), loaded with --test-save: californium-processing
+-- researched and the five below not. The mod is new to a Continued save, so its migrations all run
+-- on it, and the 0_3_0_extra.lua that #36 deleted granted californium-weapons there from
+-- californium-processing. It also granted each of the first four below from the one after it, so a
+-- save with any of the five researched could not show that grant. Passes if all six are as the save
+-- has them.
+local CALIFORNIUM_UNRESEARCHED = {"californium-weapons", "compact-californium-weapons",
+  "compact-full-fission-weapons", "fusion-weapons", "compact-fusion-weapons"}
+
+probes.californium = function()
+  return {
+    {1, function()
+      local technologies = game.forces.player.technologies
+      local kept = technologies["californium-processing"].researched
+      say("californium-processing researched", kept)
+      for _, name in ipairs(CALIFORNIUM_UNRESEARCHED) do
+        local researched = technologies[name].researched
+        say(name, "researched", researched)
+        kept = kept and not researched
+      end
+      finish(kept, "californium-processing researched and the five after it not, as in the save")
+    end},
+  }
+end
+
 -- Blast damage to rails and flying vehicles (#24), through chunk_loaded in
 -- true-nukes-refreshed/scripts/blast-system.lua, with a flat damage D: init_blast 0 and a
 -- blast_min_damage of D give every entity D, whatever its distance. damage_entity then rolls
