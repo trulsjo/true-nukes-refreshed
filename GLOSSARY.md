@@ -3,9 +3,8 @@
 The port of the True Nukes mods to Factorio 2.1, and the scripts that check it. Its terms for
 tooling are grado-factorio-tools' (`vendor/grado-factorio-tools/GLOSSARY.md`), which are
 realistic-fusion-refreshed's: a term defined there means the same here, and this page adds only
-what this repository needs. It differs from it in two places. **Check** is narrower here: a test
-is not a check, though a check may run one. **Probe** is left undefined: there a probe asserts
-nothing, while this repository's probes pass or fail (#87).
+what this repository needs. It differs from it in one place. **Check** is narrower here: a test
+is not a check, though a check may run one.
 
 ## Language
 
@@ -27,6 +26,11 @@ _Avoid_: check, for a test
 One thing a check or a test asserts, passing or failing on its own within the run. Named apart
 because "check" means the whole script.
 _Avoid_: check, for one assertion
+
+**Port probe**:
+One named case that `port-probe.ps1` runs in the game, passing or failing as a whole. The script is
+a check; a port probe is not a script, so it is not the family's **probe**, which asserts nothing.
+_Avoid_: in-game probe; probe alone, where the runner is not the subject
 
 ### Pin moves
 
