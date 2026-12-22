@@ -21,8 +21,9 @@ granted `californium-weapons` there until #36 deleted it (#158).
 
 Made by hand on 2026-12-22: a new freeplay world on default map settings, with the mods' startup
 settings at their defaults. `californium-processing` and every technology it requires were set
-researched with `/c`, not by research, so achievements are off in this save. `californium-weapons`,
-`compact-californium-weapons`, `compact-full-fission-weapons`, `fusion-weapons` and
-`compact-fusion-weapons` are not researched, read in 2.0.77 after the save was loaded again.
+researched with `/c`, not by research, so achievements are off in this save. Read on force `player`
+in 2.0.77 after the save was loaded again: `californium-processing` is researched, and
+`californium-weapons`, `compact-californium-weapons`, `compact-full-fission-weapons`,
+`fusion-weapons` and `compact-fusion-weapons` are not.
 
 SHA-256: `baa4f157f31f17f2ef84dfd26ebcafe16230522317aabe75a5ae3ff49c284082`.
