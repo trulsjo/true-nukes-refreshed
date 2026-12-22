@@ -1,8 +1,8 @@
 # Checks
 
-The checks of the mods and of the repository, and the tests of the scripts. `CLAUDE.md` *Checks*
-has the setup every run needs: the pinned `FACTORIO_EXE`, the submodule, the commit hook and
-`-NoProfile`.
+The checks of the mods and of the repository, the tests of the scripts, and one bench,
+`freeze-time.ps1`. `CLAUDE.md` *Checks* has the setup every run needs: the pinned `FACTORIO_EXE`,
+the submodule, the commit hook and `-NoProfile`.
 
 **A change to what a check or a test fails on, or to whether it runs, shows a run that goes red
 with the change and green with it reverted, on the same input, or the other way round for a change
@@ -180,9 +180,12 @@ runs behind this are on #32.
 
 ## `scripts/port-probe.ps1`
 
-`pwsh -NoProfile -File scripts/port-probe.ps1 -Probe <name>` runs one in-game probe under
+`pwsh -NoProfile -File scripts/port-probe.ps1 -Probe <name>` runs one port probe under
 `--test-scenario`, which gives the game a player and runs ticks. It passes on exit 0,
 which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills, and for `testgui` its one.
+The script is a check: a port probe that covers a change passes before the change is merged. A FAIL
+blocks the merge, and so does a windowed run's TIMEOUT, which is no verdict, until a rerun passes
+(#87).
 
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `big15`, `big2s15`,
 `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `californium`, `craters`,
@@ -264,7 +267,8 @@ directory, junctions first.
 
 ## `scripts/freeze-time.ps1`
 
-Times a 15 kt blast's freeze on 2.0 with Continued against 2.1 with these mods (#25).
+A bench, not a check: it times a 15 kt blast's freeze on 2.0 with Continued against 2.1 with these
+mods (#25), judges none of the times, and blocks nothing.
 
 - It needs a 2.0 install and the Continued zips, and **takes hours**: run it only to re-measure. Its
   numbers are on #25 and #29. #29 closed the slowdown it found as a base-game change in 2.1.7, not

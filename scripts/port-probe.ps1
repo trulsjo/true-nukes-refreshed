@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Runs one in-game probe on Factorio 2.1 with the three mods and the port-probe mod, under
+    Runs one port probe on Factorio 2.1 with the three mods and the port-probe mod, under
     --test-scenario, which gives the game a player and runs ticks.
 
 .DESCRIPTION

@@ -41,9 +41,10 @@ replacement sounds (#5, #6), heard in #16.
 ## Checks
 
 Set `FACTORIO_EXE` to the pinned **2.1.24 zip install, `D:\factorio-2.1\bin\x64\factorio.exe`**,
-for every run. Steam can update its install, and the port probe needs `--test-scenario`, which is
-new in 2.1.24. All three scripts below run in the shared load harness's isolated directories, so
-the player's own mods, saves and settings are neither read nor written. They need
+for every run. Steam can update its install, and `port-probe.ps1` needs `--test-scenario`, which
+is new in 2.1.24. All three scripts below, two checks and a bench (`GLOSSARY.md`, and the shared
+one it names), run in the shared load harness's isolated directories, so the player's own mods,
+saves and settings are neither read nor written. They need
 `git submodule update --init`. A new worktree runs it again, since a worktree checks out its own
 copy of the submodule. `git config core.hooksPath .githooks`, from *Commit messages*, is once per
 clone: in a worktree it writes to the main checkout's shared `.git/config`, so it already covers
@@ -54,15 +55,15 @@ delete follows: unlink each junction in its `mods` folder with `rmdir <link>` in
 `/s`, then delete the folder (#61).
 
 - **`pwsh -NoProfile -File scripts/load-check.ps1`** loads the three mods and creates a map.
-- **`pwsh -NoProfile -File scripts/port-probe.ps1 -Probe <name>`** runs one in-game probe; it passes
+- **`pwsh -NoProfile -File scripts/port-probe.ps1 -Probe <name>`** runs one port probe; it passes
   on exit 0, which needs `PROBE RESULT PASS` and, for `crateredges` and `testgui`, their stills.
   `achieve`, `achievecheat`, `everything`, `crateredges`, `testgui` and `multiforcea` to
   `multiforcec` open a game window and take `-TestTicks 60000`; `docs/agents/checks.md` says why.
-- **`scripts/freeze-time.ps1`** times a 15 kt blast's freeze on 2.0 against 2.1, and **takes
-  hours**.
+- **`scripts/freeze-time.ps1`**, the bench, times a 15 kt blast's freeze on 2.0 against 2.1, and
+  **takes hours**.
 
 **Before running, changing or adding a check, read `docs/agents/checks.md`:** each script's options
-and tests, the probes, windowed runs and their lock, temp directories, and data-stage stubs.
+and tests, the port probes, windowed runs and their lock, temp directories, and data-stage stubs.
 
 Headless runs load no sprites, sounds or lights, and nothing here measures how a blast looks.
 A claim about those needs a run with graphics.
