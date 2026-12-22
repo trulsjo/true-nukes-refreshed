@@ -52,8 +52,8 @@
 
 .PARAMETER Probe
     The probe's name, passed as --test-arg: testsite, testsite15, fusionsite, shotgunclear, big15,
-    big2s15, big100, big1M, blastdamage, basic, fixture, fixturesite, craters, landfill,
-    productivity, testcount, globals, savedglobals; or achieve, achievecheat, everything,
+    big2s15, big100, big1M, blastdamage, basic, fixture, fixturesite, californium, craters,
+    landfill, productivity, testcount, globals, savedglobals; or achieve, achievecheat, everything,
     crateredges, testgui, multiforcea, multiforceb and multiforcec, which run windowed. The comment
     above each probe in port-probe/control.lua says what it does and what it needs to pass.
 
@@ -63,8 +63,8 @@
     A line commented out with -- is not read, nor is one written probes["<name>"] =; a line that
     starts probes.<name> = inside a --[[ ]] block comment is read, though the mod never defines it.
 
-    fixture and fixturesite load the Continued fixture save (port-probe/fixtures) with --test-save
-    instead of a new map, after checking its SHA-256.
+    fixture, fixturesite and californium load a True Nukes Continued save (port-probe/fixtures)
+    with --test-save instead of a new map, after checking its SHA-256.
 
 .PARAMETER Settings
     Startup and runtime-global settings to change, as name = value. The probe mod's
@@ -260,16 +260,25 @@ try {
     }
     ($lines -join "`n") | Set-Content (Join-Path $probeCopy 'tn-port-probe/settings-final-fixes.lua')
 
-    # Probes that load the Continued fixture save rather than a new map.
-    $fixture = Join-Path $PSScriptRoot 'port-probe/fixtures/tn-continued-fixture.zip'
-    $fixtureHash = '98ec59f472c85d11989a7a0152e678cc99de990e7482e9fdae14f626ac80cc28'
+    # Probes that load a Continued save rather than a new map, and the saves' SHA-256.
+    $saveFor = @{
+        fixture     = 'tn-continued-fixture.zip'
+        fixturesite = 'tn-continued-fixture.zip'
+        californium = 'tn-continued-californium.zip'
+    }
+    $saveHash = @{
+        'tn-continued-fixture.zip'     = '98ec59f472c85d11989a7a0152e678cc99de990e7482e9fdae14f626ac80cc28'
+        'tn-continued-californium.zip' = 'baa4f157f31f17f2ef84dfd26ebcafe16230522317aabe75a5ae3ff49c284082'
+    }
     $scenario = @('--test-scenario', 'tn-port-probe/p')
-    if ($Probe -in 'fixture', 'fixturesite') {
+    if ($saveFor.ContainsKey($Probe)) {
+        $saveName = $saveFor[$Probe]
+        $fixture = Join-Path $PSScriptRoot "port-probe/fixtures/$saveName"
         $hash = (Get-FileHash $fixture -Algorithm SHA256).Hash.ToLower()
-        if ($hash -ne $fixtureHash) { throw "Fixture hash is $hash, expected $fixtureHash" }
+        if ($hash -ne $saveHash[$saveName]) { throw "$saveName has hash $hash, expected $($saveHash[$saveName])" }
         # The game is given a copy, so the committed fixture is never written.
-        Copy-Item $fixture (Join-Path $probeCopy 'tn-continued-fixture.zip')
-        $scenario = @('--test-save', (Join-Path $probeCopy 'tn-continued-fixture.zip'))
+        Copy-Item $fixture (Join-Path $probeCopy $saveName)
+        $scenario = @('--test-save', (Join-Path $probeCopy $saveName))
     }
 
     $windowed = $Probe -in 'achieve', 'achievecheat', 'everything', 'crateredges', 'testgui',

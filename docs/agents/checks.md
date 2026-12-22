@@ -185,20 +185,21 @@ runs behind this are on #32.
 which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills, and for `testgui` its one.
 
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `big15`, `big2s15`,
-`big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `craters`, `landfill`,
-`productivity`, `testcount`, `globals`, `savedglobals`, `achieve`, `achievecheat`, `everything`,
-`crateredges`, `testgui`, `multiforcea`, `multiforceb` and `multiforcec`. The comment above each in
-`scripts/port-probe/control.lua` says what it does and what it needs to pass. The runner checks
-`-Probe` against that file, the lines that start `probes.<name> =`, before it builds anything or
-starts the game, and refuses a name it does not define in exact case, as `Achieve` or `BIG1M`,
-since the probe mod finds a probe by its exact name (#145). `pwsh -NoProfile -File
+`big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `californium`, `craters`,
+`landfill`, `productivity`, `testcount`, `globals`, `savedglobals`, `achieve`, `achievecheat`,
+`everything`, `crateredges`, `testgui`, `multiforcea`, `multiforceb` and `multiforcec`. The comment
+above each in `scripts/port-probe/control.lua` says what it does and what it needs to pass. The
+runner checks `-Probe` against that file, the lines that start `probes.<name> =`, before it builds
+anything or starts the game, and refuses a name it does not define in exact case, as `Achieve`
+or `BIG1M`, since the probe mod finds a probe by its exact name (#145). `pwsh -NoProfile -File
 scripts/tests/probe-names.ps1` tests that check and starts no game; `check.yml` runs it.
 
 - `basic` is the one for startup settings. A hashtable cannot pass through `-File`, so `-Settings`
   goes through `-Command`, from the repository root:
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe basic -Settings @{ "enable-nuclear-tests" = $false }'`.
-- `fixture` and `fixturesite` load the Continued fixture save in `scripts/port-probe/fixtures/` (see
-  its `README.md`).
+- `fixture`, `fixturesite` and `californium` each load a Continued save from
+  `scripts/port-probe/fixtures/` (see its `README.md`): the first two the one with every finite
+  technology researched, `californium` the one that shows #36's fix (#158).
 
 **Windowed probes.** `achieve`, `achievecheat` and `everything` each open a game window for about a
 minute, because headless runs never report achievements, and so do `multiforcea` to `multiforcec`
