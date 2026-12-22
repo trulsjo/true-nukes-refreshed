@@ -12,6 +12,7 @@ Date: 2026-11-02
   Changes:
     - Nuclear tests are counted again, as in True Nukes 1.1. Compact fission weapons needs both its tests again, and a test made before a technology's prerequisites are researched completes it when the last of them is. After a test, each test still needed is named in chat. A Continued save starts counting from zero.
     - Renamed from True-Nukes_Continued to true-nukes-refreshed, and its dependency from Warheads_Continued to warheads-refreshed. It cannot run beside the Continued mods.
+    - Dropped the migration that caught a save's research up to True Nukes 0.3.0. Under the new name it ran again on every Continued save, and gave Californium weapons to any force that had Californium processing. A save from before True Nukes 0.3.0 no longer has its research caught up.
     - Blast damage is cut to a tenth for every rail type, not only straight and 1.1 curved rails, and flying vehicles take half the blast again.
   Bugfixes:
     - Fixed the nuclear test site refusing warheads on Factorio 2.1.
