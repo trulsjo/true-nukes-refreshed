@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
-    A -Check for load-check.ps1: the big mushroom clouds play at one speed with the graphics mod on
-    and off (#161).
+    A -Check for load-check.ps1: each big mushroom cloud plays at the same speed with the graphics
+    mod on as off (#161).
 
 .DESCRIPTION
     Dumps the prototypes twice, with true-nukes-graphics-refreshed enabled and disabled. Each of the
     twelve big-, huge- and really-huge-uranium-explosion-* has to be in both dumps with an
     animation_speed, and the same one: the main mod and the graphics mod each set their own, and a
-    missing one loads as the game's default of 1. It reads no picture, so it does not see how a
-    cloud looks.
+    missing one loads as the game's default of 1. It does not compare the twelve with each other,
+    and it reads no picture, so it does not see how a cloud looks.
 
 .EXAMPLE
     pwsh -File scripts/load-check.ps1 -Check scripts/tests/cloud-speed.ps1
@@ -44,6 +44,6 @@ foreach ($size in 'big', 'huge', 'really-huge') {
         Write-Host "$(if ($ok) { 'ok' } else { 'FAILED' }): $name animation_speed, graphics mod on $speedOn, off $speedOff"
     }
 }
-if ($failed) { Write-Host "CHECK FAILED: $failed of 12 clouds do not play at one speed"; exit 1 }
-Write-Host 'CHECK PASSED: the twelve clouds play at one speed with the graphics mod on and off'
+if ($failed) { Write-Host "CHECK FAILED: $failed of 12 clouds do not have the same speed with the graphics mod on as off"; exit 1 }
+Write-Host 'CHECK PASSED: each of the 12 clouds has the same speed with the graphics mod on as off'
 exit 0
