@@ -1,3 +1,5 @@
+local anim_speed = 0.2
+
 data:extend({
 	{
 		type = "explosion",
