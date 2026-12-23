@@ -30,7 +30,7 @@ BicycleEater. `MushroomCloudInBuilt/Attribution` lists each source:
 - sounds by **GowlerMusic**, **Robinhood76** and **Innominatus** on freesound.org;
 - `nuclear_detonation_in_vincinity_2.ogg`, a cut of *Atomic Explosion and Sub Rumble* by
   **GowlerMusic** ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
-  <https://freesound.org/s/265459/>), softened, faded and lowered;
+  <https://freesound.org/s/265459/>), softened, faded and compressed;
 - *Geiger_Tick_Low* by **JustLaz** (CC0, <https://freesound.org/s/616516/>), used for
   `radiation_ticking.ogg`.
 
