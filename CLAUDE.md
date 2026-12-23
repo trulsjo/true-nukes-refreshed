@@ -147,10 +147,10 @@ whose `main` may be ahead of the pin) (#74). This repository's own:
   own files.
   - `radiation_ticking.ogg` is 26.88 s of *Geiger_Tick_Low.wav* by JustLaz (CC0,
     <https://freesound.org/s/616516/>). Its level is right in the game (Truls, #5).
-  - `nuclear_detonation_in_vincinity_2.ogg` is a softened 10 s cut of the close-up blast beside it,
-    `nuclear_detonation_close_proximity.ogg`: *Atomic Explosion and Sub Rumble.wav* by GowlerMusic
-    (CC BY 4.0, <https://freesound.org/s/265459/>). The sound before it could not be heard on
-    laptop speakers, likely because it was almost all deep bass (#162).
+  - `nuclear_detonation_in_vincinity_2.ogg` is a softened, compressed 16 s cut of the close-up blast
+    beside it, `nuclear_detonation_close_proximity.ogg`: *Atomic Explosion and Sub Rumble.wav* by
+    GowlerMusic (CC BY 4.0, <https://freesound.org/s/265459/>). Its level is right in the game
+    (Truls, #162).
 - When code is taken from either ancestor or another mod, name the author and the mod in the
   commit body.
 
