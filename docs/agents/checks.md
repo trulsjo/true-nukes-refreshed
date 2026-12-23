@@ -255,7 +255,8 @@ or output copy.
 
 The shared [`dev-launch.ps1`](../../vendor/grado-factorio-tools/scripts/dev-launch.ps1) starts the
 game with its window and the three mods junctioned into a mod directory of their own (#73), for
-playing the port by hand (#27):
+playing the port by hand, as Truls first did under #27, through a throwaway wizard rather than
+this script:
 
 ```
 pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/dev-launch.ps1 -FactorioExe D:\factorio-2.1\bin\x64\factorio.exe ./true-nukes-refreshed ./warheads-refreshed ./true-nukes-graphics-refreshed

@@ -5,8 +5,8 @@ what the mod does; this file is how to work in the repo.
 
 ## State
 
-**Ported to Factorio 2.1.24, base game (2026-11-02), not yet played by hand.** This repository is
-a GitHub fork of
+**Ported to Factorio 2.1.24, base game (2026-11-02), and played by hand by Truls (2026-12-23,
+#27).** This repository is a GitHub fork of
 [True Nukes Continued](https://github.com/Daimonfire1/Factorio-True-Nukes_Continued) (Daimonfire),
 which is a mostly complete port to Factorio 2.0 of the original
 [True Nukes](https://github.com/More-Wrong/Factorio-True-Nukes) (BicycleEater / More-Wrong, last
@@ -35,8 +35,11 @@ to lose: Continued's `testDetonation` (`true-nukes-refreshed/scripts/nuclear-tes
 counts no test, so a Continued save starts counting from zero now that the port counts them
 again (#115).
 
-**Still open:** playing the port by hand (#27), which includes judging the levels of the two
-replacement sounds (#5, #6), heard in #16.
+Played by hand, the Continued fixture loaded and the blasts looked right (#27). **Still open from
+it:** one of the two replacement sounds could not be heard on laptop speakers (#162), and the
+15 kt, 100 kt and 1 Mt clouds play too fast with the graphics mod on (#161; only the 15 kt one was
+seen). The windowed 11 s stall did not appear after the one 15 kt blast timed, which does not
+settle it (#151).
 
 ## Checks
 
@@ -141,9 +144,9 @@ whose `main` may be ahead of the pin) (#74). This repository's own:
   project** (Truls, 2026-10-31), so those files stay: keep the project non-commercial, and credit
   Arcitos, BicycleEater, Fatmice, GowlerMusic, Robinhood76 and Innominatus.
 - **Two sounds in `MushroomCloudInBuilt/sound/` are no longer MushroomCloud's**, because neither
-  had a licence we could rely on (Truls, 2026-10-31, on #4). Both were heard in-game in #16;
-  only judging their levels is left, under #27 (#5, #6). Their earlier versions stay in git
-  history.
+  had a licence we could rely on (Truls, 2026-10-31, on #4). Truls judged their levels
+  in-game under #27: the ticking is right (#5), and the boom could not be heard on laptop speakers
+  (#6, open as #162). Their earlier versions stay in git history.
   - `radiation_ticking.ogg` is 26.88 s of *Geiger_Tick_Low.wav* by JustLaz (CC0,
     <https://freesound.org/s/616516/>).
   - `nuclear_detonation_in_vincinity_2.ogg` is *Distant Huge Explosion.wav* by RogerBoyX69
