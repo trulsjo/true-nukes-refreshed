@@ -1,3 +1,5 @@
+Note from True Nukes Refreshed: the text below is BicycleEater's, but for the lines on nuclear_detonation_in_vincinity_2.ogg and radiation_ticking.ogg, which are not MushroomCloud's files of those names. The MIT license it names covers the code and the explosion pictures. Each sound has a license of its own, given in its line or on the page its line links; nuclear_explosion_distant_boom_2.ogg, nuclear_explosion_distant_boom_3.ogg and nuclear_detonation_far_away.ogg have no line, and are from the same Innominatus recording as nuclear_explosion_distant_boom_1.ogg.
+
 This folder contains only content from the glorious MushroomCloud mod, and I honestly couldn't do this myself (although I have made minor edits to make it more usable for this exact case). It is licensed under the MIT license, as found 
 https://opensource.org/licenses/MIT
 and the original can be found at
@@ -10,7 +12,7 @@ and the high-res is a simple edit made by myself, using my limited abilities to 
 nuclear-detonation-close-proximity.ogg from https://freesound.org/people/GowlerMusic/sounds/265459/
 nuclear-detonation-in-vincinity-1.ogg from https://freesound.org/people/Robinhood76/sounds/270882/
 nuclear-explosion-distant-boom-1.ogg from https://freesound.org/people/Innominatus/sounds/231377
-nuclear_detonation_in_vincinity_2.ogg is not MushroomCloud's file of that name: it is Atomic Explosion and Sub Rumble.wav by GowlerMusic, https://freesound.org/s/265459/, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), made from MushroomCloud's copy, nuclear_detonation_close_proximity.ogg: cut to 10 s, high sound rolled off, faded at both ends and lowered 9.6 dB.
+nuclear_detonation_in_vincinity_2.ogg is not MushroomCloud's file of that name: it is Atomic Explosion and Sub Rumble.wav by GowlerMusic, https://freesound.org/s/265459/, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), made from MushroomCloud's copy, nuclear_detonation_close_proximity.ogg, which is 16.4 s long where the recording is 19.8 s: cut to 10 s, high sound rolled off, faded at both ends and lowered 9.6 dB.
 radiation_ticking.ogg is not from MushroomCloud: it is a trimmed, quietened, mono cut of Geiger_Tick_Low.wav by JustLaz, CC0, from https://freesound.org/s/616516/
 
 These are gathered from the Factorio mods page on MushroomCloud, and all the flash effects are from MushroomCloud itself. I do not claim any intelectual property rights over anything in this folder (including the changes I have made).
