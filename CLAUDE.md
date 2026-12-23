@@ -36,8 +36,8 @@ counts no test, so a Continued save starts counting from zero now that the port 
 again (#115).
 
 Played by hand, the Continued fixture loaded and the blasts looked right (#27). **Still open from
-it:** one of the two replacement sounds could not be heard on laptop speakers (#162). The windowed
-11 s stall did not appear after the one 15 kt blast timed, which does not settle it (#151).
+it:** whether the windowed 11 s stall still happens. It did not appear after the one 15 kt blast
+timed, which does not settle it (#151).
 
 ## Checks
 
@@ -141,14 +141,16 @@ whose `main` may be ahead of the pin) (#74). This repository's own:
   CC BY, and five sounds are **CC BY-NC**. **NonCommercial material is acceptable in this
   project** (Truls, 2026-10-31), so those files stay: keep the project non-commercial, and credit
   Arcitos, BicycleEater, Fatmice, GowlerMusic, Robinhood76 and Innominatus.
-- **Two sounds in `MushroomCloudInBuilt/sound/` are no longer MushroomCloud's**, because neither
-  had a licence we could rely on (Truls, 2026-10-31, on #4). Truls judged their levels
-  in-game under #27: the ticking is right (#5), and the boom could not be heard on laptop speakers
-  (#6, open as #162). Their earlier versions stay in git history.
+- **Two sounds in `MushroomCloudInBuilt/sound/` are not the files MushroomCloud has under those
+  names**, because MushroomCloud's two had no licence we could rely on (Truls, 2026-10-31, on #4).
+  Their earlier versions stay in git history, and the count of licences above is of MushroomCloud's
+  own files.
   - `radiation_ticking.ogg` is 26.88 s of *Geiger_Tick_Low.wav* by JustLaz (CC0,
     <https://freesound.org/s/616516/>).
-  - `nuclear_detonation_in_vincinity_2.ogg` is *Distant Huge Explosion.wav* by RogerBoyX69
-    (CC BY 4.0, <https://freesound.org/s/396795/>). Credit RogerBoyX69 too.
+  - `nuclear_detonation_in_vincinity_2.ogg` is a softened 10 s cut of the close-up blast beside it,
+    `nuclear_detonation_close_proximity.ogg`: *Atomic Explosion and Sub Rumble.wav* by GowlerMusic
+    (CC BY 4.0, <https://freesound.org/s/265459/>). A sound that is almost all deep bass does not
+    do here: the one before it could not be heard on laptop speakers (#162).
 - When code is taken from either ancestor or another mod, name the author and the mod in the
   commit body.
 

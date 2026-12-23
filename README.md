@@ -28,8 +28,8 @@ BicycleEater. `MushroomCloudInBuilt/Attribution` lists each source:
 - the explosion animation, from [UraniumPower](https://mods.factorio.com/mod/UraniumPower) by
   **Fatmice**;
 - sounds by **GowlerMusic**, **Robinhood76** and **Innominatus** on freesound.org;
-- *Distant Huge Explosion* by **RogerBoyX69** (CC BY 4.0, <https://freesound.org/s/396795/>),
-  used for `nuclear_detonation_in_vincinity_2.ogg`;
+- `nuclear_detonation_in_vincinity_2.ogg`, a cut of GowlerMusic's *Atomic Explosion and Sub Rumble*
+  (CC BY 4.0, <https://freesound.org/s/265459/>), softened, faded and lowered;
 - *Geiger_Tick_Low* by **JustLaz** (CC0, <https://freesound.org/s/616516/>), used for
   `radiation_ticking.ogg`.
 
