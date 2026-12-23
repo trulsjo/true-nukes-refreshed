@@ -36,10 +36,8 @@ counts no test, so a Continued save starts counting from zero now that the port 
 again (#115).
 
 Played by hand, the Continued fixture loaded and the blasts looked right (#27). **Still open from
-it:** one of the two replacement sounds could not be heard on laptop speakers (#162), and the
-15 kt, 100 kt and 1 Mt clouds play too fast with the graphics mod on (#161; only the 15 kt one was
-seen). The windowed 11 s stall did not appear after the one 15 kt blast timed, which does not
-settle it (#151).
+it:** one of the two replacement sounds could not be heard on laptop speakers (#162). The windowed
+11 s stall did not appear after the one 15 kt blast timed, which does not settle it (#151).
 
 ## Checks
 
