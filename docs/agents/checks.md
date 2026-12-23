@@ -137,6 +137,9 @@ prototype validates and every `on_init` runs. It runs no ticks.
   `nuclear-shallow`, `nuclear-crater` and `nuclear-high` each with one transition from base's
   `nuclear-ground.png` and 1.1's `to_tiles`, shallow and crater with the seven water tiles too,
   and `nuclear-deep` with none.
+- `-Check scripts/tests/cloud-speed.ps1` also requires the twelve `big-`, `huge-` and
+  `really-huge-uranium-explosion-*` to have the same `animation_speed` with the graphics mod on and
+  off (#161). It dumps twice more, and sees nothing of how a cloud looks.
 - `-Check scripts/tests/menu-simulations.ps1` also requires the three menu simulations as ported
   (#31): each registered with `mods` naming the two mods; in its `init`, read with its block
   comments and the line comments that start a line taken out, no `--` after code (a trailing comment
