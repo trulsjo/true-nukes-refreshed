@@ -95,7 +95,9 @@ read the shared lints `load-check.ps1` runs from `vendor/`: their steps are kept
 ## `scripts/load-check.ps1`
 
 `pwsh -NoProfile -File scripts/load-check.ps1` loads the three mods and creates a map: every
-prototype validates and every `on_init` runs. It runs no ticks.
+prototype validates and every `on_init` runs. It runs no ticks. `-With quality` turns on a mod that
+ships with the game, and what it requires, for every start of the game in the run (#190); several
+are separated by commas. Without `-With` the game runs on base alone.
 
 - It first runs the shared `strict-list-check.ps1 -Path scripts`, which fails on a read strict
   mode can throw on only when a command finds nothing or one: `.Count` off a command result not
@@ -193,17 +195,23 @@ blocks the merge, and so does a windowed run's TIMEOUT, which is no verdict, unt
 
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `big15`, `big2s15`,
 `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `californium`, `craters`,
-`landfill`, `productivity`, `testcount`, `globals`, `savedglobals`, `achieve`, `achievecheat`,
-`everything`, `crateredges`, `testgui`, `multiforcea`, `multiforceb` and `multiforcec`. The comment
-above each in `scripts/port-probe/control.lua` says what it does and what it needs to pass. The
-runner checks `-Probe` against that file, the lines that start `probes.<name> =`, before it builds
-anything or starts the game, and refuses a name it does not define in exact case, as `Achieve`
-or `BIG1M`, since the probe mod finds a probe by its exact name (#145). `pwsh -NoProfile -File
-scripts/tests/probe-names.ps1` tests that check and starts no game; `check.yml` runs it.
+`landfill`, `productivity`, `testcount`, `qualitysite`, `globals`, `savedglobals`, `achieve`,
+`achievecheat`, `everything`, `crateredges`, `testgui`, `multiforcea`, `multiforceb` and
+`multiforcec`. The comment above each in `scripts/port-probe/control.lua` says what it does and what
+it needs to pass. The runner checks `-Probe` against that file, the lines that start
+`probes.<name> =`, before it builds anything or starts the game, and refuses a name it does not
+define in exact case, as `Achieve` or `BIG1M`, since the probe mod finds a probe by its exact name
+(#145). `pwsh -NoProfile -File scripts/tests/probe-names.ps1` tests that check and starts no game;
+`check.yml` runs it.
 
 - `basic` is the one for startup settings. A hashtable cannot pass through `-File`, so `-Settings`
   goes through `-Command`, from the repository root:
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe basic -Settings @{ "enable-nuclear-tests" = $false }'`.
+- `-With quality` turns on a mod that ships with the game, as in `load-check.ps1`, for any probe,
+  and the run prints a `with:` line naming what it turned on (#190). `qualitysite` needs it, and
+  fails saying so without it:
+  `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe qualitysite -With quality`. It detonates
+  warheads above normal quality in both test sites.
 - `fixture`, `fixturesite` and `californium` each load a Continued save from
   `scripts/port-probe/fixtures/` (see its `README.md`): the first two the one with every finite
   technology researched, `californium` the one that shows #36's fix (#158).

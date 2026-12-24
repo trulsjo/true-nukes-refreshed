@@ -4,15 +4,19 @@ local achievement_system = require("achievement-system")
 
 local function nukeBuildingDetonate(building)
   local result = nil
+  local quality = nil
   for _,w in pairs(warheads_added) do
-    if(prototypes.item[w.warhead] and building.get_output_inventory().get_item_count("detonation" .. w.name .. w.label) ~= 0) then
+    if(prototypes.item[w.warhead]) then
+      quality = next(building.get_output_inventory().get_item_quality_counts("detonation" .. w.name .. w.label))
+    end
+    if(quality) then
       result = w.name
       test_system.testDetonation(building.force, w)
       achievement_system.building_detonated(building, w)
       break
     end
   end
-  building.surface.create_entity{name="warhead-util-projectile" .. result, position={building.position.x-1, building.position.y}, target=building, speed=100, max_range=1, force=building.force, source=building}
+  building.surface.create_entity{name="warhead-util-projectile" .. result, position={building.position.x-1, building.position.y}, quality=quality, target=building, speed=100, max_range=1, force=building.force, source=building}
   building.get_output_inventory().clear();
 end
 

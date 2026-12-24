@@ -9,7 +9,7 @@
               top-level statement before its try, which makes the probe-mod copy and the
               harness. Only a read can show this, as that try's finally removes both again.
       check   Assert-ProbeName, taken from the runner by the parser and run alone: every probe
-              scripts/port-probe/control.lua defines passes, both the 27 docs/agents/checks.md
+              scripts/port-probe/control.lua defines passes, both the 28 docs/agents/checks.md
               lists and each name this test's own read of the file finds; Achieve, Basic,
               nosuchprobe and BIG1M are refused, each with a message naming it and listing exactly
               the probes that read found, compared ordinally, while big1M passes; basic with a soft
@@ -112,7 +112,7 @@ try {
     # The probes docs/agents/checks.md lists under port-probe.ps1, as it spells them.
     $listed = @('testsite', 'testsite15', 'fusionsite', 'shotgunclear', 'big15', 'big2s15', 'big100',
         'big1M', 'blastdamage', 'basic', 'fixture', 'fixturesite', 'californium', 'craters', 'landfill',
-        'productivity', 'testcount', 'globals', 'savedglobals', 'achieve', 'achievecheat', 'everything',
+        'productivity', 'testcount', 'qualitysite', 'globals', 'savedglobals', 'achieve', 'achievecheat', 'everything',
         'crateredges', 'testgui', 'multiforcea', 'multiforceb', 'multiforcec')
     $read = @([regex]::Matches((Get-Content -LiteralPath $control -Raw), 'probes\.(\w+)\s*=') |
         ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)

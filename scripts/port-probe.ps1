@@ -53,9 +53,10 @@
 .PARAMETER Probe
     The probe's name, passed as --test-arg: testsite, testsite15, fusionsite, shotgunclear, big15,
     big2s15, big100, big1M, blastdamage, basic, fixture, fixturesite, californium, craters,
-    landfill, productivity, testcount, globals, savedglobals; or achieve, achievecheat, everything,
-    crateredges, testgui, multiforcea, multiforceb and multiforcec, which run windowed. The comment
-    above each probe in port-probe/control.lua says what it does and what it needs to pass.
+    landfill, productivity, testcount, qualitysite, globals, savedglobals; or achieve, achievecheat,
+    everything, crateredges, testgui, multiforcea, multiforceb and multiforcec, which run windowed.
+    The comment above each probe in port-probe/control.lua says what it does and what it needs to
+    pass.
 
     A name control.lua does not define in exact case, as Achieve, is refused, exit 1, before
     anything is built or the game started (#145). The runner reads a probe only from a line that
@@ -71,6 +72,11 @@
     settings-final-fixes.lua sets each one's default_value, which is what a run with no
     mod-settings.dat uses. A hashtable cannot pass through pwsh -File, which hands every argument
     over as a string, so a run with -Settings goes through -Command, as in the example.
+
+.PARAMETER With
+    Mods that ship with the game to turn on, comma-separated, as -With quality, with what they
+    require. Without it the game runs on base alone. qualitysite needs quality, and fails saying so
+    without it.
 
 .PARAMETER TestTicks
     The most ticks the game runs before it gives up on the probe. A windowed run (achieve,
@@ -104,6 +110,9 @@
     pwsh -File scripts/port-probe.ps1 -Probe craters
 
 .EXAMPLE
+    pwsh -File scripts/port-probe.ps1 -Probe qualitysite -With quality
+
+.EXAMPLE
     pwsh -File scripts/port-probe.ps1 -Probe achieve -OutputDir ../scratch/achieve-output
 
 .EXAMPLE
@@ -119,6 +128,7 @@
 param(
     [Parameter(Mandatory)] [string] $Probe,
     [hashtable] $Settings = @{},
+    [string] $With = '',
     [int] $TestTicks = 20000,
     [switch] $KeepTemp,
     [string] $OutputDir = ''
@@ -291,9 +301,10 @@ try {
     # ForEach-Object rather than .Name, which strict mode refuses on an empty list.
     $harnessesBefore = @(Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'load-harness-*' -ErrorAction SilentlyContinue |
         ForEach-Object Name)
-    $harness = New-LoadHarness -Mods $mods
+    $harness = New-LoadHarness -Mods $mods -With @($With -split ',' | ForEach-Object Trim | Where-Object { $_ })
     # Printed first, so a run can be told apart from other sessions' runs while it is still going.
     Write-Host "harness: $($harness.Temp)"
+    if ($harness.EnabledBundled) { Write-Host "with: $($harness.EnabledBundled -join ', ')" }
     Write-HarnessModList -Harness $harness
     if ($windowed) {
         # Windowed runs take turns (#42): side by side they load graphics slowly and can stall. The
