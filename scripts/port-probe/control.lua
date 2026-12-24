@@ -42,6 +42,15 @@ local function finish(passed, why)
   script.finish_test(passed)
 end
 
+-- A probe's checks: the first function says one, good or not, and the second whether all were good.
+local function checker(name)
+  local ok = true
+  return function(good, ...)
+    say(name, good and "ok" or "WRONG", ...)
+    if not good then ok = false end
+  end, function() return ok end
+end
+
 local function effects_named(pattern)
   local n = 0
   for _, e in pairs(storage.effects) do
@@ -77,9 +86,10 @@ local probes = {}
 -- requires. Birdshot has none (CLAUDE.md, Left deliberately).
 local SHOTGUN_ITEMS = 6
 
--- Generated shotgun ammo fired from gun turrets at worms, one turret per item, far apart. A pass
--- needs, for every item, the worm damaged or killed and a hit within 4 tiles of the worm: a blast
--- at the turret can reach a worm 14 tiles away, so damage alone does not show the shot got there.
+-- Generated shotgun ammo fired at worms from the probe mod's shotgun turrets, a gun turret that takes
+-- shotgun shells (#187), one per item, far apart. A pass needs, for every item, the worm damaged or
+-- killed and a hit within 4 tiles of the worm: a blast at the turret can reach a worm 14 tiles away,
+-- so damage alone does not show the shot got there.
 -- A worm can die with no damage event, because the crater script removes entities itself.
 -- It runs on a surface of its own made only of lab tiles, so there are no trees, rocks, water or
 -- enemy bases: on the random default map a turret took a closer enemy, or a shell went off on a
@@ -100,7 +110,7 @@ probes.shotgunclear = function()
       for i, name in pairs(items) do
         local pos = {x = i * 700, y = 0}
         generate(pos, 2, lab)
-        local turret = lab.create_entity{name = "gun-turret", position = pos, force = "player"}
+        local turret = lab.create_entity{name = "tn-probe-shotgun-turret", position = pos, force = "player"}
         local inserted = turret.insert{name = name, count = 10}
         local worm = lab.create_entity{name = "small-worm-turret", position = {pos.x + 14, pos.y}, force = "enemy"}
         storage.worm_damage[worm.unit_number] = 0
@@ -129,6 +139,71 @@ probes.shotgunclear = function()
         if (damage == 0 and s.worm.valid) or near_worm == 0 then ok = false end
       end
       finish(ok, "all " .. SHOTGUN_ITEMS .. " generated shotgun items damaged or killed their worm with a hit within 4 tiles of it")
+    end},
+  }
+end
+
+-- Where the generated cannon and shotgun shells go (#187): seven cannon shells and the shotgun items.
+-- A pass needs, for each cannon shell, a tank to take it in its cannon slot, and to take none once
+-- that slot is full of base's cannon shells, which leaves the machine gun slot to refuse it; for
+-- each shotgun shell, a tank to take none and the probe mod's shotgun turret to take it; and a gun
+-- turret to take none of them. Base's firearm magazine must go in the tank's machine gun slot and
+-- the gun turret, so that a refusal is not a slot that takes nothing.
+local CANNON_ITEMS = 7
+local CANNON_SLOT, MACHINE_GUN_SLOT = 1, 2
+probes.shellslots = function()
+  local function names(pattern)
+    local found = {}
+    for name, _ in pairs(prototypes.item) do
+      if string.match(name, pattern) then found[#found + 1] = name end
+    end
+    table.sort(found)
+    return found
+  end
+  -- How many of a shell an entity takes, and the ammo slot of a tank it went in, or 0.
+  local function take(entity, shell)
+    local inv = entity.get_inventory(entity.type == "car" and defines.inventory.car_ammo or defines.inventory.turret_ammo)
+    local taken, slot = inv.insert{name = shell, count = 1}, 0
+    for i = 1, #inv do
+      if inv[i].valid_for_read and inv[i].name == shell then slot = i end
+    end
+    return taken, slot
+  end
+  return {
+    {1, function()
+      generate({x = 0, y = 0}, 2)
+      local function fresh(name)
+        return surface().create_entity{name = name, position = {x = 0, y = 0}, force = "player"}
+      end
+      local function try(name, shell, filled)
+        local entity = fresh(name)
+        if filled then entity.get_inventory(defines.inventory.car_ammo)[CANNON_SLOT].set_stack{name = "cannon-shell", count = prototypes.item["cannon-shell"].stack_size} end
+        local taken, slot = take(entity, shell)
+        entity.destroy()
+        return taken, slot
+      end
+      local check, passed = checker("shellslots")
+      local _, magazine_slot = try("tank", "firearm-magazine")
+      check(magazine_slot == MACHINE_GUN_SLOT, "tank takes firearm-magazine in slot", magazine_slot)
+      check(try("gun-turret", "firearm-magazine") == 1, "gun turret takes firearm-magazine")
+      local cannon = names("^cannon%-shell%-")
+      local shotgun = names("^shotgun%-shell%-%a+%-")
+      check(#cannon == CANNON_ITEMS and #shotgun == SHOTGUN_ITEMS, "found", #cannon, "cannon and", #shotgun, "shotgun items")
+      for _, shell in pairs(cannon) do
+        local taken, slot = try("tank", shell)
+        local with_full_cannon, other_slot = try("tank", shell, true)
+        local turret = try("gun-turret", shell)
+        check(taken == 1 and slot == CANNON_SLOT and with_full_cannon == 0 and turret == 0, shell, "tank slot", slot,
+          "with the cannon full", with_full_cannon, "in slot", other_slot, "gun turret", turret)
+      end
+      for _, shell in pairs(shotgun) do
+        local taken, slot = try("tank", shell)
+        local turret = try("gun-turret", shell)
+        local shotgun_turret = try("tn-probe-shotgun-turret", shell)
+        check(taken == 0 and turret == 0 and shotgun_turret == 1, shell, "tank", taken, "in slot", slot,
+          "gun turret", turret, "shotgun turret", shotgun_turret)
+      end
+      finish(passed(), "the tank's cannon takes the cannon shells, and its machine gun and a gun turret refuse them and the shotgun shells")
     end},
   }
 end
