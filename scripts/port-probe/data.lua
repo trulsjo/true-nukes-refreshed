@@ -21,8 +21,8 @@ tree.max_health = 1000
 tree.autoplace = nil
 tree.minable = nil
 
--- A gun turret that takes shotgun shells, for the shotgunclear and shellslots probes (#187): base has
--- no turret that does.
+-- A gun turret that takes shotgun shells, for the shotgunclear and shellslots probes (#187): base
+-- has no turret that does.
 local shotgun_turret = table.deepcopy(data.raw["ammo-turret"]["gun-turret"])
 shotgun_turret.name = "tn-probe-shotgun-turret"
 shotgun_turret.attack_parameters.ammo_category = "shotgun-shell"
