@@ -30,8 +30,8 @@ shotgun_turret.minable = nil
 
 -- Targets for the qualitydamage probe (#191), with health no blast there can take. One takes only
 -- explosion damage and one only fire, so that blast and heat are read apart, and neither takes the
--- radiation clouds' poison. The car takes everything: a thermobaric's fire hits a vehicle with other
--- numbers than a building.
+-- radiation clouds' poison. The car takes everything: a thermobaric's fire hits a vehicle with
+-- other numbers than a building.
 local function target(source, name, only)
   local e = table.deepcopy(source)
   e.name = name
