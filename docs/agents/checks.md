@@ -218,8 +218,8 @@ the probe mod finds a probe by its exact name (#145).
   and the run prints a `with:` line naming what it turned on (#190). `qualitysite` and
   `qualitydamage` need it, and fail saying so without it:
   `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe qualitysite -With quality`. It detonates
-  warheads above normal quality in both test sites. `qualitydamage` compares the damage of normal
-  and legendary blasts (#191).
+  warheads above normal quality in both test sites. `qualitydamage` compares the damage of normal,
+  uncommon and legendary blasts (#191).
 - `fusionsmall` detonates the three 3-stage atomic warheads with big fusion weapons off (#190), and
   fails saying so with the setting on. From the repository root:
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe fusionsmall -Settings @{ "enable-big-fusion-weapons" = $false }'`.

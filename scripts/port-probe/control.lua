@@ -865,7 +865,7 @@ end
 -- Blast and heat damage by the shell's quality (#191). Each case runs on a lab surface of its own, and
 -- each is compared with the normal one of its kind: the same targets at the same places, so distance
 -- cancels out, and 2400 of each kind, so the random factor averages out to about 1 %. A legendary
--- shell, and a remote call given legendary, must do 2.5 times the damage, within TOLERANCE; a remote call
+-- shell, and a remote call given legendary, must do 2.5 times the damage, and an uncommon 20 t shell 1.3 times, within TOLERANCE; a remote call
 -- with no quality, or a name no quality has, must do the normal shell's. Blast and heat are read on targets that take only
 -- explosion or only fire damage. A 20 t shell's heat is read as it hits, before its fires burn.
 --
@@ -888,8 +888,9 @@ local QUALITY_KINDS = {
     measured = {"blast", "heat", "later_blast", "later_heat"}},
 }
 local CRATERS = 12
+local QUALITY_TIMES = {uncommon = 1.3, legendary = 2.5}
 local QUALITY_CASES = {
-  {kind = "20t", quality = "normal"}, {kind = "20t", quality = "legendary"},
+  {kind = "20t", quality = "normal"}, {kind = "20t", quality = "uncommon"}, {kind = "20t", quality = "legendary"},
   {kind = "20t", remote = true}, {kind = "20t", remote = true, quality = "legendary"},
   {kind = "thermobaric", quality = "normal"}, {kind = "thermobaric", quality = "legendary"},
   {kind = "thermobaric", remote = true}, {kind = "thermobaric", remote = true, quality = "legendary"},
@@ -1030,7 +1031,7 @@ probes.qualitydamage = function()
         if case.row then case.blast_reach = reach(case.row.blast) end
         normal[case.kind] = normal[case.kind] or case
         local base = normal[case.kind]
-        local want = case.quality == "legendary" and 2.5 or 1
+        local want = QUALITY_TIMES[case.quality] or 1
         for _, what in pairs(QUALITY_KINDS[case.kind].measured) do
           local got, of = case[what] or 0, base[what] or 0
           check(of > 0 and math.abs(got / of - want) <= TOLERANCE * want / 2.5, case.name, what,
@@ -1059,7 +1060,7 @@ probes.qualitydamage = function()
       end
       check(craters[1] > 0 and math.abs(craters[2.5] - craters[1]) <= 10, "20t crater tiles on average, normal", string.format("%.1f", craters[1]),
         "legendary", string.format("%.1f", craters[2.5]), "each from", least, "to", most)
-      finish(passed(), "legendary does 2.5 times normal's blast and heat, as far out and with the same crater, by shell and remote call")
+      finish(passed(), "legendary does 2.5 times normal's blast and heat, as far out and with the same crater, by shell and remote call, and uncommon 1.3 times")
     end},
   }
 end
