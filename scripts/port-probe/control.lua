@@ -1829,6 +1829,7 @@ probes.sitecountdown = function()
     end},
     {4500, function()
       local check, passed = checker("sitecountdown")
+      check(prototypes.quality["tn-probe-quality"] ~= nil, "the quality the probe mod adds is there")
       local normal = {}
       for _, run in pairs(runs) do
         for _, e in pairs(storage.effects) do
