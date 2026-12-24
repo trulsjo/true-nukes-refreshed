@@ -5,8 +5,9 @@
 #
 # One form for each way .githooks/ and .github/workflows/ run a tools script, but the runs listed
 # below; the -SelfTest of each tools script they run, of the load harness's scripts, of
-# locale-check.ps1 and of pin-measure.ps1 (grado-factorio-tools#318, ruling 3); and each script of
-# this repository's own that reaches into vendor/, but one (#103). What has no form:
+# locale-check.ps1, of fetch-mods.ps1 and of pin-measure.ps1 (grado-factorio-tools#318, ruling 3);
+# and each script of this repository's own that reaches into vendor/, but one (#103). What has no
+# form:
 # - .githooks/pre-commit's runs over the staged files. A clone's index matches HEAD, so such a run
 #   reads nothing. Its lints have their -SelfTest forms, markdown-check.ps1 an -All form too, and
 #   the four script lints the forms of check.yml's runs of them (Truls at triage on #103).
@@ -71,6 +72,9 @@
         @{ Name = 'param-check-scripts-tests'; From = 'tools'; Script = 'param-check.ps1'; Args = @('scripts/tests') }
         @{ Name = 'variable-case-check-scripts'; From = 'tools'; Script = 'variable-case-check.ps1'; Args = @('scripts') }
         @{ Name = 'variable-case-check-scripts-tests'; From = 'tools'; Script = 'variable-case-check.ps1'; Args = @('scripts/tests') }
+        # The integrations' mod sets are fetched by it, from scripts/mod-sets.psd1, whose lanes
+        # -PinFile certifies. Loopback only.
+        @{ Name = 'fetch-mods-selftest'; From = 'tools'; Script = 'fetch-mods.ps1'; Args = @('-SelfTest', '-PinFile', 'scripts/mod-sets.psd1') }
         # The post-checkout, post-merge and post-rewrite hooks run it on the checkout (above).
         @{ Name = 'follow-pin-selftest'; From = 'tools'; Script = 'follow-pin.ps1'; Args = @('-SelfTest') }
         # check.yml runs both on the whole tree, with the arguments its steps give.

@@ -13,3 +13,6 @@
 # Where the shared hang guard, refuse-hanging-bash.ps1 under vendor/grado-factorio-tools/scripts/,
 # logs each command it refuses.
 /.claude/refused-bash.log
+
+# Other mods fetched at the pins in scripts/mod-sets.psd1. Reproducible, large, and never our code.
+/.mod-cache/
