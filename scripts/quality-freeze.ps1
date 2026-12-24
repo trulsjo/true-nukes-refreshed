@@ -42,7 +42,8 @@
     Runs per quality.
 
 .PARAMETER LogDirectory
-    Where each run's factorio-current.log is kept, named <quality>-<n>.log.
+    Where each run's factorio-current.log is kept, named <quality>-<n>.log. The logs an earlier set
+    left there under those names, and its create.log, are removed first.
 
 .EXAMPLE
     pwsh -NoProfile -File scripts/quality-freeze.ps1
@@ -70,6 +71,8 @@ function Assert-Alone([string] $When) {
 
 Assert-Alone 'at the start'
 New-Item -ItemType Directory -Force $LogDirectory | Out-Null
+Get-ChildItem -LiteralPath $LogDirectory -File |
+    Where-Object Name -match '^(create|(normal|legendary)-\d+)\.log$' | Remove-Item
 
 # One run of the game, its log kept as $Tag.log. Returns the log's lines.
 function Invoke-Run([string[]] $Arguments, [string] $Tag) {
