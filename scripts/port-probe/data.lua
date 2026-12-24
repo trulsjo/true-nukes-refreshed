@@ -59,3 +59,15 @@ data:extend{car, flying, tree, shotgun_turret, centrifuge,
   target(data.raw.container["steel-chest"], "tn-probe-blast-target", "explosion"),
   target(data.raw.container["steel-chest"], "tn-probe-heat-target", "fire"),
   target(data.raw.car.car, "tn-probe-target-car")}
+
+-- A recycler a hundred times as fast that needs no power and keeps what it makes, for the
+-- siterecycle probe (#193).
+if mods["recycler"] then
+  local recycler = table.deepcopy(data.raw.furnace.recycler)
+  recycler.name = "tn-probe-fast-recycler"
+  recycler.crafting_speed = 100 * recycler.crafting_speed
+  recycler.energy_source = {type = "void"}
+  recycler.vector_to_place_result = nil
+  recycler.minable = nil
+  data:extend{recycler}
+end

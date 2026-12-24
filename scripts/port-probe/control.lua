@@ -1789,6 +1789,131 @@ probes.centrifugequality = function()
   return steps
 end
 
+-- How long a test site of each quality counts down (#193): the ticks from putting the same warhead in
+-- to its blast. A pass needs, for both sites, every quality to take as long as normal, among them the
+-- one the probe mod adds in its data-updates.lua, and every other site to have more health than a
+-- normal one.
+local COUNTDOWN_SITES = {
+  {site = "nuclear-test-site", warhead = "TN-warhead-20--1", effect = "Atomic Weapon hit 20t"},
+  {site = "fusion-test-site", warhead = "TN-warhead-big--1", recipe = "detonation-atomic-2-stage-15kt-1",
+    effect = "Atomic Weapon hit 15kt"},
+}
+probes.sitecountdown = function()
+  local runs, start_tick = {}, nil
+  return {
+    {1, function()
+      if not script.active_mods["quality"] then
+        finish(false, "this probe needs the quality mod: run port-probe.ps1 with -With quality")
+        return
+      end
+      player_with_character()
+      local qualities = {}
+      for name, _ in pairs(prototypes.quality) do
+        -- quality-unknown is the game's stand-in for one a removed mod had.
+        if name ~= "quality-unknown" then qualities[#qualities + 1] = name end
+      end
+      say("sitecountdown qualities", table.concat(qualities, " "))
+      for _, case in pairs(COUNTDOWN_SITES) do
+        for _, quality in pairs(qualities) do
+          local lab = game.create_surface("tn-countdown-" .. case.site .. "-" .. quality)
+          lab.generate_with_lab_tiles = true
+          generate({x = 0, y = 0}, 3, lab)
+          local building = lab.create_entity{name = case.site, position = {x = 0, y = 0}, force = "player",
+            quality = quality, raise_built = true}
+          if case.recipe then building.set_recipe(case.recipe) end
+          building.insert{name = case.warhead, count = 1}
+          runs[#runs + 1] = {case = case, quality = quality, surface = lab.index, health = building.max_health}
+        end
+      end
+      start_tick = game.tick
+    end},
+    {4500, function()
+      local check, passed = checker("sitecountdown")
+      local normal = {}
+      for _, run in pairs(runs) do
+        for _, e in pairs(storage.effects) do
+          if e.surface == run.surface and e.id == run.case.effect then run.ticks = run.ticks or e.tick - start_tick end
+        end
+        if run.quality == "normal" then normal[run.case.site] = run end
+      end
+      for _, run in pairs(runs) do
+        local base = normal[run.case.site]
+        check(run.ticks ~= nil and run.ticks == base.ticks and (run == base or run.health > base.health),
+          run.case.site, run.quality, "ticks", run.ticks, "health", run.health)
+      end
+      finish(#runs > 0 and passed(), "each site counts down as long at every quality, and a better one has more health")
+    end},
+  }
+end
+
+-- What a recycler does with the test sites (#193). A pass needs a real recycler to take each site;
+-- the probe mod's fast ones to return, over SITES_RECYCLED of each, a quarter of every ingredient on
+-- average and nothing else; and no recycling recipe for a detonation-* item.
+local SITES_RECYCLED, FAST_RECYCLERS = 1000, 10
+probes.siterecycle = function()
+  local sites = {{name = "nuclear-test-site"}, {name = "fusion-test-site"}}
+  local check, passed = checker("siterecycle")
+  local LAST = 2500
+  local function tend()
+    for _, site in pairs(sites) do
+      for _, m in pairs(site.machines) do
+        if m.left > 0 then m.left = m.left - m.entity.insert{name = site.name, count = 1} end
+        local output = m.entity.get_output_inventory()
+        for _, stack in pairs(output.get_contents()) do site.made[stack.name] = (site.made[stack.name] or 0) + stack.count end
+        output.clear()
+      end
+    end
+  end
+  local steps = {
+    {1, function()
+      if not script.active_mods["recycler"] then
+        finish(false, "this probe needs the recycler mod: run port-probe.ps1 with -With quality")
+        return
+      end
+      -- The recycler's own technology unlocks every recycling recipe.
+      game.forces.player.technologies.recycling.researched = true
+      generate({x = 0, y = 0}, 3)
+      for i, site in pairs(sites) do
+        local real = surface().create_entity{name = "recycler", position = {-20, i * 8}, force = "player"}
+        local took = real.insert{name = site.name, count = 1}
+        check(took == 1, "a recycler took", took, site.name)
+        site.machines, site.made = {}, {}
+        for k = 1, FAST_RECYCLERS do
+          site.machines[k] = {left = SITES_RECYCLED / FAST_RECYCLERS,
+            entity = surface().create_entity{name = "tn-probe-fast-recycler", position = {k * 4, i * 8}, force = "player"}}
+        end
+      end
+      local detonations, recycled = 0, {}
+      for name, _ in pairs(prototypes.item) do
+        if string.match(name, "^detonation%-") then
+          detonations = detonations + 1
+          if prototypes.recipe[name .. "-recycling"] then recycled[#recycled + 1] = name end
+        end
+      end
+      check(detonations > 0 and #recycled == 0, detonations, "detonation items, with a recycling recipe:", #recycled, table.concat(recycled, " "))
+    end},
+  }
+  for tick = 2, LAST - 1, 4 do steps[#steps + 1] = {tick, tend} end
+  steps[#steps + 1] = {LAST, function()
+    tend()
+    for _, site in pairs(sites) do
+      local busy = 0
+      for _, m in pairs(site.machines) do
+        if m.left > 0 or m.entity.is_crafting() then busy = busy + 1 end
+      end
+      check(busy == 0, SITES_RECYCLED, site.name, "recycled, recyclers with some left", busy)
+      for _, ingredient in pairs(prototypes.recipe[site.name].ingredients) do
+        local got, want = (site.made[ingredient.name] or 0) / SITES_RECYCLED, ingredient.amount / 4
+        check(math.abs(got - want) <= 0.1, site.name, ingredient.name, string.format("%.2f", got), "a site, want", want)
+        site.made[ingredient.name] = nil
+      end
+      check(next(site.made) == nil, site.name, "gave anything else:", next(site.made) or "no")
+    end
+    finish(passed(), "a recycler takes both sites and returns a quarter of each ingredient, and no detonation item recycles")
+  end}
+  return steps
+end
+
 -- How the crater tiles' edges look (#113), windowed because a headless run draws nothing. Stills go
 -- to script-output/crateredges/, which port-probe.ps1 -OutputDir keeps; in the panel and the rings
 -- each tile is named by a text drawn beside it. Three scenes, each on grass-1 far from the
