@@ -46,3 +46,10 @@ end
 if mods["apm_nuclear_ldinc"] then
   require("compatibility.APM-final-fixes")
 end
+
+-- A test site counts down as long at every quality (#193). Here, so that qualities other mods add in
+-- data-updates.lua are there: one missing from the list speeds the site up by its own multiplier.
+local site_speeds = {}
+for quality, _ in pairs(data.raw.quality) do site_speeds[quality] = 1 end
+data.raw.furnace["nuclear-test-site"].crafting_speed_quality_multiplier = site_speeds
+data.raw["assembling-machine"]["fusion-test-site"].crafting_speed_quality_multiplier = site_speeds
