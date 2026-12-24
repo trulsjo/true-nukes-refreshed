@@ -1789,10 +1789,10 @@ probes.centrifugequality = function()
   return steps
 end
 
--- How long a test site of each quality counts down (#193): the ticks from putting the same warhead in
--- to its blast. A pass needs, for both sites, every quality to take as long as normal, among them the
--- one the probe mod adds in its data-updates.lua, and every other site to have more health than a
--- normal one.
+-- How long a test site of each quality counts down (#193): the ticks from putting the same warhead
+-- in to its blast. A pass needs, for both sites, every quality to take as long as normal, among
+-- them the one the probe mod adds in its data-updates.lua, and every other site to have more health
+-- than a normal one.
 local COUNTDOWN_SITES = {
   {site = "nuclear-test-site", warhead = "TN-warhead-20--1", effect = "Atomic Weapon hit 20t"},
   {site = "fusion-test-site", warhead = "TN-warhead-big--1", recipe = "detonation-atomic-2-stage-15kt-1",
@@ -1848,8 +1848,8 @@ probes.sitecountdown = function()
 end
 
 -- What a recycler does with the test sites (#193). A pass needs a real recycler to take each site;
--- the probe mod's fast ones to return, over SITES_RECYCLED of each, a quarter of every ingredient on
--- average and nothing else; and no recycling recipe for a detonation-* item.
+-- the probe mod's fast ones to return, over SITES_RECYCLED of each, a quarter of every ingredient
+-- on average and nothing else; and no recycling recipe for a detonation-* item.
 local SITES_RECYCLED, FAST_RECYCLERS = 1000, 10
 probes.siterecycle = function()
   local sites = {{name = "nuclear-test-site"}, {name = "fusion-test-site"}}
