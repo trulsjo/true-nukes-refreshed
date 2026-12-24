@@ -58,13 +58,17 @@ local function build(surface, x0, y0)
   end
 end
 
+-- What build puts down.
+local BUILT = {"transport-belt", "stone-wall", "assembling-machine-2", "inserter", "steel-chest", "medium-electric-pole"}
+
 -- What the blast can kill, by kind, counted before and after it, outside the timed ticks. The
--- enemies are named by type, as the fires a blast leaves can belong to the enemy force too.
+-- enemies are named by type and the buildings by name, as the smoke and fires a blast leaves belong
+-- to forces too.
 local function counts(at)
   local s = game.surfaces[1]
   out("counts", at, "trees", s.count_entities_filtered{type = "tree"},
     "enemies", s.count_entities_filtered{force = "enemy", type = {"unit", "unit-spawner", "turret"}},
-    "buildings", s.count_entities_filtered{force = "player"})
+    "buildings", s.count_entities_filtered{force = "player", name = BUILT})
 end
 
 script.on_init(function()
