@@ -216,7 +216,7 @@ probes.qualitysite = function()
         end
         say("qualitysite", case.site, case.quality, case.warhead, "blasts", table.concat(seen, ","),
           case.pack, tests[case.pack])
-        if right == 0 or wrong > 0 or tests[case.pack] ~= 1 then ok = false end
+        if right ~= 1 or wrong > 0 or tests[case.pack] ~= 1 then ok = false end
       end
       finish(ok, "each warhead detonated at its own quality and its test was counted once")
     end},
