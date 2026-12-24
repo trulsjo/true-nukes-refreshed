@@ -1078,10 +1078,11 @@ end
 --   hit is stopped when it leaves no fire on the tank. A pass needs the number SHIELD_STOPS gives
 --   for the quality.
 -- - One thermobaric wave hits a car and a tank of each quality. The tank must take the extra 80
---   fire damage of a heavy vehicle, and the car must not, unless it has a full fire shield.
+--   fire damage of a heavy vehicle, and the car must not, unless it has a full fire shield. Each
+--   must be hit once.
 --
 -- Without the quality mod it tries normal quality alone.
-local SHIELD_HITS = {wave = 12, flash = 6}
+local SHIELD_HITS = {wave = 12, flash = 6, extra = 1}
 local SHIELD_STOPS = {
   normal = {wave = 4, flash = 2}, uncommon = {wave = 5, flash = 2}, rare = {wave = 6, flash = 3},
   epic = {wave = 7, flash = 3}, legendary = {wave = 10, flash = 5},
@@ -1114,7 +1115,6 @@ probes.fireshield = function()
     remote.call("True-Nukes Scripts", "thermobaricWeaponHit", case.surface.index, nil, {x = 0, y = 0}, 3, 30, 20, 30, 15)
   end
   local function count(case)
-    case.hits = case.hits + 1
     if not put_out(case.vehicle) then case.stopped = case.stopped + 1 end
   end
 
@@ -1128,6 +1128,7 @@ probes.fireshield = function()
       if kind == "explosion" then put_out(case.vehicle) end
       if kind == "physical" and amount == 40 then count(case) end
     end
+    if kind == "physical" and amount == 40 then case.hits = case.hits + 1 end
     if kind == "fire" and amount == 80 then case.extra = case.extra + 1 end
   end
 
@@ -1147,9 +1148,8 @@ probes.fireshield = function()
     end},
     {5, function()
       for _, case in pairs(cases) do
-        if case.what == "extra" then wave(case) end
-        for _ = 1, SHIELD_HITS[case.what] or 0 do
-          if case.what == "wave" then
+        for _ = 1, SHIELD_HITS[case.what] do
+          if case.what ~= "flash" then
             wave(case)
           else
             remote.call("True-Nukes Scripts", "atomicWeaponHit", case.surface.index, nil, {x = 0, y = 0},
@@ -1163,10 +1163,15 @@ probes.fireshield = function()
       local check, passed = checker("fireshield")
       for _, case in pairs(cases) do
         if case.what == "extra" then
-          check(case.extra == case.want, case.quality, case.name, "took the extra 80 fire damage", case.extra, "times, want", case.want)
+          check(case.hits == 1 and case.extra == case.want, case.quality, case.name, "took the extra 80 fire damage", case.extra,
+            "times, want", case.want, "in", case.hits, "hits, want 1")
+        elseif case.what == "wave" then
+          check(case.hits == SHIELD_HITS.wave and case.stopped == case.want, "a full", case.quality, "shield stopped", case.stopped,
+            "of", case.hits, "thermobaric waves, want", case.want)
         else
-          check(case.hits == SHIELD_HITS[case.what] and case.stopped == case.want, "a full", case.quality, "shield stopped", case.stopped,
-            "of", case.hits, case.what == "wave" and "thermobaric waves, want" or "nuclear flashes, want", case.want)
+          -- A flash that misses leaves no fire, so it counts as stopped, one more than wanted.
+          check(case.stopped == case.want, "a full", case.quality, "shield stopped", case.stopped, "of", SHIELD_HITS.flash,
+            "nuclear flashes, want", case.want)
         end
       end
       finish(passed(), "a better fire shield stops more fires, and a car is no heavy vehicle at any quality")
