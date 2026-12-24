@@ -170,6 +170,59 @@ probes.testsite15 = test_site_probe("nuclear-test-site", nil, "TN-warhead-15k--1
 probes.fusionsite = test_site_probe("fusion-test-site", "detonation-atomic-2-stage-15kt-1", "TN-warhead-big--1",
   "Atomic Weapon hit 15kt", nil, 4500)
 
+-- Warheads above normal quality in the test sites (#190), each on a lab-tile surface of its own: a
+-- legendary 20 t and an uncommon 500 t in nuclear-test-sites, and a legendary 15 kt two-stage in a
+-- fusion-test-site. A pass needs, for each, its blast's trigger effect on its surface with the
+-- warhead's quality in event.quality, no blast there of another quality, and its test counted once.
+-- It needs the quality mod, port-probe.ps1 -With quality.
+probes.qualitysite = function()
+  local cases = {
+    {site = "nuclear-test-site", warhead = "TN-warhead-20--1", quality = "legendary",
+      effect = "Atomic Weapon hit 20t", pack = "test-pack-atomic-20t-1"},
+    {site = "nuclear-test-site", warhead = "TN-warhead-500--1", quality = "uncommon",
+      effect = "Atomic Weapon hit 500t", pack = "test-pack-atomic-500t-1"},
+    {site = "fusion-test-site", warhead = "TN-warhead-big--1", quality = "legendary",
+      recipe = "detonation-atomic-2-stage-15kt-1", effect = "Atomic Weapon hit 15kt",
+      pack = "test-pack-atomic-2-stage-15kt-1"},
+  }
+  return {
+    {1, function()
+      if not script.active_mods["quality"] then
+        finish(false, "this probe needs the quality mod: run port-probe.ps1 with -With quality")
+        return
+      end
+      player_with_character()
+      for i, case in pairs(cases) do
+        local lab = game.create_surface("tn-qualitysite-" .. i)
+        lab.generate_with_lab_tiles = true
+        generate({x = 0, y = 0}, 3, lab)
+        case.surface = lab.index
+        local building = lab.create_entity{name = case.site, position = {x = 0, y = 0}, force = "player", raise_built = true}
+        if case.recipe then building.set_recipe(case.recipe, case.quality) end
+        say("qualitysite", case.site, "inserted", case.quality, case.warhead,
+          building.insert{name = case.warhead, count = 1, quality = case.quality})
+      end
+    end},
+    {4500, function()
+      local ok = true
+      local tests = (remote.call("True-Nukes Scripts", "getGlobal").nuclearTests or {})[game.forces.player.index] or {}
+      for _, case in pairs(cases) do
+        local right, wrong, seen = 0, 0, {}
+        for _, e in pairs(storage.effects) do
+          if e.surface == case.surface and string.match(e.id, "Weapon hit") then
+            seen[#seen + 1] = e.id .. " " .. tostring(e.quality)
+            if e.id == case.effect and e.quality == case.quality then right = right + 1 else wrong = wrong + 1 end
+          end
+        end
+        say("qualitysite", case.site, case.quality, case.warhead, "blasts", table.concat(seen, ","),
+          case.pack, tests[case.pack])
+        if right == 0 or wrong > 0 or tests[case.pack] ~= 1 then ok = false end
+      end
+      finish(ok, "each warhead detonated at its own quality and its test was counted once")
+    end},
+  }
+end
+
 -- Nuclear tests counted per force (#115), each a real detonation at a test site on a lab-tile
 -- surface of its own, so that no blast reaches another site. Every prerequisite of the four
 -- tested technologies is researched at the start but the tested ones and expanded-atomics, which
@@ -1570,7 +1623,8 @@ end)
 script.on_event(defines.events.on_script_trigger_effect, function(event)
   if not storage.effects then return end
   local pos = event.target_position or (event.target_entity and event.target_entity.valid and event.target_entity.position)
-  storage.effects[#storage.effects + 1] = {id = event.effect_id, position = pos, tick = event.tick}
+  storage.effects[#storage.effects + 1] = {id = event.effect_id, position = pos, tick = event.tick,
+    quality = event.quality, surface = event.surface_index}
   if event.effect_id ~= "Nuke firing" then say("effect", event.effect_id, pos and (pos.x .. "," .. pos.y) or "") end
 end)
 
