@@ -14,7 +14,7 @@ weaponTypes["shotgun-shell-birdshot"]= {
   lights = {},
   image_base_shift = {4, 2},
   image_warhead_shift = {-8, -8},
-  ammo_category = "bullet",
+  ammo_category = "shotgun-shell",
   item = table.deepcopy(data.raw.ammo["piercing-shotgun-shell"]),
   projectile = table.deepcopy(data.raw.projectile["piercing-shotgun-pellet"]),
 }
@@ -49,7 +49,7 @@ weaponTypes["shotgun-shell-buckshot"]= {
   lights = {},
   image_base_shift = {4, 2},
   image_warhead_shift = {-8, -8},
-  ammo_category = "bullet",
+  ammo_category = "shotgun-shell",
   item = table.deepcopy(data.raw.ammo["piercing-shotgun-shell"]),
   projectile = table.deepcopy(data.raw.projectile["piercing-shotgun-pellet"]),
 }
@@ -90,7 +90,7 @@ weaponTypes["shotgun-shell-slug"]= {
   lights = {},
   image_base_shift = {4, 2},
   image_warhead_shift = {-8, -8},
-  ammo_category = "bullet",
+  ammo_category = "shotgun-shell",
   item = table.deepcopy(data.raw.ammo["piercing-shotgun-shell"]),
   projectile = table.deepcopy(data.raw.projectile["piercing-shotgun-pellet"]),
 }
@@ -124,7 +124,7 @@ weaponTypes["shotgun-shell"]= { -- DO NOT USE, ONLY HERE AS FALLBACK...
   lights = {},
   image_base_shift = {4, 2},
   image_warhead_shift = {-8, -8},
-  ammo_category = "bullet",
+  ammo_category = "shotgun-shell",
   item = table.deepcopy(data.raw.ammo["piercing-shotgun-shell"]),
   projectile = table.deepcopy(data.raw.projectile["piercing-shotgun-pellet"]),
 }
@@ -174,7 +174,7 @@ weaponTypes["cannon-shell"]= {
   lights = {},
   range_modifier = 3,
   image_base_shift = {-4, 0},
-  ammo_category = "bullet",
+  ammo_category = "cannon-shell",
   item = table.deepcopy(data.raw.ammo["cannon-shell"]),
   projectile = table.deepcopy(data.raw.projectile["cannon-projectile"]),
 }

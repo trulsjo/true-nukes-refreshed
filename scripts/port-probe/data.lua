@@ -1,4 +1,4 @@
--- Test-only prototypes for the blastdamage probe (#24): two copies of the car without resistances,
+-- Test-only prototypes. For the blastdamage probe (#24), two copies of the car without resistances,
 -- so their blast damage can be read off directly. The flying one has no collision layers, as a
 -- vehicle that flies over everything would.
 
@@ -21,4 +21,11 @@ tree.max_health = 1000
 tree.autoplace = nil
 tree.minable = nil
 
-data:extend{car, flying, tree}
+-- A gun turret that takes shotgun shells, for the shotgunclear and shellslots probes (#187): base has
+-- no turret that does.
+local shotgun_turret = table.deepcopy(data.raw["ammo-turret"]["gun-turret"])
+shotgun_turret.name = "tn-probe-shotgun-turret"
+shotgun_turret.attack_parameters.ammo_category = "shotgun-shell"
+shotgun_turret.minable = nil
+
+data:extend{car, flying, tree, shotgun_turret}
