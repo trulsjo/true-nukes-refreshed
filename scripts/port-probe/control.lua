@@ -1900,7 +1900,9 @@ probes.siterecycle = function()
     for _, site in pairs(sites) do
       local busy = 0
       for _, m in pairs(site.machines) do
-        if m.left > 0 or m.entity.is_crafting() then busy = busy + 1 end
+        if m.left > 0 or m.entity.is_crafting() or not m.entity.get_inventory(defines.inventory.crafter_input).is_empty() then
+          busy = busy + 1
+        end
       end
       check(busy == 0, SITES_RECYCLED, site.name, "recycled, recyclers with some left", busy)
       for _, ingredient in pairs(prototypes.recipe[site.name].ingredients) do
