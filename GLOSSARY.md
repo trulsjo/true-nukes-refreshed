@@ -71,7 +71,8 @@ _Avoid_: compatibility, for an integration
 Said of an integration that does what it was written to do on Factorio 2.1, shown by a check.
 
 **Dormant**:
-Said of an integration kept in the code but not tested, because its mod has no 2.1 release.
+Said of an integration kept in the code but not tested, because neither its mod nor a successor has
+a 2.1 release.
 
 **Successor**:
 A mod with a 2.1 release that fills an older mod's role and is a fork of it, or says it is based on
