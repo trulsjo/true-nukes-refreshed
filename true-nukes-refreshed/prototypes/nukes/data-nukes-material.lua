@@ -18,7 +18,7 @@ local reflector = "neutron-reflector";
 if settings.startup["dead-material"].value == "mod-dependant" then
 
 elseif settings.startup["dead-material"].value == "custom" then
-  boomMaterial = settings.startup["dead-material-name"].value
+  deadMaterial = settings.startup["dead-material-name"].value
 end
 
 if settings.startup["boom-material"].value == "mod-dependant" then
@@ -60,7 +60,7 @@ end
 if settings.startup["light-material"].value == "mod-dependant" then
 
 elseif settings.startup["light-material"].value == "custom" then
-  computer = settings.startup["light-material-name"].value
+  lightMaterial = settings.startup["light-material-name"].value
 end
 
 return {
