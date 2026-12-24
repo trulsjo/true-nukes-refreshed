@@ -330,3 +330,5 @@ nothing, and exits 0 over the limit too.
   time lost.
 - Its map ends at 1000 tiles or so, and a legendary blast kills farther out, so on a larger
   explored map it costs more than measured here.
+- Trust its verdict only roughly. The lowest and highest run beside each median lie far apart, and
+  sets of runs of the same blasts have come out on both sides of the limit (#196).
