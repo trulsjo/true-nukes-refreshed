@@ -1690,9 +1690,10 @@ end
 --
 -- - with two normal productivity module 3s, 10 % each, advanced californium to return PER_CRAFT of
 --   each item times 1.2, and less uranium-235 and fewer reflectors than it takes;
--- - with Quality on, the same with two legendary ones, 25 % each; a real centrifuge to take a quality module for californium processing and none for
---   advanced kovarex; and with two legendary quality module 3s, both californium recipes to give some
---   californium above normal quality, and every other item at normal only.
+-- - with Quality on, the same with two legendary ones, 25 % each; a real centrifuge to take a
+--   quality module for californium processing and none for advanced kovarex; and with two legendary
+--   quality module 3s, both californium recipes to give some californium above normal quality, and
+--   every other item at normal only.
 local CRAFTS, FAST_CENTRIFUGES = 1000, 10
 local ADVANCED_CALIFORNIUM = "advanced-californium-processing"
 local PER_CRAFT = {["uranium-235"] = 4, ["uranium-238"] = 1, ["neutron-reflector"] = 1.6, californium = 1}
