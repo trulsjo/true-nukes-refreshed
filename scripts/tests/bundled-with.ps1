@@ -11,9 +11,10 @@
     program; so the printed line is what is checked, not the exit code. A script given a wrong
     name must exit non-zero, name it, list the bundled mods, and print no such line.
 
-    The forms are one name; a list with and without a space after its comma, both in quotes under
-    -File and under -Command; a list without quotes under -Command, which PowerShell passes as an
-    array; and an empty string, which turns on nothing.
+    Under -File the forms are one name; a list in quotes, with and without a space after its comma;
+    an empty string, which turns on nothing; and a misspelt name, alone and after a good one. Under
+    -Command they are a list in quotes with a space after its comma, and a list without quotes,
+    which PowerShell passes as an array.
 
 .EXAMPLE
     pwsh -NoProfile -File scripts/tests/bundled-with.ps1
