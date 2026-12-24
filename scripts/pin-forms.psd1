@@ -90,7 +90,7 @@
         # at each pin.
         @{ Name = 'pr-body-check-selftest'; From = 'tools'; Script = 'pr-body-check.ps1'; Args = @('-SelfTest') }
         @{ Name = 'pr-body-check-body'; From = 'tools'; Script = 'pr-body-check.ps1'; Args = @('-Body', '{prbody:last-merged:2}') }
-        # The eight session hooks .claude/settings.json wires, each against that file, as
+        # The nine session hooks .claude/settings.json wires, each against that file, as
         # check.yml's step runs them; each form is both that run and the hook's -SelfTest.
         @{ Name = 'ask-before-download-selftest'; From = 'tools'; Script = 'ask-before-download.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
         @{ Name = 'refuse-python-heredoc-selftest'; From = 'tools'; Script = 'refuse-python-heredoc.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
@@ -98,6 +98,7 @@
         @{ Name = 'refuse-hanging-bash-selftest'; From = 'tools'; Script = 'refuse-hanging-bash.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
         @{ Name = 'refuse-git-hook-skip-selftest'; From = 'tools'; Script = 'refuse-git-hook-skip.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
         @{ Name = 'refuse-git-discard-selftest'; From = 'tools'; Script = 'refuse-git-discard.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
+        @{ Name = 'refuse-cd-into-mod-cache-selftest'; From = 'tools'; Script = 'refuse-cd-into-mod-cache.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
         @{ Name = 'refuse-pr-body-selftest'; From = 'tools'; Script = 'refuse-pr-body.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
         @{ Name = 'warn-skipped-install-selftest'; From = 'tools'; Script = 'warn-skipped-install.ps1'; Args = @('-SelfTest', '-Settings', '.claude/settings.json') }
         # load-check.ps1 runs it, so load-check-shotgun-items runs it as load-check.ps1 does; this
