@@ -43,7 +43,7 @@ timed, which does not settle it (#151).
 
 Set `FACTORIO_EXE` to the pinned **2.1.24 zip install, `D:\factorio-2.1\bin\x64\factorio.exe`**,
 for every run. Steam can update its install, and `port-probe.ps1` needs `--test-scenario`, which
-is new in 2.1.24. All three scripts below, two checks and a bench (`GLOSSARY.md`, and the shared
+is new in 2.1.24. All four scripts below, two checks and two benches (`GLOSSARY.md`, and the shared
 one it names), run in the shared load harness's isolated directories, so the player's own mods,
 saves and settings are neither read nor written. They need
 `git submodule update --init`. A new worktree runs it again, since a worktree checks out its own
@@ -60,8 +60,10 @@ delete follows: unlink each junction in its `mods` folder with `rmdir <link>` in
   on exit 0, which needs `PROBE RESULT PASS` and, for `crateredges` and `testgui`, their stills.
   `achieve`, `achievecheat`, `everything`, `crateredges`, `testgui` and `multiforcea` to
   `multiforcec` open a game window and take `-TestTicks 60000`; `docs/agents/checks.md` says why.
-- **`scripts/freeze-time.ps1`**, the bench, times a 15 kt blast's freeze on 2.0 against 2.1, and
+- **`scripts/freeze-time.ps1`**, a bench, times a 15 kt blast's freeze on 2.0 against 2.1, and
   **takes hours**.
+- **`pwsh -NoProfile -File scripts/quality-freeze.ps1`**, a bench too, times a normal 15 kt blast
+  against a legendary one, in 10 to 15 minutes.
 
 **Before running, changing or adding a check, read `docs/agents/checks.md`:** each script's options
 and tests, the port probes, windowed runs and their lock, temp directories, and data-stage stubs.

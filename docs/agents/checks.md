@@ -1,8 +1,8 @@
 # Checks
 
-The checks of the mods and of the repository, the tests of the scripts, and one bench,
-`freeze-time.ps1`. `CLAUDE.md` *Checks* has the setup every run needs: the pinned `FACTORIO_EXE`,
-the submodule, the commit hook and `-NoProfile`.
+The checks of the mods and of the repository, the tests of the scripts, and two benches,
+`freeze-time.ps1` and `quality-freeze.ps1`. `CLAUDE.md` *Checks* has the setup every run needs: the
+pinned `FACTORIO_EXE`, the submodule, the commit hook and `-NoProfile`.
 
 **A change to what a check or a test fails on, or to whether it runs, shows a run that goes red
 with the change and green with it reverted, on the same input, or the other way round for a change
@@ -315,3 +315,18 @@ mods (#25), judges none of the times, and blocks nothing.
   timer, as `-Disabled` writes it. It needs `FACTORIO_EXE` but no 2.0 install, starts no game, and
   takes under a minute. Run it after any change to `Invoke-Session`'s setup or `finally`.
   `scripts/pin-forms.psd1` runs it as a form when the tools pin moves.
+
+## `scripts/quality-freeze.ps1`
+
+A bench, not a check: `pwsh -NoProfile -File scripts/quality-freeze.ps1` times a normal against a
+legendary 15 kt blast on 2.1 (#196), five runs each on one save with trees, enemies and a built-up
+area, and says whether the legendary medians are within Truls's limit of 25 % longer. It blocks
+nothing, and exits 0 over the limit too.
+
+- It takes 10 to 15 minutes, and refuses to start beside another Factorio, which would slow it.
+- It holds two times to the limit, and the result is over if either is: the freeze, as
+  `freeze-time.ps1` measures it, and the time lost against 60 UPS over the whole blast. The freeze
+  can be over before the heat and the blast wave have killed much, so what they kill shows in the
+  time lost.
+- Its map ends at 1000 tiles or so, and a legendary blast kills farther out, so on a larger
+  explored map it costs more than measured here.

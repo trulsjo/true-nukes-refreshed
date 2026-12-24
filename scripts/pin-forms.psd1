@@ -23,6 +23,8 @@
 # - scripts/freeze-time.ps1 takes hours. Its reference names load-harness-lib.ps1, which a form
 #   runs, so the measurement does not list it. Its timing runs are measured nowhere; its setup and
 #   cleanup through the library are, by the freeze-time-cleanup form below.
+# - scripts/quality-freeze.ps1 takes 10 to 15 minutes and needs the machine to itself. It uses the
+#   same library as freeze-time.ps1.
 # - form-check.ps1 as check.yml runs it, with no arguments, on the gates and this file. Its
 #   -SelfTest form stands for it (Truls, at the review of PR #138), as "A -SelfTest form is
 #   enough" (Truls, recorded on grado-factorio-tools#470).
