@@ -8,7 +8,7 @@ Date: 2026-11-02
   Bugfixes:
     - Fixed buckshot and slug shotgun shells failing to load on Factorio 2.1.
     - Fixed buckshot and slug shotgun shells keeping 18 spread pellets when another mod gives the piercing shotgun shell its action deliveries or target effects as arrays.
-    - Fixed cannon and shotgun shells made from warheads being bullet ammo. The tank's cannon now takes the cannon shells, and the shotgun shells are shotgun ammo. Gun turrets and the tank's machine gun no longer take these shells: a gun turret already loaded with them in a save stops firing until they are taken out and it is given other ammo.
+    - Fixed cannon and shotgun shells made from warheads being bullet ammo. The tank's cannon now takes the cannon shells, and the shotgun shells are shotgun ammo. Gun turrets, pistols, submachine guns and the machine guns of cars and tanks no longer take these shells. Take out any that a save has in one of them. A gun turret loaded with them stops firing until you do, and until it is given other ammo.
     - Fixed the rounds weapon appearance naming image files that do not exist. No weapon uses it yet.
   Modding:
     - recipe_category on a warhead or weapontype keeps its name, and is translated into the recipe's categories for Factorio 2.1.
