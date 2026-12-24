@@ -9,7 +9,7 @@
               top-level statement before its try, which makes the probe-mod copy and the
               harness. Only a read can show this, as that try's finally removes both again.
       check   Assert-ProbeName, taken from the runner by the parser and run alone: every probe
-              scripts/port-probe/control.lua defines passes, both the 34 docs/agents/checks.md
+              scripts/port-probe/control.lua defines passes, both those docs/agents/checks.md
               lists and each name this test's own read of the file finds; Achieve, Basic,
               nosuchprobe and BIG1M are refused, each with a message naming it and listing exactly
               the probes that read found, compared ordinally, while big1M passes; basic with a soft
