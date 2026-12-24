@@ -82,7 +82,8 @@ local function research_prerequisites(tech_name)
 end
 
 -- Set by the qualitydamage probe: called with the surface index as a weapon hits, and with each
--- on_entity_damaged event of its heat targets and car.
+-- on_entity_damaged event of its heat targets and car. The fireshield probe sets the second, for
+-- its vehicles.
 local on_weapon_hit, on_target_damaged
 
 -- Each probe returns a list of {tick, function}. A function may call finish.
@@ -1065,6 +1066,110 @@ probes.qualitydamage = function()
       check(craters[1] > 0 and math.abs(craters[2.5] - craters[1]) <= 10, "20t crater tiles on average, normal", string.format("%.1f", craters[1]),
         "legendary", string.format("%.1f", craters[2.5]), "each from", least, "to", most)
       finish(passed(), "legendary does 2.5 times normal's blast and heat, as far out and with the same crater, by shell and remote call, and uncommon 1.3 times")
+    end},
+  }
+end
+
+-- What a vehicle's fire shield and its own health do to a blast's fire, by quality (#194).
+--
+-- - A full fire shield of each quality, in a tank, is hit by 12 thermobaric waves in one tick, and
+--   in another tank by 6 nuclear flashes. In one tick the shield neither charges nor pays to
+--   refill its own shield points, as it does in play, where burning ground alone can empty it. A
+--   hit is stopped when it leaves no fire on the tank. A pass needs the number SHIELD_STOPS gives
+--   for the quality.
+-- - One thermobaric wave hits a car and a tank of each quality. The tank must take the extra 80
+--   fire damage of a heavy vehicle, and the car must not, unless it has a full fire shield.
+--
+-- Without the quality mod it tries normal quality alone.
+local SHIELD_HITS = {wave = 12, flash = 6}
+local SHIELD_STOPS = {
+  normal = {wave = 4, flash = 2}, uncommon = {wave = 5, flash = 2}, rare = {wave = 6, flash = 3},
+  epic = {wave = 7, flash = 3}, legendary = {wave = 10, flash = 5},
+}
+probes.fireshield = function()
+  local cases, by_surface = {}, {}
+
+  local function put_out(vehicle)
+    local burning = false
+    for _, sticker in pairs(vehicle.stickers or {}) do
+      if sticker.name == "fire-sticker" then burning = true sticker.destroy() end
+    end
+    return burning
+  end
+  local function add(case, vehicle, x, vehicle_quality, shield_quality)
+    case.surface = game.create_surface("tn-fireshield-" .. #cases + 1)
+    case.surface.generate_with_lab_tiles = true
+    generate({x = 0, y = 0}, 2, case.surface)
+    case.vehicle = case.surface.create_entity{name = vehicle, position = {x = x, y = 0}, force = "player",
+      quality = vehicle_quality}
+    if shield_quality then
+      case.shield = case.vehicle.grid.put{name = "fire-shield-equipment", quality = shield_quality}
+      case.shield.shield, case.shield.energy = case.shield.max_shield, case.shield.max_energy
+    end
+    case.stopped, case.hits, case.extra = 0, 0, 0
+    cases[#cases + 1] = case
+    by_surface[case.surface.index] = case
+  end
+  local function wave(case)
+    remote.call("True-Nukes Scripts", "thermobaricWeaponHit", case.surface.index, nil, {x = 0, y = 0}, 3, 30, 20, 30, 15)
+  end
+  local function count(case)
+    case.hits = case.hits + 1
+    if not put_out(case.vehicle) then case.stopped = case.stopped + 1 end
+  end
+
+  -- A wave does its explosion damage, then sets fire or not, then does 40 physical damage. The
+  -- ground burning behind it can set fire too, so that is put out just before.
+  on_target_damaged = function(event)
+    local case = by_surface[event.entity.surface.index]
+    if not case or not case.vehicle.valid or case.vehicle ~= event.entity then return end
+    local kind, amount = event.damage_type.name, event.original_damage_amount
+    if case.what == "wave" then
+      if kind == "explosion" then put_out(case.vehicle) end
+      if kind == "physical" and amount == 40 then count(case) end
+    end
+    if kind == "fire" and amount == 80 then case.extra = case.extra + 1 end
+  end
+
+  return {
+    {1, function()
+      for quality, stops in pairs(SHIELD_STOPS) do
+        if prototypes.quality[quality] then
+          for what, want in pairs(stops) do
+            add({what = what, quality = quality, want = want}, "tank", what == "wave" and 12 or 40, nil, quality)
+          end
+          add({what = "extra", name = "car", quality = quality, want = 0}, "car", 12, quality)
+          add({what = "extra", name = "tank", quality = quality, want = 1}, "tank", 12, quality)
+        end
+      end
+      add({what = "extra", name = "car with a grid", quality = "normal", want = 0}, "tn-probe-grid-car", 12)
+      add({what = "extra", name = "car with a fire shield", quality = "normal", want = 1}, "tn-probe-grid-car", 12, nil, "normal")
+    end},
+    {5, function()
+      for _, case in pairs(cases) do
+        if case.what == "extra" then wave(case) end
+        for _ = 1, SHIELD_HITS[case.what] or 0 do
+          if case.what == "wave" then
+            wave(case)
+          else
+            remote.call("True-Nukes Scripts", "atomicWeaponHit", case.surface.index, nil, {x = 0, y = 0},
+              0, 3, 3, 5, 75, 25, 90, 30, 20, 0, 0, false, false)
+            count(case)
+          end
+        end
+      end
+    end},
+    {150, function()
+      local check, passed = checker("fireshield")
+      for _, case in pairs(cases) do
+        if case.what == "extra" then
+          check(case.extra == case.want, case.quality, case.name, "took the extra 80 fire damage", case.extra, "times, want", case.want)
+        else
+          check(case.hits == SHIELD_HITS[case.what] and case.stopped == case.want, "a full", case.quality, "shield stopped", case.stopped,
+            "of", case.hits, case.what == "wave" and "thermobaric waves, want" or "nuclear flashes, want", case.want)
+        end
+      end
+      finish(passed(), "a better fire shield stops more fires, and a car is no heavy vehicle at any quality")
     end},
   }
 end
@@ -2188,14 +2293,15 @@ script.on_event(defines.events.on_script_trigger_effect, function(event)
 end)
 
 -- Damage to the shotgun probe's worms, summed per worm. Worms heal, so their health at the end
--- does not show it. The qualitydamage probe's targets go to that probe.
+-- does not show it. The qualitydamage and fireshield probes' targets go to those probes.
 script.on_event(defines.events.on_entity_damaged, function(event)
   if on_target_damaged and event.entity.name ~= "small-worm-turret" then return on_target_damaged(event) end
   local unit = event.entity.unit_number
   if not (storage.worm_damage and unit and storage.worm_damage[unit]) then return end
   storage.worm_damage[unit] = storage.worm_damage[unit] + event.final_damage_amount
 end, {{filter = "name", name = "small-worm-turret"}, {filter = "name", name = "tn-probe-heat-target"},
-  {filter = "name", name = "tn-probe-target-car"}})
+  {filter = "name", name = "tn-probe-target-car"}, {filter = "name", name = "tn-probe-grid-car"},
+  {filter = "name", name = "car"}, {filter = "name", name = "tank"}})
 
 -- The tile each robot-built tile replaced, by position, for the landfill probe.
 script.on_event(defines.events.on_robot_built_tile, function(event)

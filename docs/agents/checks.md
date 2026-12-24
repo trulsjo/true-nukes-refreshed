@@ -202,14 +202,14 @@ blocks the merge, and so does a windowed run's TIMEOUT, which is no verdict, unt
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `shellslots`, `big15`,
 `big2s15`, `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `californium`,
 `craters`, `landfill`, `productivity`, `testcount`, `qualitysite`, `qualitydamage`,
-`centrifugequality`, `sitecountdown`, `siterecycle`, `fusionsmall`, `globals`, `savedglobals`,
-`achieve`, `achievecheat`, `everything`, `crateredges`, `testgui`, `multiforcea`, `multiforceb` and
-`multiforcec`. The comment above each in `scripts/port-probe/control.lua` says what it does and what
-it needs to pass. The runner checks `-Probe` against that file, the lines that start
-`probes.<name> =`, before it builds anything or starts the game, and refuses a name it does not
-define in exact case, as `Achieve` or `BIG1M`, since the probe mod finds a probe by its exact name
-(#145). `pwsh -NoProfile -File scripts/tests/probe-names.ps1` tests that check and starts no game;
-`check.yml` runs it.
+`centrifugequality`, `sitecountdown`, `siterecycle`, `fireshield`, `fusionsmall`, `globals`,
+`savedglobals`, `achieve`, `achievecheat`, `everything`, `crateredges`, `testgui`, `multiforcea`,
+`multiforceb` and `multiforcec`. The comment above each in `scripts/port-probe/control.lua` says
+what it does and what it needs to pass. The runner checks `-Probe` against that file, the lines that
+start `probes.<name> =`, before it builds anything or starts the game, and refuses a name it does
+not define in exact case, as `Achieve` or `BIG1M`, since the probe mod finds a probe by its exact
+name (#145). `pwsh -NoProfile -File scripts/tests/probe-names.ps1` tests that check and starts no
+game; `check.yml` runs it.
 
 - `basic` is the one for startup settings. A hashtable cannot pass through `-File`, so `-Settings`
   goes through `-Command`, from the repository root:
@@ -220,8 +220,9 @@ define in exact case, as `Achieve` or `BIG1M`, since the probe mod finds a probe
   `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe qualitysite -With quality`. It detonates
   warheads above normal quality in both test sites. `qualitydamage` compares the damage of normal,
   uncommon and legendary blasts (#191). `centrifugequality` runs with and without it: without it, it
-  tries only the normal productivity modules (#192). With Quality on, the probe mod adds a quality
-  of its own, `tn-probe-quality`, to every probe's run, for `sitecountdown` (#193).
+  tries only the normal productivity modules (#192). `fireshield` runs with and without it too:
+  without it, it tries only normal fire shields and vehicles (#194). With Quality on, the probe mod
+  adds a quality of its own, `tn-probe-quality`, to every probe's run, for `sitecountdown` (#193).
 - `fusionsmall` detonates the three 3-stage atomic warheads with big fusion weapons off (#190), and
   fails saying so with the setting on. From the repository root:
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe fusionsmall -Settings @{ "enable-big-fusion-weapons" = $false }'`.

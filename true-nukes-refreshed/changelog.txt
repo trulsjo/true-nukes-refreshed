@@ -7,6 +7,7 @@ Date: 2026-11-02
     - With Quality on, blast and heat damage grow with the quality of the shell, rocket or other ammo fired, up to 2.5 times for legendary. How far they reach, and the crater, stay the same. A thermobaric's fire damage as its blast passes grows too, but not the burning ground it leaves.
     - With Quality on, only the californium from the two californium recipes can come out at a better quality, and advanced kovarex enrichment takes no quality modules, as the base game's kovarex enrichment takes none. Take quality modules out of a centrifuge on advanced kovarex before you update a save: the game removes them, and you do not get them back.
     - With Quality on, a test site counts down as long at every quality, and a better one still has more health.
+    - With Quality on, a better fire shield spends less energy on each fire it stops, a legendary one 2.5 times less. Burning ground still drains any fire shield. A thermobaric's fire no longer hits a legendary car as hard as a heavy vehicle.
     - A recycler takes both test sites and returns a quarter of their ingredients.
     - The three menu simulations play again behind the main menu, switched off since True Nukes 0.3.0, run by the mod's own scripts for their blasts.
   Balancing:

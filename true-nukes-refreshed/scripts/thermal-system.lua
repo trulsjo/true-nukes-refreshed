@@ -36,14 +36,19 @@ local function damage_entity(surface, distSq, ePos, fireballSq, initialDamage, v
       end
       if(v.valid and(v.type == "unit" or v.type == "car" or v.type == "spider-vehicle")) then
         local fireShield = nil
+        local fireShieldCost
         for _,e in pairs(v.grid.equipment) do
-          if(e.name=="fire-shield-equipment" and e.energy>=1000000) then
-            fireShield = e;
-            break;
+          if(e.name=="fire-shield-equipment") then
+            -- A better shield stops more fires with the same energy
+            fireShieldCost = 1000000/e.quality.default_multiplier
+            if(e.energy>=fireShieldCost) then
+              fireShield = e;
+              break;
+            end
           end
         end
         if fireShield then
-          fireShield.energy = fireShield.energy-1000000
+          fireShield.energy = fireShield.energy-fireShieldCost
         else
           surface.create_entity{name="fire-sticker", position=ePos, target=v}
         end

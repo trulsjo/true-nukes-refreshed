@@ -55,7 +55,13 @@ centrifuge.crafting_speed = 100 * centrifuge.crafting_speed
 centrifuge.energy_source = {type = "void"}
 centrifuge.minable = nil
 
-data:extend{car, flying, tree, shotgun_turret, centrifuge,
+-- A car that can carry a fire shield, for the fireshield probe (#194): base's has no grid.
+local grid_car = table.deepcopy(data.raw.car.car)
+grid_car.name = "tn-probe-grid-car"
+grid_car.equipment_grid = "medium-equipment-grid"
+grid_car.minable = nil
+
+data:extend{car, flying, grid_car, tree, shotgun_turret, centrifuge,
   target(data.raw.container["steel-chest"], "tn-probe-blast-target", "explosion"),
   target(data.raw.container["steel-chest"], "tn-probe-heat-target", "fire"),
   target(data.raw.car.car, "tn-probe-target-car")}
