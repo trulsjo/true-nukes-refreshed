@@ -6,7 +6,7 @@
 # One form for each way .githooks/ and .github/workflows/ run a tools script, but the runs listed
 # below; the -SelfTest of each tools script they run, of the load harness's scripts, of
 # locale-check.ps1, of fetch-mods.ps1 and of pin-measure.ps1 (grado-factorio-tools#318, ruling 3);
-# and each script of this repository's own that reaches into vendor/, but one (#103). What has no
+# and each script of this repository's own that reaches into vendor/, but two (#103). What has no
 # form:
 # - .githooks/pre-commit's runs over the staged files. A clone's index matches HEAD, so such a run
 #   reads nothing. Its lints have their -SelfTest forms, markdown-check.ps1 an -All form too, and
