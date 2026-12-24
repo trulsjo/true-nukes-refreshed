@@ -47,7 +47,15 @@ local function target(source, name, only)
   return e
 end
 
-data:extend{car, flying, tree, shotgun_turret,
+-- A centrifuge a hundred times as fast that needs no power, so that the centrifugequality probe
+-- (#192) gets through a thousand crafts in a short run.
+local centrifuge = table.deepcopy(data.raw["assembling-machine"].centrifuge)
+centrifuge.name = "tn-probe-fast-centrifuge"
+centrifuge.crafting_speed = 100 * centrifuge.crafting_speed
+centrifuge.energy_source = {type = "void"}
+centrifuge.minable = nil
+
+data:extend{car, flying, tree, shotgun_turret, centrifuge,
   target(data.raw.container["steel-chest"], "tn-probe-blast-target", "explosion"),
   target(data.raw.container["steel-chest"], "tn-probe-heat-target", "fire"),
   target(data.raw.car.car, "tn-probe-target-car")}

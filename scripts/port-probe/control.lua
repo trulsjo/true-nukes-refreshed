@@ -1684,6 +1684,107 @@ probes.productivity = function()
   }
 end
 
+-- What the three centrifuge recipes that return most of what they take do with modules (#192), each
+-- case over CRAFTS crafts of normal ingredients in the probe mod's fast centrifuge, which is given
+-- exactly those and must use them up. A pass needs:
+--
+-- - with two normal productivity module 3s, 10 % each, advanced californium to return PER_CRAFT of
+--   each item times 1.2, and less uranium-235 and fewer reflectors than it takes;
+-- - with Quality on, the same with two legendary ones, 25 % each; a real centrifuge to take a quality module for californium processing and none for
+--   advanced kovarex; and with two legendary quality module 3s, both californium recipes to give some
+--   californium above normal quality, and every other item at normal only.
+local CRAFTS, FAST_CENTRIFUGES = 1000, 10
+local ADVANCED_CALIFORNIUM = "advanced-californium-processing"
+local PER_CRAFT = {["uranium-235"] = 4, ["uranium-238"] = 1, ["neutron-reflector"] = 1.6, californium = 1}
+probes.centrifugequality = function()
+  local quality_on = script.active_mods["quality"] ~= nil
+  local cases = {{recipe = ADVANCED_CALIFORNIUM, module = "productivity-module-3", quality = "normal"}}
+  if quality_on then
+    cases[2] = {recipe = ADVANCED_CALIFORNIUM, module = "productivity-module-3", quality = "legendary"}
+    cases[3] = {recipe = ADVANCED_CALIFORNIUM, module = "quality-module-3", quality = "legendary"}
+    cases[4] = {recipe = "californium-processing", module = "quality-module-3", quality = "legendary"}
+  end
+  local LAST = 9000
+
+  -- Fill each machine's inputs from what is left of its share, and empty its output.
+  local function tend()
+    for _, case in pairs(cases) do
+      for _, m in pairs(case.machines) do
+        for name, left in pairs(m.left) do
+          if left > 0 then m.left[name] = left - m.entity.insert{name = name, count = left} end
+        end
+        local output = m.entity.get_output_inventory()
+        for _, stack in pairs(output.get_contents()) do
+          case.made[stack.name] = case.made[stack.name] or {normal = 0, better = 0}
+          local grade = stack.quality == "normal" and "normal" or "better"
+          case.made[stack.name][grade] = case.made[stack.name][grade] + stack.count
+        end
+        output.clear()
+      end
+    end
+  end
+
+  local steps = {
+    {1, function()
+      game.forces.player.enable_all_recipes()
+      -- A craft gives only qualities its force has unlocked.
+      for name, _ in pairs(prototypes.quality) do game.forces.player.unlock_quality(name) end
+      generate({x = 0, y = 0}, 4)
+      for i, case in pairs(cases) do
+        case.made, case.machines, case.taken = {}, {}, {}
+        for k = 1, FAST_CENTRIFUGES do
+          local entity = surface().create_entity{name = "tn-probe-fast-centrifuge", position = {k * 4, i * 4}, force = "player"}
+          entity.set_recipe(case.recipe)
+          case.modules = entity.get_module_inventory().insert{name = case.module, count = 2, quality = case.quality}
+          local left = {}
+          for _, ingredient in pairs(prototypes.recipe[case.recipe].ingredients) do
+            left[ingredient.name] = ingredient.amount * CRAFTS / FAST_CENTRIFUGES
+            case.taken[ingredient.name] = ingredient.amount
+          end
+          case.machines[k] = {entity = entity, left = left}
+        end
+      end
+    end},
+  }
+  for tick = 2, LAST - 1, 20 do steps[#steps + 1] = {tick, tend} end
+  steps[#steps + 1] = {LAST, function()
+    tend()
+    local check, passed = checker("centrifugequality")
+    for _, case in pairs(cases) do
+      local name = case.recipe .. " with two " .. case.quality .. " " .. case.module .. "s"
+      local idle = true
+      for _, m in pairs(case.machines) do
+        if m.entity.is_crafting() or not m.entity.get_inventory(defines.inventory.crafter_input).is_empty() then idle = false end
+        for _, left in pairs(m.left) do if left > 0 then idle = false end end
+      end
+      check(idle and case.modules == 2, name, "took", case.modules, "and used up", CRAFTS, "crafts of ingredients")
+      for item, amount in pairs(case.recipe == ADVANCED_CALIFORNIUM and PER_CRAFT or {["uranium-235"] = 9, californium = 1}) do
+        local made = case.made[item] or {normal = 0, better = 0}
+        local per_craft = (made.normal + made.better) / CRAFTS
+        local shown = string.format("%s, %.2f a craft of %s taken, %d above normal", item, per_craft, tostring(case.taken[item] or 0), made.better)
+        if case.module == "productivity-module-3" then
+          check(math.abs(per_craft - 1.2 * amount) <= 0.1 and (not case.taken[item] or per_craft < case.taken[item]),
+            name, shown, "want", 1.2 * amount)
+        else
+          check(math.abs(per_craft - amount) <= 0.1 and (made.better > 0) == (item == "californium"), name, shown, "want", amount)
+        end
+      end
+    end
+    if quality_on then
+      for recipe, want in pairs({["californium-processing"] = 1, ["advanced-kovarex-enrichment-process"] = 0}) do
+        local entity = surface().create_entity{name = "centrifuge", position = {-20, 0}, force = "player"}
+        entity.set_recipe(recipe)
+        local took = entity.get_module_inventory().insert{name = "quality-module-3", count = 1}
+        check(entity.get_recipe().name == recipe and took == want, "a centrifuge on", recipe, "took", took, "quality modules, want", want)
+        entity.destroy()
+      end
+    end
+    finish(passed(), quality_on and "quality reaches only the californium, advanced kovarex takes no quality module, and advanced californium stops at 20 % productivity"
+      or "two normal productivity module 3s give advanced californium 20 %; Quality is off, so nothing else was tried")
+  end}
+  return steps
+end
+
 -- How the crater tiles' edges look (#113), windowed because a headless run draws nothing. Stills go
 -- to script-output/crateredges/, which port-probe.ps1 -OutputDir keeps; in the panel and the rings
 -- each tile is named by a text drawn beside it. Three scenes, each on grass-1 far from the

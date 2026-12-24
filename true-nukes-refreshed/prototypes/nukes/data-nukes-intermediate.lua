@@ -48,7 +48,7 @@ if(nuke_materials.smallBoomMaterial == "californium") then
       order = "r[uranium-processing]-da[californium-processing]",
       main_product = "",
       results = {
-        {type = "item", name = nuke_materials.boomMaterial, amount = 9},
+        {type = "item", name = nuke_materials.boomMaterial, amount = 9, affected_by_quality = false},
         {type = "item", name = "californium", amount = 1}
       },
       allow_decomposition = false
@@ -71,12 +71,14 @@ if(nuke_materials.smallBoomMaterial == "californium") then
       order = "r[uranium-processing]-dk[californium-processing]",
       main_product = "",
       results = {
-        {type = "item", name = nuke_materials.boomMaterial, amount = 4},
-        {type = "item", name = nuke_materials.deadMaterial, amount = 1},
-        {type = "item", name = nuke_materials.reflector, amount = 1},
-        {type = "item", name = nuke_materials.reflector, amount = 1, independent_probability = 0.6},
+        {type = "item", name = nuke_materials.boomMaterial, amount = 4, affected_by_quality = false},
+        {type = "item", name = nuke_materials.deadMaterial, amount = 1, affected_by_quality = false},
+        {type = "item", name = nuke_materials.reflector, amount = 1, affected_by_quality = false},
+        {type = "item", name = nuke_materials.reflector, amount = 1, independent_probability = 0.6, affected_by_quality = false},
         {type = "item", name = "californium", amount = 1}
       },
+      -- From 25 % the recipe would return all the uranium and reflectors it takes, or more (#192).
+      maximum_productivity = 0.2,
       allow_decomposition = false
     },
   });
@@ -107,6 +109,8 @@ data:extend{
       {type = "item", name = nuke_materials.reflector, amount = 1},
       {type = "item", name = nuke_materials.reflector, amount = 1, independent_probability = 0.6}
     },
+    -- As base's kovarex-enrichment-process: quality would reach the uranium it returns.
+    allow_quality = false,
     allow_decomposition = false
   },
   {
