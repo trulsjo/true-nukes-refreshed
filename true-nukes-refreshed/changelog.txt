@@ -4,7 +4,7 @@ Date: 2026-11-02
   Major Features:
     - Ported to Factorio 2.1, base game. Space Age and the optional mod integrations are not tested.
   Features:
-    - With Quality on, a warhead's blast and heat damage grow with its quality, up to 2.5 times for legendary. How far they reach, and the crater, stay the same. A thermobaric's fire damage as its blast passes grows too, but not the burning ground it leaves.
+    - With Quality on, blast and heat damage grow with the quality of the shell, rocket or other ammo fired, up to 2.5 times for legendary. How far they reach, and the crater, stay the same. A thermobaric's fire damage as its blast passes grows too, but not the burning ground it leaves.
     - The three menu simulations play again behind the main menu, switched off since True Nukes 0.3.0, run by the mod's own scripts for their blasts.
   Balancing:
     - Restored the thermobaric wave fire's damage per tick and starting lifetime to those of True Nukes 1.1, a thirtieth and a tenth of what they were.
