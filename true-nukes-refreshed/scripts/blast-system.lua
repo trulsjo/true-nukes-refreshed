@@ -1,4 +1,4 @@
-local function fire_damage_entity(surface, entity, force, cause, killPlanes)
+local function fire_damage_entity(surface, entity, force, cause, killPlanes, multiplier)
   if (entity.valid and entity.position and (killPlanes or entity.type ~= "car")) then
     if(not (entity.prototype.get_max_health(entity.quality) == 0)) then
       -- For thermobarics, with the blast wave carrying the fire
@@ -19,27 +19,27 @@ local function fire_damage_entity(surface, entity, force, cause, killPlanes)
           surface.create_entity{name="fire-sticker", position=entity.position, target=entity}
         end
         if(cause and cause.valid) then
-          entity.damage(20, force, "fire", cause)
+          entity.damage(20*multiplier, force, "fire", cause)
           if(entity.valid)then
-            entity.damage(40, force, "physical", cause)
+            entity.damage(40*multiplier, force, "physical", cause)
           end
           if(entity.valid and entity.type == "car" and (entity.prototype.get_max_health(entity.quality) >= 1000 or fireShield)) then
-            entity.damage(80, force, "fire", cause)
+            entity.damage(80*multiplier, force, "fire", cause)
           end
         else
-          entity.damage(20, force, "fire")
+          entity.damage(20*multiplier, force, "fire")
           if(entity.valid)then
-            entity.damage(40, force, "physical")
+            entity.damage(40*multiplier, force, "physical")
           end
           if(entity.valid and entity.type == "car" and (entity.prototype.get_max_health(entity.quality) >= 1000 or fireShield)) then
-            entity.damage(80, force, "fire")
+            entity.damage(80*multiplier, force, "fire")
           end
         end
       elseif (type ~= "tree" and type ~= "spider-leg") then
         if(cause and cause.valid) then
-          entity.damage(100, force, "fire", cause)
+          entity.damage(100*multiplier, force, "fire", cause)
         else
-          entity.damage(100, force, "fire")
+          entity.damage(100*multiplier, force, "fire")
         end
       end
     end
@@ -267,7 +267,7 @@ local function move_blast(i,blast,pastEHits, corpseMap)
 
         damage_entity(surface, distSq, ePos, blast.pow, blast.fire, blast.damage_init, blast.blast_min_damage, entity, blast.force, blast.cause, corpseMap, deathStatsForTrees, deathStatsForOthers)
         if blast.fire then
-          fire_damage_entity(surface, entity, blast.force, blast.cause, true)
+          fire_damage_entity(surface, entity, blast.force, blast.cause, true, blast.fire_multiplier or 1)
         end
       end
     end

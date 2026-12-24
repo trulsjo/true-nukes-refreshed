@@ -2,8 +2,10 @@
 -- from --test-arg. Every line it prints starts with PROBE, and the last is PROBE RESULT.
 -- Redone from the 2.1 spike's probe (#12) for #21.
 
--- The blast module's own exports, driven directly by the blastdamage probe.
+-- The blast module's own exports, driven directly by the blastdamage and qualitydamage probes.
 local blast_system = require("__true-nukes-refreshed__/scripts/blast-system")
+-- The heat's, driven directly by the qualitydamage probe.
+local thermal_system = require("__true-nukes-refreshed__/scripts/thermal-system")
 
 -- port-probe.ps1 writes windowed.lua, which returns the probe's name, into the copy of this mod
 -- for a windowed run (achieve, achievecheat, everything, crateredges, testgui and the multiforce
@@ -78,6 +80,10 @@ local function research_prerequisites(tech_name)
   local tech = game.forces.player.technologies[tech_name]
   for name, _ in pairs(tech.prerequisites) do game.forces.player.technologies[name].researched = true end
 end
+
+-- Set by the qualitydamage probe: called with the surface index as a weapon hits, and with each
+-- on_entity_damaged event of its heat targets and car.
+local on_weapon_hit, on_target_damaged
 
 -- Each probe returns a list of {tick, function}. A function may call finish.
 local probes = {}
@@ -852,6 +858,208 @@ probes.blastdamage = function()
       if not tree_strong_ok then ok = false end
 
       finish(ok, "every rail-like type is listed, every rail type takes a tenth of the blast; a vehicle with no collision layers takes half, an ordinary one all; a stone wall loses nothing to a hit below its flat resistance and (r - 10) * 0.7 to one above; a resistant tree loses nothing to a hit below its flat resistance and keeps its stage, and loses (r - 10) * 0.5 to one above")
+    end},
+  }
+end
+
+-- Blast and heat damage by the shell's quality (#191). Each case runs on a lab surface of its own, and
+-- each is compared with the normal one of its kind: the same targets at the same places, so distance
+-- cancels out, and 2400 of each kind, so the random factor averages out to about 1 %. A legendary
+-- shell, and a remote call given legendary, must do 2.5 times the damage, within TOLERANCE; a remote call
+-- with no quality, or a name no quality has, must do the normal shell's. Blast and heat are read on targets that take only
+-- explosion or only fire damage. A 20 t shell's heat is read as it hits, before its fires burn.
+--
+-- - 20 t: the cannon shell, on a row of targets out past the heat's and the blast's radius as well:
+--   both must reach as far at either quality.
+-- - Craters: a 20 t shell's vary by some 15 tiles at one quality, so the average of CRATERS normal ones
+--   and as many legendary ones must be within 10 tiles of each other.
+-- - Thermobaric: the cannon shell, whose fire must hit buildings for 100, as many times as the normal
+--   shell's, and a vehicle for 20, 40 physical and 80, all times the multiplier and nothing else.
+-- - 100 kt: on the optimised path, in chunks that exist, and then in one the stored record is given
+--   through chunk_loaded, as on_chunk_generated does.
+-- - A thermobaric record without the fire multiplier, as an older save holds, must run as normal.
+local QUALITY_KINDS = {
+  ["20t"] = {shell = "cannon-shell-atomic-20t", at = 60, row = 640, chunks = 21, measured = {"blast", "heat"}, remote = "atomicWeaponHit",
+    args = {5, 10, 20, 30, 500, 320, 600, 180, 150, 30020, 0.5, true, true}},
+  thermobaric = {shell = "cannon-shell-thermobaric-1", at = 8, chunks = 2, vehicle = true, measured = {"blast"}, remote = "thermobaricWeaponHit",
+    args = {3, 30, 20, 30, 15}},
+  crater = {shell = "cannon-shell-atomic-20t", chunks = 6, crater = true, measured = {}},
+  ["100kt"] = {shell = "warhead-util-projectile-atomic-2-stage-100kt", at = 560, stored = true,
+    measured = {"blast", "heat", "later_blast", "later_heat"}},
+}
+local CRATERS = 12
+local QUALITY_CASES = {
+  {kind = "20t", quality = "normal"}, {kind = "20t", quality = "legendary"},
+  {kind = "20t", remote = true}, {kind = "20t", remote = true, quality = "legendary"},
+  {kind = "thermobaric", quality = "normal"}, {kind = "thermobaric", quality = "legendary"},
+  {kind = "thermobaric", remote = true}, {kind = "thermobaric", remote = true, quality = "legendary"},
+  {kind = "thermobaric", remote = true, old_record = true},
+  {kind = "thermobaric", remote = true, quality = "tn-no-such-quality"},
+  {kind = "100kt", quality = "normal"}, {kind = "100kt", quality = "legendary"},
+}
+for _ = 1, CRATERS do
+  for _, quality in pairs({"normal", "legendary"}) do QUALITY_CASES[#QUALITY_CASES + 1] = {kind = "crater", quality = quality} end
+end
+probes.qualitydamage = function()
+  -- The targets of a kind stand PER_SPOT to a spot, on half the spots of a BLOCK by 2 * BLOCK block.
+  local BLOCK, PER_SPOT, TOLERANCE, HEALTH = 20, 6, 0.2, 1000000
+  local TARGETS = {blast = "tn-probe-blast-target", heat = "tn-probe-heat-target"}
+  local by_surface = {}
+
+  local function put(case, group, kind, x, y)
+    local e = case.surface.create_entity{name = TARGETS[kind], position = {x = x + 0.5, y = y + 0.5}, force = "player"}
+    group[kind][#group[kind] + 1] = e
+  end
+  -- A block of targets of both kinds, in turn, whose left edge is at x.
+  local function block(case, x)
+    local group = {blast = {}, heat = {}}
+    for i = 0, BLOCK - 1 do
+      for j = 0, 2 * BLOCK - 1 do
+        for _ = 1, PER_SPOT do put(case, group, (i + j) % 2 == 0 and "blast" or "heat", x + i, j - BLOCK) end
+      end
+    end
+    return group
+  end
+  local function lost(targets)
+    local sum = 0
+    for _, e in pairs(targets) do sum = sum + HEALTH - e.health end
+    return sum
+  end
+  local function reach(targets)
+    local far = 0
+    for _, e in pairs(targets) do if e.health < HEALTH then far = math.max(far, e.position.x) end end
+    return far
+  end
+  local function heat_hit(case)
+    case.heat = lost(case.block.heat)
+    if case.row then case.heat_reach = reach(case.row.heat) end
+  end
+
+  -- Called as a shell hits, after True Nukes' own handler has done the heat.
+  on_weapon_hit = function(index)
+    local case = by_surface[index]
+    if case then heat_hit(case) end
+  end
+  -- A thermobaric's fire comes with the blast wave, in single hits far above what burning ground does.
+  on_target_damaged = function(event)
+    local case = by_surface[event.entity.surface.index]
+    if not case or event.original_damage_amount < 19 or event.damage_type.name == "explosion" then return end
+    local kind = event.entity.type == "car" and "vehicle" or "building"
+    local hit = kind .. " " .. event.damage_type.name .. " " .. string.format("%.0f", event.original_damage_amount)
+    case.hits[hit] = (case.hits[hit] or 0) + 1
+  end
+
+  return {
+    {1, function()
+      if not script.active_mods["quality"] then
+        finish(false, "this probe needs the quality mod: run port-probe.ps1 with -With quality")
+        return
+      end
+      for i, case in pairs(QUALITY_CASES) do
+        local kind = QUALITY_KINDS[case.kind]
+        case.name = case.kind .. (case.remote and " remote " or " shell ") .. tostring(case.quality) .. (case.old_record and " old record" or "")
+        case.hits = {}
+        case.surface = game.create_surface("tn-quality-" .. i)
+        case.surface.generate_with_lab_tiles = true
+        if kind.stored then
+          generate({x = kind.at + 16, y = 0}, 2, case.surface)
+          generate({x = 0, y = 0}, 1, case.surface)
+        else
+          generate({x = 0, y = 0}, kind.chunks, case.surface)
+        end
+        by_surface[case.surface.index] = case
+        case.block = kind.at and block(case, kind.at) or {blast = {}, heat = {}}
+        if kind.row then
+          case.row = {blast = {}, heat = {}}
+          for x = 100, kind.row do put(case, case.row, x % 2 == 0 and "blast" or "heat", x, 0) end
+        end
+        if kind.vehicle then
+          case.surface.create_entity{name = "tn-probe-target-car", position = {x = -12, y = 0}, force = "player"}
+        end
+      end
+    end},
+    {5, function()
+      for _, case in pairs(QUALITY_CASES) do
+        local kind = QUALITY_KINDS[case.kind]
+        if case.remote then
+          local args = {}
+          for i, v in ipairs(kind.args) do args[i] = v end
+          args[#args + 1] = case.quality
+          remote.call("True-Nukes Scripts", kind.remote, case.surface.index, nil, {x = 0, y = 0}, table.unpack(args))
+          heat_hit(case)
+          if case.old_record then
+            local held = remote.call("True-Nukes Scripts", "getGlobal")
+            for _, wave in pairs(held.blastWaves) do
+              if wave.s == case.surface.index then
+                case.stripped = wave.fire_multiplier
+                wave.fire_multiplier = nil
+              end
+            end
+            remote.call("True-Nukes Scripts", "setGlobal", held)
+          end
+        else
+          case.surface.create_entity{name = kind.shell, position = {x = -1, y = 0}, target = {x = 0, y = 0}, speed = 100,
+            max_range = 1, force = "player", quality = case.quality}
+        end
+      end
+    end},
+    {900, function()
+      local check, passed = checker("qualitydamage")
+      local normal, craters = {}, {[1] = 0, [2.5] = 0}
+      local least, most = math.huge, 0
+      -- Read before the stored records hit the chunks beside it.
+      for _, case in pairs(QUALITY_CASES) do case.blast = lost(case.block.blast) end
+      -- The stored records, given targets put down now, as in a chunk generated after the blast.
+      for _, record in pairs(remote.call("True-Nukes Scripts", "getGlobal").optimisedNukes) do
+        local case = by_surface[record.surface_index]
+        if case then
+          local kind = QUALITY_KINDS[case.kind]
+          local later = block(case, kind.at + 32)
+          for cx = math.floor(kind.at / 32) + 1, math.floor((kind.at + 32 + BLOCK) / 32) do
+            for cy = -1, 0 do
+              local x, y = cx * 32, cy * 32
+              local area = {x = cx, y = cy, area = {{x, y}, {x + 32, y + 32}}}
+              thermal_system.chunk_loaded(record, record.surface_index, record.position, x, y, area, false, "player", nil, {})
+              blast_system.chunk_loaded(record, record.surface_index, record.position, area, x, y, false, 1e12, "player", nil, {})
+            end
+          end
+          case.later_blast, case.later_heat = lost(later.blast), lost(later.heat)
+        end
+      end
+      for _, case in pairs(QUALITY_CASES) do
+        if case.row then case.blast_reach = reach(case.row.blast) end
+        normal[case.kind] = normal[case.kind] or case
+        local base = normal[case.kind]
+        local want = case.quality == "legendary" and 2.5 or 1
+        for _, what in pairs(QUALITY_KINDS[case.kind].measured) do
+          local got, of = case[what] or 0, base[what] or 0
+          check(of > 0 and math.abs(got / of - want) <= TOLERANCE * want / 2.5, case.name, what,
+            string.format("%.0f, %.2f", got, got / of), "times normal, want", want)
+        end
+        if case.row then
+          check(case.blast_reach == base.blast_reach and case.heat_reach == base.heat_reach and case.blast_reach > 100
+            and case.heat_reach > 100, case.name, "blast reaches", case.blast_reach, "heat", case.heat_reach)
+        end
+        if QUALITY_KINDS[case.kind].crater then
+          local tiles = case.surface.count_tiles_filtered{name = {"nuclear-crater", "nuclear-deep", "nuclear-shallow", "nuclear-high"}}
+          craters[want] = craters[want] + tiles / CRATERS
+          least, most = math.min(least, tiles), math.max(most, tiles)
+        end
+        if case.kind == "thermobaric" then
+          local hits = {}
+          for hit, n in pairs(case.hits) do hits[#hits + 1] = hit .. " x" .. n end
+          table.sort(hits)
+          local building = case.hits["building fire " .. 100 * want]
+          case.buildings = building
+          check(building and building == base.buildings and #hits == 4 and case.hits["vehicle fire " .. 20 * want] == 1
+            and case.hits["vehicle physical " .. 40 * want] == 1 and case.hits["vehicle fire " .. 80 * want] == 1,
+            case.name, "fire hits", table.concat(hits, ", "))
+        end
+        if case.old_record then check(case.stripped == 1, case.name, "took a fire multiplier of", case.stripped, "out") end
+      end
+      check(craters[1] > 0 and math.abs(craters[2.5] - craters[1]) <= 10, "20t crater tiles on average, normal", string.format("%.1f", craters[1]),
+        "legendary", string.format("%.1f", craters[2.5]), "each from", least, "to", most)
+      finish(passed(), "legendary does 2.5 times normal's blast and heat, as far out and with the same crater, by shell and remote call")
     end},
   }
 end
@@ -1737,16 +1945,19 @@ script.on_event(defines.events.on_script_trigger_effect, function(event)
   local pos = event.target_position or (event.target_entity and event.target_entity.valid and event.target_entity.position)
   storage.effects[#storage.effects + 1] = {id = event.effect_id, position = pos, tick = event.tick,
     quality = event.quality, surface = event.surface_index}
+  if on_weapon_hit and string.match(event.effect_id, "Weapon hit") then on_weapon_hit(event.surface_index) end
   if event.effect_id ~= "Nuke firing" then say("effect", event.effect_id, pos and (pos.x .. "," .. pos.y) or "") end
 end)
 
 -- Damage to the shotgun probe's worms, summed per worm. Worms heal, so their health at the end
--- does not show it.
+-- does not show it. The qualitydamage probe's targets go to that probe.
 script.on_event(defines.events.on_entity_damaged, function(event)
+  if on_target_damaged and event.entity.name ~= "small-worm-turret" then return on_target_damaged(event) end
   local unit = event.entity.unit_number
   if not (storage.worm_damage and unit and storage.worm_damage[unit]) then return end
   storage.worm_damage[unit] = storage.worm_damage[unit] + event.final_damage_amount
-end, {{filter = "name", name = "small-worm-turret"}})
+end, {{filter = "name", name = "small-worm-turret"}, {filter = "name", name = "tn-probe-heat-target"},
+  {filter = "name", name = "tn-probe-target-car"}})
 
 -- The tile each robot-built tile replaced, by position, for the landfill probe.
 script.on_event(defines.events.on_robot_built_tile, function(event)
