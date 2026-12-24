@@ -862,19 +862,21 @@ probes.blastdamage = function()
   }
 end
 
--- Blast and heat damage by the shell's quality (#191). Each case runs on a lab surface of its own, and
--- each is compared with the normal one of its kind: the same targets at the same places, so distance
--- cancels out, and 2400 of each kind, so the random factor averages out to about 1 %. A legendary
--- shell, and a remote call given legendary, must do 2.5 times the damage, and an uncommon 20 t shell 1.3 times, within TOLERANCE; a remote call
--- with no quality, or a name no quality has, must do the normal shell's. Blast and heat are read on targets that take only
--- explosion or only fire damage. A 20 t shell's heat is read as it hits, before its fires burn.
+-- Blast and heat damage by the shell's quality (#191). Each case runs on a lab surface of its own,
+-- and each is compared with the normal one of its kind: the same targets at the same places, so
+-- distance cancels out, and 2400 of each kind, so the random factor averages out to about 1 %. A
+-- legendary shell, and a remote call given legendary, must do 2.5 times the damage, and an uncommon
+-- 20 t shell 1.3 times, within TOLERANCE; a remote call with no quality, or a name no quality has,
+-- must do the normal shell's. Blast and heat are read on targets that take only explosion or only
+-- fire damage. A 20 t shell's heat is read as it hits, before its fires burn.
 --
 -- - 20 t: the cannon shell, on a row of targets out past the heat's and the blast's radius as well:
 --   both must reach as far at either quality.
--- - Craters: a 20 t shell's vary by some 15 tiles at one quality, so the average of CRATERS normal ones
---   and as many legendary ones must be within 10 tiles of each other.
--- - Thermobaric: the cannon shell, whose fire must hit buildings for 100, as many times as the normal
---   shell's, and a vehicle for 20, 40 physical and 80, all times the multiplier and nothing else.
+-- - Craters: a 20 t shell's vary by some 15 tiles at one quality, so the average of CRATERS normal
+--   ones and as many legendary ones must be within 10 tiles of each other.
+-- - Thermobaric: the cannon shell, whose fire must hit buildings for 100, as many times as the
+--   normal shell's, and a vehicle for 20, 40 physical and 80, all times the multiplier and nothing
+--   else.
 -- - 100 kt: on the optimised path, in chunks that exist, and then in one the stored record is given
 --   through chunk_loaded, as on_chunk_generated does.
 -- - A thermobaric record without the fire multiplier, as an older save holds, must run as normal.
@@ -902,7 +904,8 @@ for _ = 1, CRATERS do
   for _, quality in pairs({"normal", "legendary"}) do QUALITY_CASES[#QUALITY_CASES + 1] = {kind = "crater", quality = quality} end
 end
 probes.qualitydamage = function()
-  -- The targets of a kind stand PER_SPOT to a spot, on half the spots of a BLOCK by 2 * BLOCK block.
+  -- The targets of a kind stand PER_SPOT to a spot, on half the spots of a BLOCK by 2 * BLOCK
+  -- block.
   local BLOCK, PER_SPOT, TOLERANCE, HEALTH = 20, 6, 0.2, 1000000
   local TARGETS = {blast = "tn-probe-blast-target", heat = "tn-probe-heat-target"}
   local by_surface = {}
@@ -941,7 +944,8 @@ probes.qualitydamage = function()
     local case = by_surface[index]
     if case then heat_hit(case) end
   end
-  -- A thermobaric's fire comes with the blast wave, in single hits far above what burning ground does.
+  -- A thermobaric's fire comes with the blast wave, in single hits far above what burning ground
+  -- does.
   on_target_damaged = function(event)
     local case = by_surface[event.entity.surface.index]
     if not case or event.original_damage_amount < 19 or event.damage_type.name == "explosion" then return end
