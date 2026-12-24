@@ -82,9 +82,11 @@ end
 -- Each probe returns a list of {tick, function}. A function may call finish.
 local probes = {}
 
--- The generated shotgun items: two buckshot and four slug, the list scripts/tests/shotgun-items.ps1
--- requires. Birdshot has none (CLAUDE.md, Left deliberately).
-local SHOTGUN_ITEMS = 6
+-- The generated shotgun items, sorted: two buckshot and four slug, the list
+-- scripts/tests/shotgun-items.ps1 requires. Birdshot has none (CLAUDE.md, Left deliberately).
+local SHOTGUN_ITEMS = {"shotgun-shell-buckshot-atomic-0_1t", "shotgun-shell-buckshot-atomic-0_5t",
+  "shotgun-shell-slug-atomic-0_1t", "shotgun-shell-slug-atomic-0_5t", "shotgun-shell-slug-atomic-2t",
+  "shotgun-shell-slug-atomic-4t"}
 
 -- Generated shotgun ammo fired at worms from the probe mod's shotgun turrets, a gun turret that takes
 -- shotgun shells (#187), one per item, far apart. A pass needs, for every item, the worm damaged or
@@ -120,7 +122,7 @@ probes.shotgunclear = function()
       end
     end},
     {900, function()
-      local ok = #items == SHOTGUN_ITEMS
+      local ok = table.concat(items, " ") == table.concat(SHOTGUN_ITEMS, " ")
       for _, s in pairs(spots) do
         local left = (s.turret.valid and s.turret.get_item_count(s.name)) or "turret-gone"
         local wx, hits, near_worm = s.pos.x + 14, {}, 0
@@ -138,7 +140,7 @@ probes.shotgunclear = function()
           "offsets from turret", table.concat(hits, " "))
         if (damage == 0 and s.worm.valid) or near_worm == 0 then ok = false end
       end
-      finish(ok, "all " .. SHOTGUN_ITEMS .. " generated shotgun items damaged or killed their worm with a hit within 4 tiles of it")
+      finish(ok, "all " .. #SHOTGUN_ITEMS .. " generated shotgun items damaged or killed their worm with a hit within 4 tiles of it")
     end},
   }
 end
@@ -150,7 +152,8 @@ end
 -- shotgun turret to take it; and a gun turret to take none of them. Base's firearm magazine must go
 -- in the tank's machine gun slot and the gun turret, so that a refusal is not a slot that takes
 -- nothing.
-local CANNON_ITEMS = 7
+local CANNON_ITEMS = {"cannon-shell-atomic-0_1t", "cannon-shell-atomic-0_5t", "cannon-shell-atomic-20t",
+  "cannon-shell-atomic-2t", "cannon-shell-atomic-4t", "cannon-shell-atomic-8t", "cannon-shell-thermobaric-1"}
 local CANNON_SLOT, MACHINE_GUN_SLOT = 1, 2
 probes.shellslots = function()
   local function names(pattern)
@@ -189,7 +192,10 @@ probes.shellslots = function()
       check(try("gun-turret", "firearm-magazine") == 1, "gun turret takes firearm-magazine")
       local cannon = names("^cannon%-shell%-")
       local shotgun = names("^shotgun%-shell%-%a+%-")
-      check(#cannon == CANNON_ITEMS and #shotgun == SHOTGUN_ITEMS, "found", #cannon, "cannon and", #shotgun, "shotgun items")
+      for kind, lists in pairs({cannon = {cannon, CANNON_ITEMS}, shotgun = {shotgun, SHOTGUN_ITEMS}}) do
+        local found, wanted = table.concat(lists[1], " "), table.concat(lists[2], " ")
+        check(found == wanted, "the", kind, "items are", found, found == wanted and "" or "want " .. wanted)
+      end
       for _, shell in pairs(cannon) do
         local taken, slot = try("tank", shell)
         local with_full_cannon, other_slot = try("tank", shell, true)
