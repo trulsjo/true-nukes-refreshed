@@ -151,7 +151,7 @@ end
 -- flamethrower to refuse it; for each shotgun shell, a tank to take none and the probe mod's
 -- shotgun turret to take it; and a gun turret to take none of them. Base's firearm magazine must go
 -- in the tank's machine gun slot and the gun turret, so that a refusal is not a slot that takes
--- nothing.
+-- nothing, and the shotgun turret must take base's shotgun shell and no magazine.
 local CANNON_ITEMS = {"cannon-shell-atomic-0_1t", "cannon-shell-atomic-0_5t", "cannon-shell-atomic-20t",
   "cannon-shell-atomic-2t", "cannon-shell-atomic-4t", "cannon-shell-atomic-8t", "cannon-shell-thermobaric-1"}
 local CANNON_SLOT, MACHINE_GUN_SLOT = 1, 2
@@ -190,6 +190,8 @@ probes.shellslots = function()
       local _, magazine_slot = try("tank", "firearm-magazine")
       check(magazine_slot == MACHINE_GUN_SLOT, "tank takes firearm-magazine in slot", magazine_slot)
       check(try("gun-turret", "firearm-magazine") == 1, "gun turret takes firearm-magazine")
+      local base_shell, magazine = try("tn-probe-shotgun-turret", "shotgun-shell"), try("tn-probe-shotgun-turret", "firearm-magazine")
+      check(base_shell == 1 and magazine == 0, "shotgun turret takes shotgun-shell", base_shell, "firearm-magazine", magazine)
       local cannon = names("^cannon%-shell%-")
       local shotgun = names("^shotgun%-shell%-%a+%-")
       for kind, lists in pairs({cannon = {cannon, CANNON_ITEMS}, shotgun = {shotgun, SHOTGUN_ITEMS}}) do
