@@ -28,4 +28,26 @@ shotgun_turret.name = "tn-probe-shotgun-turret"
 shotgun_turret.attack_parameters.ammo_category = "shotgun-shell"
 shotgun_turret.minable = nil
 
-data:extend{car, flying, tree, shotgun_turret}
+-- Targets for the qualitydamage probe (#191), with health no blast there can take. One takes only
+-- explosion damage and one only fire, so that blast and heat are read apart, and neither takes the
+-- radiation clouds' poison. The car takes everything: a thermobaric's fire hits a vehicle with other
+-- numbers than a building.
+local function target(source, name, only)
+  local e = table.deepcopy(source)
+  e.name = name
+  e.max_health = 1000000
+  e.healing_per_tick = 0
+  e.minable = nil
+  e.resistances = {}
+  if only then
+    for damage, _ in pairs(data.raw["damage-type"]) do
+      if damage ~= only then e.resistances[#e.resistances + 1] = {type = damage, percent = 100} end
+    end
+  end
+  return e
+end
+
+data:extend{car, flying, tree, shotgun_turret,
+  target(data.raw.container["steel-chest"], "tn-probe-blast-target", "explosion"),
+  target(data.raw.container["steel-chest"], "tn-probe-heat-target", "fire"),
+  target(data.raw.car.car, "tn-probe-target-car")}

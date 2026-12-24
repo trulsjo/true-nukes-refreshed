@@ -201,23 +201,25 @@ blocks the merge, and so does a windowed run's TIMEOUT, which is no verdict, unt
 
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `shellslots`, `big15`,
 `big2s15`, `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `californium`,
-`craters`, `landfill`, `productivity`, `testcount`, `qualitysite`, `fusionsmall`, `globals`,
-`savedglobals`, `achieve`, `achievecheat`, `everything`, `crateredges`, `testgui`, `multiforcea`,
-`multiforceb` and `multiforcec`. The comment above each in `scripts/port-probe/control.lua` says
-what it does and what it needs to pass. The runner checks `-Probe` against that file, the lines that
-start `probes.<name> =`, before it builds anything or starts the game, and refuses a name it does
-not define in exact case, as `Achieve` or `BIG1M`, since the probe mod finds a probe by its exact
-name (#145). `pwsh -NoProfile -File scripts/tests/probe-names.ps1` tests that check and starts no
-game; `check.yml` runs it.
+`craters`, `landfill`, `productivity`, `testcount`, `qualitysite`, `qualitydamage`, `fusionsmall`,
+`globals`, `savedglobals`, `achieve`, `achievecheat`, `everything`, `crateredges`, `testgui`,
+`multiforcea`, `multiforceb` and `multiforcec`. The comment above each in
+`scripts/port-probe/control.lua` says what it does and what it needs to pass. The runner checks
+`-Probe` against that file, the lines that start `probes.<name> =`, before it builds anything or
+starts the game, and refuses a name it does not define in exact case, as `Achieve` or `BIG1M`, since
+the probe mod finds a probe by its exact name (#145).
+`pwsh -NoProfile -File scripts/tests/probe-names.ps1` tests that check and starts no game;
+`check.yml` runs it.
 
 - `basic` is the one for startup settings. A hashtable cannot pass through `-File`, so `-Settings`
   goes through `-Command`, from the repository root:
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe basic -Settings @{ "enable-nuclear-tests" = $false }'`.
 - `-With quality` turns on a mod that ships with the game, as in `load-check.ps1`, for any probe,
-  and the run prints a `with:` line naming what it turned on (#190). `qualitysite` needs it, and
-  fails saying so without it:
+  and the run prints a `with:` line naming what it turned on (#190). `qualitysite` and
+  `qualitydamage` need it, and fail saying so without it:
   `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe qualitysite -With quality`. It detonates
-  warheads above normal quality in both test sites.
+  warheads above normal quality in both test sites. `qualitydamage` compares the damage of normal
+  and legendary blasts (#191).
 - `fusionsmall` detonates the three 3-stage atomic warheads with big fusion weapons off (#190), and
   fails saying so with the setting on. From the repository root:
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe fusionsmall -Settings @{ "enable-big-fusion-weapons" = $false }'`.

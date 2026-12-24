@@ -4,6 +4,7 @@ Date: 2026-11-02
   Major Features:
     - Ported to Factorio 2.1, base game. Space Age and the optional mod integrations are not tested.
   Features:
+    - With Quality on, a warhead's blast and heat damage grow with its quality, up to 2.5 times for legendary. How far they reach, and the crater, stay the same. A thermobaric's fire damage as its blast passes grows too, but not the burning ground it leaves.
     - The three menu simulations play again behind the main menu, switched off since True Nukes 0.3.0, run by the mod's own scripts for their blasts.
   Balancing:
     - Restored the thermobaric wave fire's damage per tick and starting lifetime to those of True Nukes 1.1, a thirtieth and a tenth of what they were.
@@ -30,6 +31,8 @@ Date: 2026-11-02
     - Fixed the blast flash's light shrinking instead of fading out as in 1.1.
     - Fixed crater tiles losing their own edges on Factorio 2.x. As in 1.1, each ring of a crater edges down onto the deeper rings as ground does onto water, and a crater mound edges onto the ground around it. The rings also keep their shoreline at a lake, which they did not in 1.1.
     - Fixed productivity modules being refused by the californium, tritium, advanced kovarex, FOGBANK and neutron reflector recipes, which took them in 1.1. As in 1.1, productivity on advanced kovarex enrichment multiplies its whole output.
+  Scripting:
+    - atomicWeaponHit and thermobaricWeaponHit in the remote interface take the name of a quality as a new last argument, and scale the damage by it. Without it the blast is normal.
   Info:
     - A True Nukes Continued save keeps its items, entities and research, and test sites already built keep working. Blasts still running and crater healing are lost, and ground explored later next to a crater of 100 kt or more generates untouched.
     - Based on True Nukes by BicycleEater and True Nukes Continued by Daimonfire.
