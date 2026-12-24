@@ -98,7 +98,7 @@ function Read-Run([string[]] $Lines, [string] $Quality, [int] $Number) {
     $killed = 0..2 | ForEach-Object { $left.before[$_] - $left.after[$_] }
     [pscustomobject]@{
         Quality = $Quality; Run = $Number; Hit = $window[0].ms / 1000; Freeze = $freeze / 1000
-        Lost = ($window | ForEach-Object { [math]::Max(0, $_.ms - 1000 / 60) } | Measure-Object -Sum).Sum / 1000
+        Lost = ($window | ForEach-Object { [math]::Max(0.0, $_.ms - 1000 / 60) } | Measure-Object -Sum).Sum / 1000
         Trees = $killed[0]; Enemies = $killed[1]; Buildings = $killed[2]; Killed = ($killed | Measure-Object -Sum).Sum
     }
 }
