@@ -5,16 +5,24 @@ local function fire_damage_entity(surface, entity, force, cause, killPlanes, mul
       local type = entity.type
       if (type == "unit" or type == "car" or type == "spider-vehicle") then
         local fireShield = nil
+        local fireShieldCost
         if entity.grid then
           for _,e in pairs(entity.grid.equipment) do
-            if(e.name=="fire-shield-equipment" and e.energy>=500000) then
-              fireShield = e;
-              break;
+            if(e.name=="fire-shield-equipment") then
+              -- A better shield stops more fires with the same energy
+              fireShieldCost = 500000/e.quality.default_multiplier
+              if(e.energy>=fireShieldCost) then
+                fireShield = e;
+                break;
+              end
             end
           end
         end
+        -- For a vehicle its shield keeps from burning, and for a heavy one, judged by its
+        -- normal-quality health: a better car is still a car
+        local extraFire = type == "car" and (entity.prototype.get_max_health() >= 1000 or fireShield)
         if fireShield then
-          fireShield.energy = fireShield.energy-500000
+          fireShield.energy = fireShield.energy-fireShieldCost
         else
           surface.create_entity{name="fire-sticker", position=entity.position, target=entity}
         end
@@ -23,7 +31,7 @@ local function fire_damage_entity(surface, entity, force, cause, killPlanes, mul
           if(entity.valid)then
             entity.damage(40*multiplier, force, "physical", cause)
           end
-          if(entity.valid and entity.type == "car" and (entity.prototype.get_max_health(entity.quality) >= 1000 or fireShield)) then
+          if(entity.valid and extraFire) then
             entity.damage(80*multiplier, force, "fire", cause)
           end
         else
@@ -31,7 +39,7 @@ local function fire_damage_entity(surface, entity, force, cause, killPlanes, mul
           if(entity.valid)then
             entity.damage(40*multiplier, force, "physical")
           end
-          if(entity.valid and entity.type == "car" and (entity.prototype.get_max_health(entity.quality) >= 1000 or fireShield)) then
+          if(entity.valid and extraFire) then
             entity.damage(80*multiplier, force, "fire")
           end
         end
