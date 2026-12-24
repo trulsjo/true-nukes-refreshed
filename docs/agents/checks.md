@@ -96,8 +96,10 @@ read the shared lints `load-check.ps1` runs from `vendor/`: their steps are kept
 
 `pwsh -NoProfile -File scripts/load-check.ps1` loads the three mods and creates a map: every
 prototype validates and every `on_init` runs. It runs no ticks. `-With quality` turns on a mod that
-ships with the game, and what it requires, for every start of the game in the run (#190); several
-are separated by commas. Without `-With` the game runs on base alone.
+ships with the game, and what it requires, for the load, the asset dump and the two locale dumps
+(#190); several are separated by commas. A `-Check` that builds harnesses of its own, as
+`scripts/tests/menu-simulations.ps1` does, runs those on base alone, and so does every run without
+`-With`.
 
 - It first runs the shared `strict-list-check.ps1 -Path scripts`, which fails on a read strict
   mode can throw on only when a command finds nothing or one: `.Count` off a command result not

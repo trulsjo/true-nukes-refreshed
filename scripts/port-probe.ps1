@@ -128,7 +128,7 @@
 param(
     [Parameter(Mandatory)] [string] $Probe,
     [hashtable] $Settings = @{},
-    [string] $With = '',
+    [string[]] $With = @(),
     [int] $TestTicks = 20000,
     [switch] $KeepTemp,
     [string] $OutputDir = ''
@@ -136,6 +136,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$With = @($With -split ',' | ForEach-Object Trim | Where-Object { $_ })
 $root = Split-Path $PSScriptRoot -Parent
 $lib = Join-Path $root 'vendor/grado-factorio-tools/scripts/load-harness-lib.ps1'
 if (-not (Test-Path $lib)) { throw "No load harness at $lib. Run: git submodule update --init" }
@@ -301,7 +302,7 @@ try {
     # ForEach-Object rather than .Name, which strict mode refuses on an empty list.
     $harnessesBefore = @(Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'load-harness-*' -ErrorAction SilentlyContinue |
         ForEach-Object Name)
-    $harness = New-LoadHarness -Mods $mods -With @($With -split ',' | ForEach-Object Trim | Where-Object { $_ })
+    $harness = New-LoadHarness -Mods $mods -With $With
     # Printed first, so a run can be told apart from other sessions' runs while it is still going.
     Write-Host "harness: $($harness.Temp)"
     if ($harness.EnabledBundled) { Write-Host "with: $($harness.EnabledBundled -join ', ')" }

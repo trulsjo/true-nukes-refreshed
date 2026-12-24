@@ -173,7 +173,7 @@ probes.fusionsite = test_site_probe("fusion-test-site", "detonation-atomic-2-sta
 -- Warheads above normal quality in the test sites (#190), each on a lab-tile surface of its own: a
 -- legendary 20 t and an uncommon 500 t in nuclear-test-sites, and a legendary 15 kt two-stage in a
 -- fusion-test-site. A pass needs, for each, its blast's trigger effect on its surface with the
--- warhead's quality in event.quality, no blast there of another quality, and its test counted once.
+-- warhead's quality in event.quality, no other blast there, and its test counted once.
 -- It needs the quality mod, port-probe.ps1 -With quality.
 probes.qualitysite = function()
   local cases = {

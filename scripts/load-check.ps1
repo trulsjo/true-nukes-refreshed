@@ -46,12 +46,13 @@
 param(
     [string] $FactorioExe,
     [string] $Check,
-    [string] $With,
+    [string[]] $With = @(),
     [switch] $KeepTemp
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$With = @($With -split ',' | ForEach-Object Trim | Where-Object { $_ })
 
 $root = Split-Path $PSScriptRoot -Parent
 $harness = Join-Path $root 'vendor/grado-factorio-tools/scripts/load-harness.ps1'
@@ -72,7 +73,7 @@ $mods = @('true-nukes-refreshed', 'warheads-refreshed', 'true-nukes-graphics-ref
 
 $arguments = @{ Check = Join-Path $PSScriptRoot 'tests/missing-assets.ps1' }
 if ($FactorioExe) { $arguments.FactorioExe = $FactorioExe }
-if ($With) { $arguments.With = $With }
+if ($With) { $arguments.With = $With -join ',' }
 if ($KeepTemp) { $arguments.KeepTemp = $true }
 # The harness runs one -Check, missing-assets.ps1, which calls the caller's after its own.
 $env:TN_LOAD_CHECK_THEN = if ($Check) { (Resolve-Path -LiteralPath $Check).Path } else { '' }
@@ -85,6 +86,6 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # TN-nuclear-tests, the mod-data the nuclear tests are listed in (#115), is shown to no player.
 $localeArguments = @('-Prefix', 'TN-', '-Nameless', 'mod-data')
 if ($FactorioExe) { $localeArguments += '-FactorioExe', $FactorioExe }
-if ($With) { $localeArguments += '-With', $With }
+if ($With) { $localeArguments += '-With', ($With -join ',') }
 pwsh -NoProfile -File (Join-Path $root 'vendor/grado-factorio-tools/scripts/locale-check.ps1') @localeArguments @mods
 exit $LASTEXITCODE
