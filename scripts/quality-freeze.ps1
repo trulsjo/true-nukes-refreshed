@@ -22,6 +22,9 @@
     Exit 0 means every run set off its blast at its quality and logged its whole window, whichever
     way the limit went. Anything else stops it with an error, and no median is printed.
 
+    Trust the result only roughly. Beside each median stand the lowest and highest run, which lie
+    far apart, and sets of runs of the same blasts have come out on both sides of the limit (#196).
+
     What it cannot see: anything the renderer or sound adds, as it is headless; ground the mod has
     to generate as the blast goes off; and what dies beyond the 1000 tiles or so the map has, where
     a legendary blast still kills, so on a larger explored map it costs more than measured here.
@@ -113,6 +116,12 @@ function Get-Median($Values) {
     ($s[[math]::Floor(($s.Count - 1) / 2)] + $s[[math]::Floor($s.Count / 2)]) / 2
 }
 
+# The median in seconds, with the lowest and highest in brackets.
+function Format-Spread($Values) {
+    $s = @($Values | Sort-Object)
+    '{0:N2} s ({1:N2}-{2:N2})' -f (Get-Median $s), $s[0], $s[-1]
+}
+
 $benchCopy = Join-Path ([IO.Path]::GetTempPath()) ('tnq-' + [guid]::NewGuid().ToString('N').Substring(0, 6))
 $harness = $null
 $harnessesBefore = $null
@@ -176,12 +185,12 @@ foreach ($r in $rows | Sort-Object { $_.Quality -ne 'normal' }, Run) {
 Write-Host ''
 $over = $false
 foreach ($measure in 'Freeze', 'Lost') {
-    $normal = Get-Median ($rows | Where-Object Quality -eq 'normal').$measure
-    $legendary = Get-Median ($rows | Where-Object Quality -eq 'legendary').$measure
-    $more = 100 * ($legendary / $normal - 1)
+    $normal = ($rows | Where-Object Quality -eq 'normal').$measure
+    $legendary = ($rows | Where-Object Quality -eq 'legendary').$measure
+    $more = 100 * ((Get-Median $legendary) / (Get-Median $normal) - 1)
     if ($more -gt 25) { $over = $true }
-    Write-Host ('median {0}: normal {1:N2} s, legendary {2:N2} s, {3:+0.0;-0.0} %: {4}' -f $measure.ToLower(),
-        $normal, $legendary, $more, $(if ($more -gt 25) { 'over 25 %' } else { 'within 25 %' }))
+    Write-Host ('median {0}: normal {1}, legendary {2}, {3:+0.0;-0.0} %: {4}' -f $measure.ToLower(),
+        (Format-Spread $normal), (Format-Spread $legendary), $more, $(if ($more -gt 25) { 'over 25 %' } else { 'within 25 %' }))
 }
 Write-Host "result: $(if ($over) { 'OVER THE LIMIT' } else { 'pass' })"
 Write-Host "logs: $LogDirectory"
