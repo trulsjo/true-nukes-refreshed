@@ -5,8 +5,9 @@
 
 .DESCRIPTION
     A bench, not a check. It makes one save, with trees, enemies and a built-up area around the
-    blast (quality-freeze/control.lua), and loads it for every run, normal and legendary in turn,
-    one at a time and headless.
+    blast (quality-freeze/control.lua), and loads it for every run, one at a time and headless. Runs
+    go in pairs, normal first in one pair and legendary first in the next, so that a machine slowing
+    down does not favour one of them.
 
     For each run it gives, as scripts/freeze-time.ps1 does: the hit tick; the freeze, the summed
     time of the ticks over 50 ms from the hit tick up to the first later one of 50 ms or less; and
@@ -143,7 +144,8 @@ try {
     Write-Host "map: $(@($made -match 'FREEZE counts made')[0] -replace '^.*counts made ', '')"
 
     $rows = foreach ($n in 1..$Runs) {
-        foreach ($quality in 'normal', 'legendary') {
+        $pair = if ($n % 2) { 'normal', 'legendary' } else { 'legendary', 'normal' }
+        foreach ($quality in $pair) {
             "return `"$quality`"" | Set-Content (Join-Path $bench 'quality.lua')
             $freeMb = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
             Assert-Alone "as $quality run $n began"
