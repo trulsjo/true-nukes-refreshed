@@ -1,8 +1,8 @@
--- Quality freeze bench (#196). on_init makes the map every session loads: the ground around one 15 kt
--- blast, with its own trees and enemies, and a built-up area. A session then sets off that blast at
--- the quality quality.lua names, and logs the wall time of every tick around it and what is left
--- standing. Every line it logs starts with FREEZE. scripts/quality-freeze.ps1 runs it and reads the
--- log.
+-- Quality freeze bench (#196). on_init makes the map every session loads: the ground around one
+-- 15 kt blast, with its own trees and enemies, and a built-up area. A session then sets off that
+-- blast at the quality quality.lua names, and logs the wall time of every tick around it and what
+-- is left standing. Every line it logs starts with FREEZE. scripts/quality-freeze.ps1 runs it and
+-- reads the log.
 
 local PROJECTILE = "warhead-util-projectile-atomic-15kt"
 -- The script writes quality.lua into this mod before each run; the session that makes the map has
