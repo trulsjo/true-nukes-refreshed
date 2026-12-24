@@ -26,8 +26,8 @@
     to generate as the blast goes off; and what dies beyond the 1000 tiles or so the map has, where
     a legendary blast still kills, so on a larger explored map it costs more than measured here.
 
-    Its times hold only with no other Factorio running. It refuses to start beside one, and warns of
-    a run that had one beside it as it began or ended.
+    Its times hold only with no other Factorio running. It refuses to start beside one, and stops
+    with an error at a run that had one beside it as it began or ended.
 
     It runs in the shared load harness's isolated directories, and removes them and its save when it
     ends, by an error too. Stopped in the moment it builds them, it names what may be left. It
@@ -59,7 +59,12 @@ $lib = Join-Path $root 'vendor/grado-factorio-tools/scripts/load-harness-lib.ps1
 if (-not (Test-Path $lib)) { throw "No load harness at $lib. Run: git submodule update --init" }
 . $lib
 if (-not $env:FACTORIO_EXE) { throw 'FACTORIO_EXE is not set' }
-if (Get-Process factorio -ErrorAction SilentlyContinue) { throw 'Another Factorio is running, which would slow the runs' }
+
+function Assert-Alone([string] $When) {
+    if (Get-Process factorio -ErrorAction SilentlyContinue) { throw "Another Factorio was running $When, so the times do not hold" }
+}
+
+Assert-Alone 'at the start'
 New-Item -ItemType Directory -Force $LogDirectory | Out-Null
 
 # One run of the game, its log kept as $Tag.log. Returns the log's lines.
@@ -132,13 +137,11 @@ try {
         foreach ($quality in 'normal', 'legendary') {
             "return `"$quality`"" | Set-Content (Join-Path $bench 'quality.lua')
             $freeMb = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024)
-            $beside = [bool](Get-Process factorio -ErrorAction SilentlyContinue)
+            Assert-Alone "as $quality run $n began"
             $lines = Invoke-Run -Arguments @('--benchmark', $save, '--benchmark-ticks', '1300') -Tag "$quality-$n"
             try { $row = Read-Run $lines $quality $n } catch { throw "$quality run ${n}: $_" }
             Write-Host ('{0} {1}: freeze {2:N2} s, lost {3:N2} s, free memory before {4} MB' -f $quality, $n, $row.Freeze, $row.Lost, $freeMb)
-            if ($beside -or (Get-Process factorio -ErrorAction SilentlyContinue)) {
-                Write-Warning "another Factorio ran beside $quality run $n, so its times do not hold"
-            }
+            Assert-Alone "as $quality run $n ended"
             $row
         }
     }
