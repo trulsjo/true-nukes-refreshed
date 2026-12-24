@@ -55,10 +55,9 @@
     shellslots, big15, big2s15, big100, big1M, blastdamage, basic, fixture, fixturesite,
     californium, craters, landfill, productivity, testcount, qualitysite, qualitydamage,
     centrifugequality, sitecountdown, siterecycle, fireshield, blasttargets, fusionsmall, globals,
-    savedglobals;
-    or achieve, achievecheat, everything, crateredges, testgui, multiforcea, multiforceb and
-    multiforcec, which run windowed. The comment above each probe in port-probe/control.lua says
-    what it does and what it needs to pass.
+    savedglobals; or achieve, achievecheat, everything, crateredges, testgui, multiforcea,
+    multiforceb and multiforcec, which run windowed. The comment above each probe in
+    port-probe/control.lua says what it does and what it needs to pass.
 
     A name control.lua does not define in exact case, as Achieve, is refused, exit 1, before
     anything is built or the game started (#145). The runner reads a probe only from a line that
