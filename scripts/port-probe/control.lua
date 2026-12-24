@@ -88,15 +88,14 @@ local SHOTGUN_ITEMS = {"shotgun-shell-buckshot-atomic-0_1t", "shotgun-shell-buck
   "shotgun-shell-slug-atomic-0_1t", "shotgun-shell-slug-atomic-0_5t", "shotgun-shell-slug-atomic-2t",
   "shotgun-shell-slug-atomic-4t"}
 
--- Generated shotgun ammo fired at worms from the probe mod's shotgun turrets, a gun turret that takes
--- shotgun shells (#187), one per item, far apart. A pass needs, for every item, the worm damaged or
--- killed and a hit within 4 tiles of the worm: a blast at the turret can reach a worm 14 tiles away,
--- so damage alone does not show the shot got there.
--- A worm can die with no damage event, because the crater script removes entities itself.
--- It runs on a surface of its own made only of lab tiles, so there are no trees, rocks, water or
--- enemy bases: on the random default map a turret took a closer enemy, or a shell went off on a
--- tree in its path, and the run failed for reasons that are not the shell's. The probe's own worm
--- is the only enemy each turret can see.
+-- Generated shotgun ammo fired at worms from the probe mod's shotgun turrets, a gun turret that
+-- takes shotgun shells (#187), one per item, far apart. A pass needs, for every item, the worm
+-- damaged or killed and a hit within 4 tiles of the worm: a blast at the turret can reach a worm 14
+-- tiles away, so damage alone does not show the shot got there. A worm can die with no damage
+-- event, because the crater script removes entities itself. It runs on a surface of its own made
+-- only of lab tiles, so there are no trees, rocks, water or enemy bases: on the random default map
+-- a turret took a closer enemy, or a shell went off on a tree in its path, and the run failed for
+-- reasons that are not the shell's. The probe's own worm is the only enemy each turret can see.
 probes.shotgunclear = function()
   local items = {}
   for name, _ in pairs(prototypes.item) do
