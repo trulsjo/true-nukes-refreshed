@@ -61,6 +61,22 @@ on, lasting five seconds. It has a light and a sprite.
 The blast flash's light.
 _Avoid_: base light, flashBase
 
+### Other mods
+
+**Integration**:
+Our code that changes what the mods do when a particular other mod is present.
+_Avoid_: compatibility, for an integration
+
+**Revived**:
+Said of an integration that does what it was written to do on Factorio 2.1, shown by a check.
+
+**Dormant**:
+Said of an integration kept in the code but not tested, because its mod has no 2.1 release.
+
+**Successor**:
+A mod with a 2.1 release that fills an older mod's role and is a fork of it, or says it is based on
+it. A mod that only shares its theme is not one.
+
 ### The main menu
 
 **Menu simulation**:
