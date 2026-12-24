@@ -1686,7 +1686,8 @@ end
 
 -- What the three centrifuge recipes that return most of what they take do with modules (#192), each
 -- case over CRAFTS crafts of normal ingredients in the probe mod's fast centrifuge, which is given
--- exactly those and must use them up. A pass needs:
+-- exactly those and must use them up. The run prints the tick each case was last seen to give
+-- something, so that how much time is left shows. A pass needs:
 --
 -- - with two normal productivity module 3s, 10 % each, advanced californium to return PER_CRAFT of
 --   each item times 1.2, and less uranium-235 and fewer reflectors than it takes;
@@ -1718,6 +1719,7 @@ probes.centrifugequality = function()
         for _, stack in pairs(output.get_contents()) do
           case.made[stack.name] = case.made[stack.name] or {normal = 0, better = 0}
           local grade = stack.quality == "normal" and "normal" or "better"
+          case.done = game.tick
           case.made[stack.name][grade] = case.made[stack.name][grade] + stack.count
         end
         output.clear()
@@ -1732,11 +1734,11 @@ probes.centrifugequality = function()
       for name, _ in pairs(prototypes.quality) do game.forces.player.unlock_quality(name) end
       generate({x = 0, y = 0}, 4)
       for i, case in pairs(cases) do
-        case.made, case.machines, case.taken = {}, {}, {}
+        case.made, case.machines, case.taken, case.modules = {}, {}, {}, 0
         for k = 1, FAST_CENTRIFUGES do
           local entity = surface().create_entity{name = "tn-probe-fast-centrifuge", position = {k * 4, i * 4}, force = "player"}
           entity.set_recipe(case.recipe)
-          case.modules = entity.get_module_inventory().insert{name = case.module, count = 2, quality = case.quality}
+          case.modules = case.modules + entity.get_module_inventory().insert{name = case.module, count = 2, quality = case.quality}
           local left = {}
           for _, ingredient in pairs(prototypes.recipe[case.recipe].ingredients) do
             left[ingredient.name] = ingredient.amount * CRAFTS / FAST_CENTRIFUGES
@@ -1758,7 +1760,8 @@ probes.centrifugequality = function()
         if m.entity.is_crafting() or not m.entity.get_inventory(defines.inventory.crafter_input).is_empty() then idle = false end
         for _, left in pairs(m.left) do if left > 0 then idle = false end end
       end
-      check(idle and case.modules == 2, name, "took", case.modules, "and used up", CRAFTS, "crafts of ingredients")
+      check(idle and case.modules == 2 * FAST_CENTRIFUGES, name, "took", case.modules, "and used up", CRAFTS,
+        "crafts of ingredients, the last seen at tick", case.done, "of", game.tick)
       for item, amount in pairs(case.recipe == ADVANCED_CALIFORNIUM and PER_CRAFT or {["uranium-235"] = 9, californium = 1}) do
         local made = case.made[item] or {normal = 0, better = 0}
         local per_craft = (made.normal + made.better) / CRAFTS
