@@ -1,3 +1,5 @@
+local blast_targets = require("blast-targets")
+
 local function damage_entity(surface, distSq, ePos, fireballSq, initialDamage, v, force, cause, corpseMap, deathStatsForTrees, deathStatsForOther)
   local damage = fireballSq*initialDamage/distSq
   local eProto = v.prototype
@@ -155,7 +157,7 @@ local function atomic_thermal_blast_internal(surface_index, position, force, cau
   local cx = position.x
   local cy = position.y
   for _,a in pairs(areas) do
-    for _,v in pairs(surface.find_entities(a)) do
+    for _,v in pairs(blast_targets.find_targets(surface, a)) do
       if (v.valid and v.position) then
         local ePos = v.position
         local xdif = ePos.x-cx

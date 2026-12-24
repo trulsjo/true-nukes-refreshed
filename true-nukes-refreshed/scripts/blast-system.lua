@@ -1,3 +1,5 @@
+local blast_targets = require("blast-targets")
+
 local function fire_damage_entity(surface, entity, force, cause, killPlanes, multiplier)
   if (entity.valid and entity.position and (killPlanes or entity.type ~= "car")) then
     if(not (entity.prototype.get_max_health(entity.quality) == 0)) then
@@ -257,7 +259,7 @@ local function move_blast(i,blast,pastEHits, corpseMap)
     end
   end
 
-  local entities = surface.find_entities(area)
+  local entities = blast_targets.find_targets(surface, area)
   eHits = eHits + #entities
   --game.players[1].print(math.floor(blast.itt/6) .. " {" .. area[1][1] .. ", " .. area[1][2] .. "}, {" .. area[2][1] .. ", " .. area[2][2] .. "}")
   local blastInnerSq = (blast.r - blast.speed)*(blast.r - blast.speed)
