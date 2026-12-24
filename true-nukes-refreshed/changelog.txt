@@ -20,8 +20,8 @@ Date: 2026-11-02
     - Fixed the game failing to load with nuclear tests turned off.
     - Fixed a crash when a warhead above normal quality detonated in a test site. Its blast now has the warhead's quality.
     - Fixed the game crashing when the compact or very compact 3-stage atomic warhead detonated in the fusion test site with big fusion weapons turned off.
-    - Fixed the dead material setting on custom changing the bomb material instead, which stopped the game from loading with the other material settings at their defaults. In a game already using it, recipes can change.
-    - Fixed the light material setting on custom changing the computer part instead. In a game already using it, recipes can change.
+    - Fixed the "Inert material" setting on custom changing the material for medium-large weapons instead. With uranium-238 as the custom name, the other material settings at their defaults and no plutonium mod, the game did not load. In a game already using the setting, recipes can change.
+    - Fixed the "Light/compact material" setting on custom changing the circuit material instead. In a game already using it, recipes can change.
     - Fixed the lose-nuke achievement never unlocking. Like the other achievements, it stays locked once cheat mode has been on.
     - Fixed the clearAllCraters command failing on an unknown tile.
     - Fixed getGlobal and setGlobal in the remote interface, which used the 1.1 global table.
