@@ -238,8 +238,9 @@ Wired in from it:
   `.githooks/pre-commit` runs on what a commit stages (#73);
 - the citation checks, which `check.yml` runs, and the pull request body check and the commit
   check on its title, which `body.yml` runs (#73, #106);
-- the load harness and its helpers, which `scripts/load-check.ps1`, `scripts/port-probe.ps1` and
-  `scripts/freeze-time.ps1` use, and the locale check, which `load-check.ps1` runs (see *Checks*).
+- the load harness and its helpers, which `scripts/load-check.ps1`, `scripts/port-probe.ps1`,
+  `scripts/freeze-time.ps1` and `scripts/quality-freeze.ps1` use, and the locale check, which
+  `load-check.ps1` runs (see *Checks*).
 
 **The mods our integrations are checked against** come from its mod-set fetcher, at the pins in
 `scripts/mod-sets.psd1` (#175). It caches under `.mod-cache/<set>` of the directory it runs in, so
