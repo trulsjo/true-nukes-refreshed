@@ -4,6 +4,8 @@
 
 -- The blast module's own exports, driven directly by the blastdamage and qualitydamage probes.
 local blast_system = require("__true-nukes-refreshed__/scripts/blast-system")
+-- What a blast looks at, driven directly by the blasttargets probe.
+local blast_targets = require("__true-nukes-refreshed__/scripts/blast-targets")
 -- The heat's, driven directly by the qualitydamage probe.
 local thermal_system = require("__true-nukes-refreshed__/scripts/thermal-system")
 
@@ -1177,6 +1179,46 @@ probes.fireshield = function()
       finish(passed(), "a better fire shield stops more fires, and a car is no heavy vehicle at any quality")
     end},
   }
+end
+
+-- What a large blast looks at (#196). A pass needs every type it skips to have no prototype with
+-- health, everything put down that can be damaged to be found, and nothing it cannot damage.
+probes.blasttargets = function()
+  return {{1, function()
+    local check, passed = checker("blasttargets")
+    local skipped = {}
+    for _, type in pairs(blast_targets.undamageable) do skipped[type] = true end
+    local healthy = {}
+    for name, prototype in pairs(prototypes.entity) do
+      if skipped[prototype.type] and prototype.get_max_health() > 0 then healthy[#healthy + 1] = name end
+    end
+    check(#healthy == 0, "skipped prototypes with health:", #healthy, table.concat(healthy, " "))
+
+    local s = game.create_surface("tn-blasttargets")
+    s.generate_with_lab_tiles = true
+    generate({x = 0, y = 0}, 2, s)
+    local function put(want, t)
+      t.position = {x = 0, y = 0}
+      local entity = s.create_entity(t)
+      local found = false
+      for _, target in pairs(blast_targets.find_targets(s, {{-5, -5}, {5, 5}})) do
+        if target == entity then found = true end
+      end
+      check(entity and found == want, t.name, "found", found, "want", want)
+      if entity then entity.destroy() end
+    end
+    for _, name in pairs{"steel-chest", "transport-belt", "straight-rail", "tank", "character", "tree-01", "big-rock",
+      "medium-biter", "biter-spawner"} do
+      put(true, {name = name, force = "player"})
+    end
+    put(false, {name = "assembling-machine-2-remnants", force = "player"})
+    put(false, {name = "fire-flame", force = "player"})
+    put(false, {name = "nuclear-smouldering-smoke-source", force = "player"})
+    put(false, {name = "iron-ore", amount = 10})
+    put(false, {name = "item-on-ground", stack = {name = "iron-plate"}})
+    put(false, {name = "entity-ghost", inner_name = "steel-chest", force = "player"})
+    finish(passed(), "a large blast looks at what it can damage, and not at wrecks, fires and the like")
+  end}}
 end
 
 -- The crater tiles water can fill, each with what clearAllCraters (true-nukes-refreshed/control.lua)
