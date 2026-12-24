@@ -18,8 +18,8 @@ local function fire_damage_entity(surface, entity, force, cause, killPlanes, mul
             end
           end
         end
-        -- For a vehicle its shield keeps from burning, and for a heavy one, judged by its
-        -- normal-quality health: a better car is still a car
+        -- For a car or tank, not a spidertron, that its shield keeps from burning or that is heavy,
+        -- judged by its normal-quality health: a better car is still a car
         local extraFire = type == "car" and (entity.prototype.get_max_health() >= 1000 or fireShield)
         if fireShield then
           fireShield.energy = fireShield.energy-fireShieldCost
