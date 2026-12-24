@@ -151,11 +151,20 @@ finally {
     if (-not $harness -and $null -ne $harnessesBefore) {
         Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'load-harness-*' |
             Where-Object Name -notin $harnessesBefore | ForEach-Object {
-                Write-Warning "a load harness may be left at $($_.FullName); unlink the junctions in its mods folder with rmdir before deleting it"
+                Write-Warning -WarningAction Continue "a load harness may be left at $($_.FullName); unlink the junctions in its mods folder with rmdir before deleting it"
             }
     }
-    try { if ($harness) { Remove-LoadHarness -Harness $harness } }
-    finally { if (Test-Path $benchCopy) { Remove-Item $benchCopy -Recurse -Force } }
+    # Each removal only warns if it fails, so it never replaces the error that ended the bench.
+    if ($harness) {
+        try { Remove-LoadHarness -Harness $harness }
+        catch {
+            Write-Warning -WarningAction Continue "could not remove the load harness at $($harness.Temp): $_; unlink the junctions in its mods folder with rmdir before deleting it"
+        }
+    }
+    if (Test-Path $benchCopy) {
+        try { Remove-Item $benchCopy -Recurse -Force }
+        catch { Write-Warning -WarningAction Continue "could not remove the bench-mod copy at ${benchCopy}: $_" }
+    }
 }
 
 Write-Host "`n| Quality | Run | Hit tick, s | Freeze, s | Lost vs 60 UPS, s | Trees | Enemies | Buildings | All killed |"
