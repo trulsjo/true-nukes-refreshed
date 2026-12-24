@@ -97,9 +97,9 @@ read the shared lints `load-check.ps1` runs from `vendor/`: their steps are kept
 `pwsh -NoProfile -File scripts/load-check.ps1` loads the three mods and creates a map: every
 prototype validates and every `on_init` runs. It runs no ticks. `-With quality` turns on a mod that
 ships with the game, and what it requires, for the load, the asset dump and the two locale dumps
-(#190); several are separated by commas. A `-Check` that builds harnesses of its own, as
-`scripts/tests/menu-simulations.ps1` does, runs those on base alone, and so does every run without
-`-With`.
+(#190); several are separated by commas, in quotes under `-File` where a space follows one. A
+`-Check` that builds harnesses of its own, as `scripts/tests/menu-simulations.ps1` does, runs those
+on base alone, and so does every run without `-With`.
 
 - It first runs the shared `strict-list-check.ps1 -Path scripts`, which fails on a read strict
   mode can throw on only when a command finds nothing or one: `.Count` off a command result not
@@ -176,6 +176,10 @@ ships with the game, and what it requires, for the load, the asset dump and the 
   bundled mods, so it needs `FACTORIO_EXE`. It was written for `scripts/pin-forms.psd1`, where it
   checks what running `load-harness-lib.ps1` as a file cannot (#78), and `load-check.ps1` runs it
   before the game.
+- `scripts/tests/bundled-with.ps1` checks how `load-check.ps1` and `port-probe.ps1` read `-With`: a
+  name, each form of a list, an empty string and a misspelt name (#190). It runs both on an install
+  of its own making, so it starts no game and needs none. Nothing runs it unless it is named, so run
+  it after a change to `-With` in either script.
 
 **Data-stage stubs.** Model a stub on that mod, `scripts/tests/warheads-user/`, but not on its
 dependency on Warheads, and have its check assert that the stub's input reached the generated
