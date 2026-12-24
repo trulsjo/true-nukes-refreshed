@@ -143,12 +143,13 @@ probes.shotgunclear = function()
   }
 end
 
--- Where the generated cannon and shotgun shells go (#187): seven cannon shells and the shotgun items.
--- A pass needs, for each cannon shell, a tank to take it in its cannon slot, and to take none once
--- that slot is full of base's cannon shells, which leaves the machine gun slot to refuse it; for
--- each shotgun shell, a tank to take none and the probe mod's shotgun turret to take it; and a gun
--- turret to take none of them. Base's firearm magazine must go in the tank's machine gun slot and
--- the gun turret, so that a refusal is not a slot that takes nothing.
+-- Where the generated cannon and shotgun shells go (#187): seven cannon shells and the shotgun
+-- items. A pass needs, for each cannon shell, a tank to take it in its cannon slot, and to take
+-- none once that slot is full of base's cannon shells, which leaves its machine gun and its
+-- flamethrower to refuse it; for each shotgun shell, a tank to take none and the probe mod's
+-- shotgun turret to take it; and a gun turret to take none of them. Base's firearm magazine must go
+-- in the tank's machine gun slot and the gun turret, so that a refusal is not a slot that takes
+-- nothing.
 local CANNON_ITEMS = 7
 local CANNON_SLOT, MACHINE_GUN_SLOT = 1, 2
 probes.shellslots = function()
