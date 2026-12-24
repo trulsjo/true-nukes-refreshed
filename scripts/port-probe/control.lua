@@ -1182,7 +1182,8 @@ probes.fireshield = function()
 end
 
 -- What a large blast looks at (#196). A pass needs every type it skips to have no prototype with
--- health, everything put down that can be damaged to be found, and nothing it cannot damage.
+-- health, the nine things put down that can be damaged to be found, and the six that cannot, of six
+-- of the skipped types, not to be.
 probes.blasttargets = function()
   return {{1, function()
     local check, passed = checker("blasttargets")
