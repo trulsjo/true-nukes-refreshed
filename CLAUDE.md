@@ -239,9 +239,13 @@ Wired in from it:
 - the load harness and its helpers, which `scripts/load-check.ps1`, `scripts/port-probe.ps1` and
   `scripts/freeze-time.ps1` use, and the locale check, which `load-check.ps1` runs (see *Checks*).
 
-It also has the third-party mod-set fetcher and the packer that builds the distributable zips;
-those stay out for now (#8), and wiring them in is Truls's call. Bumping the pin is a deliberate
-commit, so a change in the tools cannot alter this repo's checks until this repo opts in.
+**The mods our integrations are checked against** come from its mod-set fetcher, at the pins in
+`scripts/mod-sets.psd1` (#175). It caches under `.mod-cache/<set>` of the directory it runs in, so
+run it from the repository root. The mods with no `Git` entry need the login Factorio stores.
+
+It also has the packer that builds the distributable zips, which stays out for now (#8), and wiring
+it in is Truls's call. Bumping the pin is a deliberate commit, so a change in the tools cannot alter
+this repo's checks until this repo opts in.
 
 ## Agent skills
 
