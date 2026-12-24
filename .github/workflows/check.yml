@@ -141,7 +141,8 @@ jobs:
           $failed = @()
           foreach ($hook in 'ask-before-download', 'refuse-python-heredoc',
                   'refuse-backtick-substitution', 'refuse-hanging-bash', 'refuse-git-hook-skip',
-                  'refuse-git-discard', 'refuse-pr-body', 'warn-skipped-install') {
+                  'refuse-git-discard', 'refuse-pr-body', 'refuse-cd-into-mod-cache',
+                  'warn-skipped-install') {
             Write-Host "::group::$hook"
             pwsh -NoProfile -File "vendor/grado-factorio-tools/scripts/$hook.ps1" -SelfTest -Settings .claude/settings.json
             if ($LASTEXITCODE -ne 0) { $failed += $hook; Write-Host "::error::$hook failed" }

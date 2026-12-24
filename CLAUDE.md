@@ -165,7 +165,7 @@ whose `main` may be ahead of the pin) (#74). This repository's own:
   [`ask-before-download.ps1`](vendor/grado-factorio-tools/scripts/ask-before-download.ps1), the
   shared script in the pin, is a hook in `.claude/settings.json` that refuses a package install or
   a fetched program, which Truls then runs with `!` after saying yes; its header says what it
-  cannot see. It is one of eight session hooks that file wires from `vendor/`.
+  cannot see. It is one of nine session hooks that file wires from `vendor/`.
 - **Cite our own code by symbol, never by line number** — the function, field, constant or
   prototype, with a repo-relative path. Ancestor, vanilla and third-party citations keep their line
   numbers. The reason and the rule in full are
