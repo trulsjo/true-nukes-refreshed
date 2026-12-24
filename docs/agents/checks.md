@@ -197,8 +197,8 @@ blocks the merge, and so does a windowed run's TIMEOUT, which is no verdict, unt
 
 **The probes** are `testsite`, `testsite15`, `fusionsite`, `shotgunclear`, `big15`, `big2s15`,
 `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `californium`, `craters`,
-`landfill`, `productivity`, `testcount`, `qualitysite`, `globals`, `savedglobals`, `achieve`,
-`achievecheat`, `everything`, `crateredges`, `testgui`, `multiforcea`, `multiforceb` and
+`landfill`, `productivity`, `testcount`, `qualitysite`, `fusionsmall`, `globals`, `savedglobals`,
+`achieve`, `achievecheat`, `everything`, `crateredges`, `testgui`, `multiforcea`, `multiforceb` and
 `multiforcec`. The comment above each in `scripts/port-probe/control.lua` says what it does and what
 it needs to pass. The runner checks `-Probe` against that file, the lines that start
 `probes.<name> =`, before it builds anything or starts the game, and refuses a name it does not
@@ -214,6 +214,9 @@ define in exact case, as `Achieve` or `BIG1M`, since the probe mod finds a probe
   fails saying so without it:
   `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe qualitysite -With quality`. It detonates
   warheads above normal quality in both test sites.
+- `fusionsmall` detonates the three 3-stage atomic warheads with big fusion weapons off (#190), and
+  fails saying so with the setting on. From the repository root:
+  `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe fusionsmall -Settings @{ "enable-big-fusion-weapons" = $false }'`.
 - `fixture`, `fixturesite` and `californium` each load a Continued save from
   `scripts/port-probe/fixtures/` (see its `README.md`): the first two the one with every finite
   technology researched, `californium` the one that shows #36's fix (#158).

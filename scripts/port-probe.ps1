@@ -53,8 +53,9 @@
 .PARAMETER Probe
     The probe's name, passed as --test-arg: testsite, testsite15, fusionsite, shotgunclear, big15,
     big2s15, big100, big1M, blastdamage, basic, fixture, fixturesite, californium, craters,
-    landfill, productivity, testcount, qualitysite, globals, savedglobals; or achieve, achievecheat,
-    everything, crateredges, testgui, multiforcea, multiforceb and multiforcec, which run windowed.
+    landfill, productivity, testcount, qualitysite, fusionsmall, globals, savedglobals; or achieve,
+    achievecheat, everything, crateredges, testgui, multiforcea, multiforceb and multiforcec, which
+    run windowed.
     The comment above each probe in port-probe/control.lua says what it does and what it needs to
     pass.
 

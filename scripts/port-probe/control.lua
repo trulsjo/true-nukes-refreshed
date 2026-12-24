@@ -170,58 +170,87 @@ probes.testsite15 = test_site_probe("nuclear-test-site", nil, "TN-warhead-15k--1
 probes.fusionsite = test_site_probe("fusion-test-site", "detonation-atomic-2-stage-15kt-1", "TN-warhead-big--1",
   "Atomic Weapon hit 15kt", nil, 4500)
 
--- Warheads above normal quality in the test sites (#190), each on a lab-tile surface of its own: a
--- legendary 20 t and an uncommon 500 t in nuclear-test-sites, and a legendary 15 kt two-stage in a
--- fusion-test-site. A pass needs, for each, its blast's trigger effect on its surface with the
--- warhead's quality in event.quality, no other blast there, and its test counted once.
--- It needs the quality mod, port-probe.ps1 -With quality.
-probes.qualitysite = function()
-  local cases = {
-    {site = "nuclear-test-site", warhead = "TN-warhead-20--1", quality = "legendary",
-      effect = "Atomic Weapon hit 20t", pack = "test-pack-atomic-20t-1"},
-    {site = "nuclear-test-site", warhead = "TN-warhead-500--1", quality = "uncommon",
-      effect = "Atomic Weapon hit 500t", pack = "test-pack-atomic-500t-1"},
-    {site = "fusion-test-site", warhead = "TN-warhead-big--1", quality = "legendary",
-      recipe = "detonation-atomic-2-stage-15kt-1", effect = "Atomic Weapon hit 15kt",
-      pack = "test-pack-atomic-2-stage-15kt-1"},
-  }
-  return {
-    {1, function()
-      if not script.active_mods["quality"] then
-        finish(false, "this probe needs the quality mod: run port-probe.ps1 with -With quality")
-        return
-      end
-      player_with_character()
-      for i, case in pairs(cases) do
-        local lab = game.create_surface("tn-qualitysite-" .. i)
-        lab.generate_with_lab_tiles = true
-        generate({x = 0, y = 0}, 3, lab)
-        case.surface = lab.index
-        local building = lab.create_entity{name = case.site, position = {x = 0, y = 0}, force = "player", raise_built = true}
-        if case.recipe then building.set_recipe(case.recipe, case.quality) end
-        say("qualitysite", case.site, "inserted", case.quality, case.warhead,
-          building.insert{name = case.warhead, count = 1, quality = case.quality})
-      end
-    end},
-    {4500, function()
-      local ok = true
-      local tests = (remote.call("True-Nukes Scripts", "getGlobal").nuclearTests or {})[game.forces.player.index] or {}
-      for _, case in pairs(cases) do
-        local right, wrong, seen = 0, 0, {}
-        for _, e in pairs(storage.effects) do
-          if e.surface == case.surface and string.match(e.id, "Weapon hit") then
-            seen[#seen + 1] = e.id .. " " .. tostring(e.quality)
-            if e.id == case.effect and e.quality == case.quality then right = right + 1 else wrong = wrong + 1 end
-          end
+-- Warheads in test sites, each on a lab-tile surface of its own. missing() returns what the run
+-- lacks for the probe, or nil. A pass needs, for each case, its blast's trigger effect once on its
+-- surface with the warhead's quality in event.quality, no other blast there, and its test counted
+-- once.
+local function site_cases_probe(name, cases, missing, passed)
+  return function()
+    return {
+      {1, function()
+        local lacks = missing()
+        if lacks then
+          finish(false, lacks)
+          return
         end
-        say("qualitysite", case.site, case.quality, case.warhead, "blasts", table.concat(seen, ","),
-          case.pack, tests[case.pack])
-        if right ~= 1 or wrong > 0 or tests[case.pack] ~= 1 then ok = false end
-      end
-      finish(ok, "each warhead detonated at its own quality and its test was counted once")
-    end},
-  }
+        player_with_character()
+        for i, case in pairs(cases) do
+          local lab = game.create_surface("tn-" .. name .. "-" .. i)
+          lab.generate_with_lab_tiles = true
+          generate({x = 0, y = 0}, 3, lab)
+          case.surface = lab.index
+          local building = lab.create_entity{name = case.site, position = {x = 0, y = 0}, force = "player", raise_built = true}
+          if case.recipe then building.set_recipe(case.recipe, case.quality) end
+          say(name, case.site, "inserted", case.quality, case.warhead,
+            building.insert{name = case.warhead, count = 1, quality = case.quality})
+        end
+      end},
+      {4500, function()
+        local ok = true
+        local tests = (remote.call("True-Nukes Scripts", "getGlobal").nuclearTests or {})[game.forces.player.index] or {}
+        for _, case in pairs(cases) do
+          local right, wrong, seen = 0, 0, {}
+          for _, e in pairs(storage.effects) do
+            if e.surface == case.surface and string.match(e.id, "Weapon hit") then
+              seen[#seen + 1] = e.id .. " " .. tostring(e.quality)
+              if e.id == case.effect and e.quality == case.quality then right = right + 1 else wrong = wrong + 1 end
+            end
+          end
+          say(name, case.site, case.quality, case.warhead, "blasts", table.concat(seen, ","),
+            case.pack, tests[case.pack])
+          if right ~= 1 or wrong > 0 or tests[case.pack] ~= 1 then ok = false end
+        end
+        finish(ok, passed)
+      end},
+    }
+  end
 end
+
+-- Warheads above normal quality (#190): a legendary 20 t and an uncommon 500 t in
+-- nuclear-test-sites, and a legendary 15 kt two-stage in a fusion-test-site. It needs the quality
+-- mod, port-probe.ps1 -With quality.
+probes.qualitysite = site_cases_probe("qualitysite", {
+  {site = "nuclear-test-site", warhead = "TN-warhead-20--1", quality = "legendary",
+    effect = "Atomic Weapon hit 20t", pack = "test-pack-atomic-20t-1"},
+  {site = "nuclear-test-site", warhead = "TN-warhead-500--1", quality = "uncommon",
+    effect = "Atomic Weapon hit 500t", pack = "test-pack-atomic-500t-1"},
+  {site = "fusion-test-site", warhead = "TN-warhead-big--1", quality = "legendary",
+    recipe = "detonation-atomic-2-stage-15kt-1", effect = "Atomic Weapon hit 15kt",
+    pack = "test-pack-atomic-2-stage-15kt-1"},
+}, function()
+  if not script.active_mods["quality"] then
+    return "this probe needs the quality mod: run port-probe.ps1 with -With quality"
+  end
+end, "each warhead detonated at its own quality and its test was counted once")
+
+-- The three 3-stage atomic warheads at 15 kt in fusion-test-sites with enable-big-fusion-weapons off
+-- (#190), which leaves out the detonation items of 1 Mt and above. It needs that setting off,
+-- through port-probe.ps1 -Settings.
+probes.fusionsmall = site_cases_probe("fusionsmall", {
+  {site = "fusion-test-site", warhead = "TN-warhead-big--1", quality = "normal",
+    recipe = "detonation-atomic-2-stage-15kt-1", effect = "Atomic Weapon hit 15kt",
+    pack = "test-pack-atomic-2-stage-15kt-1"},
+  {site = "fusion-test-site", warhead = "TN-warhead-big--2", quality = "normal",
+    recipe = "detonation-atomic-2-stage-15kt-2", effect = "Atomic Weapon hit 15kt",
+    pack = "test-pack-atomic-2-stage-15kt-2"},
+  {site = "fusion-test-site", warhead = "TN-warhead-big--3", quality = "normal",
+    recipe = "detonation-atomic-2-stage-15kt-3", effect = "Atomic Weapon hit 15kt",
+    pack = "test-pack-atomic-2-stage-15kt-3"},
+}, function()
+  if settings.startup["enable-big-fusion-weapons"].value then
+    return 'this probe needs big fusion weapons off: run port-probe.ps1 with -Settings @{ "enable-big-fusion-weapons" = $false }'
+  end
+end, "each 3-stage warhead detonated and its test was counted once")
 
 -- Nuclear tests counted per force (#115), each a real detonation at a test site on a lab-tile
 -- surface of its own, so that no blast reaches another site. Every prerequisite of the four

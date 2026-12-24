@@ -6,8 +6,9 @@ local function nukeBuildingDetonate(building)
   local result = nil
   local quality = nil
   for _,w in pairs(warheads_added) do
-    if(prototypes.item[w.warhead]) then
-      quality = next(building.get_output_inventory().get_item_quality_counts("detonation" .. w.name .. w.label))
+    local detonation = "detonation" .. w.name .. w.label
+    if(prototypes.item[detonation]) then
+      quality = next(building.get_output_inventory().get_item_quality_counts(detonation))
     end
     if(quality) then
       result = w.name
