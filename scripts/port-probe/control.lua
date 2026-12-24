@@ -1184,6 +1184,8 @@ end
 -- What a large blast looks at (#196). A pass needs every type it skips to have no prototype with
 -- health, the nine things put down that can be damaged to be found, and the six that cannot, of six
 -- of the skipped types, not to be.
+-- It calls find_targets itself, so it does not see whether the wave and the heat use it. If they
+-- did not, a blast would do the same damage, only slower.
 probes.blasttargets = function()
   return {{1, function()
     local check, passed = checker("blasttargets")
