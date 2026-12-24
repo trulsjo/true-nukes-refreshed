@@ -220,7 +220,8 @@ define in exact case, as `Achieve` or `BIG1M`, since the probe mod finds a probe
   `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe qualitysite -With quality`. It detonates
   warheads above normal quality in both test sites. `qualitydamage` compares the damage of normal,
   uncommon and legendary blasts (#191). `centrifugequality` runs with and without it: without it, it
-  tries only the normal productivity modules (#192).
+  tries only the normal productivity modules (#192). With Quality on, the probe mod adds a quality
+  of its own, `tn-probe-quality`, to every probe's run, for `sitecountdown` (#193).
 - `fusionsmall` detonates the three 3-stage atomic warheads with big fusion weapons off (#190), and
   fails saying so with the setting on. From the repository root:
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe fusionsmall -Settings @{ "enable-big-fusion-weapons" = $false }'`.
