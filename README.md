@@ -36,7 +36,7 @@ game removes them, and you do not get them back.
 - **Californium:** quality modules in either californium recipe can give better californium.
 
 Tooltips show the blast damage, as a percentage of normal, and the fire shield's energy for each
-fire, at every quality.
+fire, at each of the game's own qualities.
 
 **What it does not do**
 
@@ -45,7 +45,8 @@ fire, at every quality.
 - A better gun or turret adds nothing to the blast. Only what it fires counts.
 - Fires left burning do no more damage, and burning ground still drains a fire shield of any
   quality.
-- A test site counts down as long at every quality. Tests and achievements count the same.
+- A test site counts down as long at each of the game's own qualities. Tests and achievements count
+  the same.
 - Quality modules do not improve the uranium and neutron reflectors the californium recipes give
   back. Better productivity modules add at most 20 % to advanced californium processing.
 - Advanced kovarex enrichment takes no quality modules.
