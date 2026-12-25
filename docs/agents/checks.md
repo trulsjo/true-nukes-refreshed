@@ -99,7 +99,8 @@ prototype validates and every `on_init` runs. It runs no ticks. `-With quality` 
 ships with the game, and what it requires, for the load, the asset dump and the two locale dumps
 (#190); several are separated by commas, in quotes under `-File` where a space follows one. A
 `-Check` that builds harnesses of its own, as `scripts/tests/menu-simulations.ps1` does, runs those
-on base alone, and so does every run without `-With`.
+on base alone, but for `scripts/tests/quality-tooltips.ps1`, which turns Quality on itself. A run
+without `-With` is on base alone too.
 
 - It first runs the shared `strict-list-check.ps1 -Path scripts`, which fails on a read strict
   mode can throw on only when a command finds nothing or one: `.Count` off a command result not
@@ -170,6 +171,17 @@ on base alone, and so does every run without `-With`.
   the game's dump and starts no game: `scripts/tests/restored-values-dump.json` is a stub dump that
   passes, which `check.yml` reads so on every pull request and push to `main`, and a copy of it
   changed by hand is a failing case.
+- `-Check scripts/tests/quality-tooltips.ps1` also requires the tooltip lines that say what quality
+  does (#195). It dumps twice more, in a harness of its own with Quality on, whatever `-With` says,
+  and with it off, beside the stub `scripts/tests/quality-tooltips-stub/`, which adds two qualities.
+  With Quality on, the blast damage line has to be on each nuclear and thermobaric warhead and
+  weapon, found by name, and the energy line on the fire shield, on nothing else, with the values
+  written out in the check for every quality but `quality-unknown`. It reads the texts from the
+  English and the German `locale.cfg`, the mod's and the game's own, which the locale check does not
+  for these lines. A full fire shield's charge divided by those costs has to give the counts in
+  `SHIELD_STOPS`, in `scripts/port-probe/control.lua`. With Quality off nothing may have either
+  line. Nothing runs it unless it is named: run it after a change to the warheads, the weapon types,
+  the fire shield's charge or costs, `SHIELD_STOPS` or either locale.
 - `scripts/tests/recipe-category.ps1` loads Warheads alone under a mod that sets `recipe_category`.
 - `scripts/tests/harness-lib.ps1` builds, lists and removes a harness for the three mods with the
   shared library's functions, and runs no game, but reads the install's data folder for the
@@ -194,7 +206,8 @@ runs behind this are on #32.
 
 `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe <name>` runs one port probe under
 `--test-scenario`, which gives the game a player and runs ticks. It passes on exit 0,
-which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills, and for `testgui` its one.
+which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills, for `testgui` its one, and
+for `factoriopedia` its two.
 The script is a check: a port probe that covers a change passes before the change is merged. A FAIL
 blocks the merge, and so does a windowed run's TIMEOUT, which is no verdict, until a rerun passes
 (#87).
@@ -204,8 +217,8 @@ blocks the merge, and so does a windowed run's TIMEOUT, which is no verdict, unt
 `craters`, `landfill`, `productivity`, `testcount`, `qualitysite`, `qualitydamage`,
 `centrifugequality`, `sitecountdown`, `siterecycle`, `fireshield`, `blasttargets`,
 `fusionsmall`, `globals`, `savedglobals`, `achieve`, `achievecheat`, `everything`, `crateredges`,
-`testgui`, `multiforcea`, `multiforceb` and `multiforcec`. The comment above each in
-`scripts/port-probe/control.lua` says what it does and what it needs to pass. The runner checks
+`testgui`, `factoriopedia`, `multiforcea`, `multiforceb` and `multiforcec`. The comment above each
+in `scripts/port-probe/control.lua` says what it does and what it needs to pass. The runner checks
 `-Probe` against that file, the lines that start `probes.<name> =`, before it builds anything or
 starts the game, and refuses a name it does not define in exact case, as `Achieve` or `BIG1M`, since
 the probe mod finds a probe by its exact name (#145).
@@ -217,7 +230,7 @@ the probe mod finds a probe by its exact name (#145).
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe basic -Settings @{ "enable-nuclear-tests" = $false }'`.
 - `-With quality` turns on a mod that ships with the game, as in `load-check.ps1`, for any probe,
   and the run prints a `with:` line naming what it turned on (#190). `qualitysite`, `qualitydamage`,
-  `sitecountdown` and `siterecycle` need it, and fail saying so without it:
+  `sitecountdown`, `siterecycle` and `factoriopedia` need it, and fail saying so without it:
   `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe qualitysite -With quality`. It detonates
   warheads above normal quality in both test sites. `qualitydamage` compares the damage of normal,
   uncommon and legendary blasts (#191). `centrifugequality` runs with and without it: without it, it
@@ -235,15 +248,16 @@ the probe mod finds a probe by its exact name (#145).
 minute, because headless runs never report achievements, and so do `multiforcea` to `multiforcec`
 (#116), for about three minutes each. `crateredges` opens one too, because a headless run draws
 nothing: with `-OutputDir` it keeps stills of the crater tiles' edges, each tile named in the panel
-and ring stills, for a person to judge (#113); and `testgui` keeps a still of the technology screen
-on a tested technology, showing its trigger description (#115).
+and ring stills, for a person to judge (#113); `testgui` keeps a still of the technology screen on a
+tested technology, showing its trigger description (#115); and `factoriopedia` keeps one of the
+Factoriopedia page of a warhead and one of the fire shield's, showing the lines on quality (#195).
 
 - Run them alone, with `-TestTicks 60000`: beside another Factorio window they time out without a
   PROBE line, though the code is fine.
-- `achieve`, `achievecheat`, `everything`, `multiforcea` to `multiforcec` and `testgui` start the
-  game at `video-memory-usage=low`, and still stall beside a window at the default setting.
-  `crateredges` starts it at the default, `all`, as its stills are for judging how the tiles are
-  drawn; no run has compared its stills at `low`.
+- `achieve`, `achievecheat`, `everything`, `multiforcea` to `multiforcec`, `testgui` and
+  `factoriopedia` start the game at `video-memory-usage=low`, and still stall beside a window at the
+  default setting. `crateredges` starts it at the default, `all`, as its stills are for judging how
+  the tiles are drawn; no run has compared its stills at `low`.
 - Windowed, `-TestTicks` never reaches the game; it only sets how long the runner waits,
   `TestTicks / 60 + 300` seconds.
 - Windowed runs take turns on a machine-wide lock, so a second one waits and says so, but the lock
