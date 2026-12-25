@@ -84,9 +84,10 @@ if they break a load without those mods; Continued saves survive at world level;
 list below.
 
 **Quality** (Truls, 2026-12-24): supported, without Space Age. The rules are in the comment on #172
-and in the spec, #189. Two later decisions add to them: a legendary large blast may slow the game
-for longer, and making it cheaper by turning buildings to wrecks without explosions was turned down
-(#196); and the fire shield's tooltip shows the energy each fire costs, not a count of fires (#195).
+and in the spec, #189. Two later decisions change what #172 says. A legendary large blast may slow
+the game for longer, and making it cheaper by turning buildings to wrecks without explosions was
+turned down (#196, 2026-12-24). The fire shield's tooltip shows the energy each fire costs, not a
+count of fires (#195, 2026-12-25).
 
 **Still open, and Truls's to make:** whether and when this ships to the mod portal, Space Age, which
 optional integrations to test or drop, and how far to diverge from Continued beyond the port.
