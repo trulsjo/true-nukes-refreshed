@@ -15,6 +15,42 @@ under new names, and they cannot run beside the Continued mods. A Continued save
 explored later next to a crater of 100 kt or more generates untouched. Space Age and the optional
 mod integrations are not tested.
 
+## Quality
+
+The mods work with the game's official Quality mod, with Space Age off.
+
+**What a better quality does**
+
+- **Nuclear and thermobaric weapons:** blast and heat damage grow with the quality of the shell,
+  rocket, capsule, land mine or other ammo used: 1.3, 1.6, 1.9 and 2.5 times, from uncommon to
+  legendary. So does a thermobaric's fire damage as its blast passes. The game also makes a nuke's
+  radiation clouds do more harm, 2.5 times as much for legendary.
+- **Test sites:** the blast has the quality of the warhead put in. A better site has more health.
+- **Fire shield:** it spends less energy on each fire it stops. A legendary one spends 200 kJ on a
+  thermobaric's fire, where a normal one spends 500 kJ, and 400 kJ on a nuke's, not 1000 kJ.
+- **Californium:** quality modules in either californium recipe can give better californium.
+
+Tooltips show the blast damage, as a percentage of normal, and the fire shield's energy for each
+fire, at every quality.
+
+**What it does not do**
+
+- The outer edge of the blast and the size of the crater stay the same. Inside that edge, a better
+  blast kills farther from the centre.
+- A better gun or turret adds nothing to the blast. Only what it fires counts.
+- Fires left burning do no more damage, and burning ground still drains a fire shield of any
+  quality.
+- A test site counts down as long at every quality, and a test counts the same.
+- Quality modules do not improve the uranium and neutron reflectors the californium recipes give
+  back. Better productivity modules add at most 20 % to advanced californium processing.
+- Advanced kovarex enrichment takes no quality modules. If a save has any in a centrifuge on that
+  recipe, **take them out before you update these mods or switch from Continued**: the game removes
+  them, and you do not get them back.
+
+A legendary 15 kt blast among many buildings slows the game for longer than a normal one, as it
+destroys more. A recycler takes both test sites, and returns a quarter of their ingredients on
+average.
+
 ## Credits
 
 All credit for the mod goes to its original creator, **BicycleEater**
