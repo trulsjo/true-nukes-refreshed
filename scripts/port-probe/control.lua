@@ -919,11 +919,14 @@ end
 -- - 100 kt: on the optimised path, in chunks that exist, and then in one the stored record is given
 --   through chunk_loaded, as on_chunk_generated does.
 -- - A thermobaric record without the fire multiplier, as an older save holds, must run as normal.
+-- - Capsule: a thermobaric one, thrown from the player's cursor, as in play, so that it is the item
+--   that hands on its quality (#195).
 local QUALITY_KINDS = {
   ["20t"] = {shell = "cannon-shell-atomic-20t", at = 60, row = 640, chunks = 21, measured = {"blast", "heat"}, remote = "atomicWeaponHit",
     args = {5, 10, 20, 30, 500, 320, 600, 180, 150, 30020, 0.5, true, true}},
   thermobaric = {shell = "cannon-shell-thermobaric-1", at = 8, chunks = 2, vehicle = true, measured = {"blast"}, remote = "thermobaricWeaponHit",
     args = {3, 30, 20, 30, 15}},
+  capsule = {thrown = "capsule-thermobaric-1", at = 8, chunks = 2, measured = {"blast"}},
   crater = {shell = "cannon-shell-atomic-20t", chunks = 6, crater = true, measured = {}},
   ["100kt"] = {shell = "warhead-util-projectile-atomic-2-stage-100kt", at = 560, stored = true,
     measured = {"blast", "heat", "later_blast", "later_heat"}},
@@ -938,6 +941,7 @@ local QUALITY_CASES = {
   {kind = "thermobaric", remote = true, old_record = true},
   {kind = "thermobaric", remote = true, quality = "tn-no-such-quality"},
   {kind = "100kt", quality = "normal"}, {kind = "100kt", quality = "legendary"},
+  {kind = "capsule", quality = "normal"}, {kind = "capsule", quality = "legendary"},
 }
 for _ = 1, CRATERS do
   for _, quality in pairs({"normal", "legendary"}) do QUALITY_CASES[#QUALITY_CASES + 1] = {kind = "crater", quality = quality} end
@@ -948,6 +952,7 @@ probes.qualitydamage = function()
   local BLOCK, PER_SPOT, TOLERANCE, HEALTH = 20, 6, 0.2, 1000000
   local TARGETS = {blast = "tn-probe-blast-target", heat = "tn-probe-heat-target"}
   local by_surface = {}
+  local check, passed = checker("qualitydamage")
 
   local function put(case, group, kind, x, y)
     local e = case.surface.create_entity{name = TARGETS[kind], position = {x = x + 0.5, y = y + 0.5}, force = "player"}
@@ -972,6 +977,23 @@ probes.qualitydamage = function()
     local far = 0
     for _, e in pairs(targets) do if e.health < HEALTH then far = math.max(far, e.position.x) end end
     return far
+  end
+  -- The player throws the case's capsule at the middle of its surface.
+  local function throw(quality)
+    for _, case in pairs(QUALITY_CASES) do
+      local capsule = QUALITY_KINDS[case.kind].thrown
+      if capsule and case.quality == quality then
+        -- A character for each throw: a blast still running stops the game with an error once the
+        -- one who threw it is on another surface.
+        game.players[1].set_controller{type = defines.controllers.god}
+        game.players[1].teleport({x = -15, y = 0}, case.surface)
+        local p = player_with_character()
+        p.character.destructible = false
+        p.cursor_stack.set_stack{name = capsule, count = 1, quality = quality}
+        p.use_from_cursor({x = 0, y = 0})
+        check(not p.cursor_stack.valid_for_read, case.name, "thrown from the cursor")
+      end
+    end
   end
   local function heat_hit(case)
     case.heat = lost(case.block.heat)
@@ -1041,14 +1063,16 @@ probes.qualitydamage = function()
             end
             remote.call("True-Nukes Scripts", "setGlobal", held)
           end
-        else
+        elseif kind.shell then
           case.surface.create_entity{name = kind.shell, position = {x = -1, y = 0}, target = {x = 0, y = 0}, speed = 100,
             max_range = 1, force = "player", quality = case.quality}
         end
       end
+      throw("normal")
     end},
+    -- A second capsule waits for the first one's cooldown.
+    {65, function() throw("legendary") end},
     {900, function()
-      local check, passed = checker("qualitydamage")
       local normal, craters = {}, {[1] = 0, [2.5] = 0}
       local least, most = math.huge, 0
       -- Read before the stored records hit the chunks beside it.
