@@ -236,10 +236,11 @@ the probe mod finds a probe by its exact name (#145).
   `sitecountdown`, `siterecycle` and `factoriopedia` need it, and fail saying so without it:
   `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe qualitysite -With quality`. It detonates
   warheads above normal quality in both test sites. `qualitydamage` compares the damage of normal,
-  uncommon and legendary blasts (#191). `centrifugequality` tries modules in the californium and
-  tritium extraction recipes, with and without it: without it, only the normal productivity modules
-  (#192, #209). `fireshield` runs with and without it too:
-  without it, it tries only normal fire shields and vehicles (#194). `sitecountdown` times test
+  uncommon and legendary blasts (#191). `centrifugequality` tries modules in the californium,
+  tritium extraction and advanced kovarex recipes. Without Quality it tries only the normal
+  productivity modules, in advanced californium and advanced tritium extraction (#192, #209).
+  `fireshield` runs with and without Quality too: without it, it tries only normal fire shields and
+  vehicles (#194). `sitecountdown` times test
   sites of each quality from warhead to blast, and `siterecycle` puts both sites through a recycler
   (#193). With Quality on, the probe mod adds a quality of its own, `tn-probe-quality`, to every
   probe's run, for `sitecountdown`.
