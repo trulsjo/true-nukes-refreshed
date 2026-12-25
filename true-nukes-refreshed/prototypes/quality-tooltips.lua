@@ -20,7 +20,7 @@ local function add_line(prototype, name, header, value_at)
     {name = {name}, value = value_at(1), quality_header = header, quality_values = values})
 end
 
--- Whether a prototype sets off one of our blasts, itself or through what it fires or places.
+-- Whether a prototype sets off one of our blasts, itself or through what it fires.
 local function sets_off_blast(node, seen)
   if type(node) ~= "table" or seen[node] then return false end
   seen[node] = true
@@ -34,8 +34,6 @@ local function sets_off_blast(node, seen)
         or sets_off_blast(data.raw["artillery-projectile"][value], seen) then return true end
     elseif key == "stream" and type(value) == "string" then
       if sets_off_blast(data.raw.stream[value], seen) then return true end
-    elseif key == "place_result" then
-      if sets_off_blast(data.raw["land-mine"][value], seen) then return true end
     elseif sets_off_blast(value, seen) then
       return true
     end
@@ -43,14 +41,16 @@ local function sets_off_blast(node, seen)
   return false
 end
 
-local function add_blast_line(item)
-  add_line(item, "true-nukes-tooltip.blast-damage", "quality-tooltip.increases",
+local function add_blast_line(prototype)
+  add_line(prototype, "true-nukes-tooltip.blast-damage", "quality-tooltip.increases",
     function(m) return {"format-percent", rounded(100 * m)} end)
 end
 
-for _, item_type in pairs({"item", "ammo", "capsule"}) do
-  for _, item in pairs(data.raw[item_type]) do
-    if sets_off_blast(item, {}) then add_blast_line(item) end
+-- A land mine and the fire shield have their line on what is placed: the game shows it on the page
+-- of the item too, and a line on both would show there twice (seen in the Factoriopedia, 2.1.24).
+for _, weapon_type in pairs({"ammo", "capsule", "land-mine"}) do
+  for _, weapon in pairs(data.raw[weapon_type]) do
+    if sets_off_blast(weapon, {}) then add_blast_line(weapon) end
   end
 end
 -- A warhead is a part of a weapon, and sets off nothing itself.
@@ -58,7 +58,7 @@ for name, _ in pairs(warheads) do
   if name:find("^TN%-") and data.raw.item[name] then add_blast_line(data.raw.item[name]) end
 end
 
-local fire_shield = data.raw.item["fire-shield-equipment"]
+local fire_shield = data.raw["energy-shield-equipment"]["fire-shield-equipment"]
 if fire_shield then
   add_line(fire_shield, "true-nukes-tooltip.fire-shield-cost", "quality-tooltip.reduced-energy",
     function(m)
