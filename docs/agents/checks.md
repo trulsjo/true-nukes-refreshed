@@ -181,8 +181,9 @@ without `-With` is on base alone too.
   It reads the texts from the English and the German `locale.cfg`, the mod's and the game's own,
   which the locale check does not for these lines. A full fire shield's charge divided by those
   costs has to give the counts in `SHIELD_STOPS`, in `scripts/port-probe/control.lua`. With Quality
-  off nothing may have either line. Nothing runs it unless it is named: run it after a change to the
-  warheads, the weapon types, the fire shield's charge or costs, `SHIELD_STOPS` or either locale.
+  off nothing may have either line. It runs at the default startup settings only. Nothing runs it
+  unless it is named: run it after a change to the warheads, the weapon types, the fire shield's
+  charge or costs, `SHIELD_STOPS` or either locale.
 - `scripts/tests/recipe-category.ps1` loads Warheads alone under a mod that sets `recipe_category`.
 - `scripts/tests/harness-lib.ps1` builds, lists and removes a harness for the three mods with the
   shared library's functions, and runs no game, but reads the install's data folder for the
