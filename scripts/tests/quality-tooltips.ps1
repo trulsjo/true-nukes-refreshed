@@ -31,9 +31,9 @@ $lib = Join-Path $PSScriptRoot '../../vendor/grado-factorio-tools/scripts/load-h
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $blastKey = 'true-nukes-tooltip.blast-damage'
 $shieldKey = 'true-nukes-tooltip.fire-shield-cost'
-$names = @{
-    $blastKey  = @{ en = 'Blast damage'; de = 'Explosionsschaden' }
-    $shieldKey = @{ en = 'Energy per fire stopped'; de = 'Energie pro verhindertem Brand' }
+$lines = @{
+    $blastKey  = @{ en = 'Blast damage'; de = 'Explosionsschaden'; Header = 'quality-tooltip.increases' }
+    $shieldKey = @{ en = 'Energy per fire stopped'; de = 'Energie pro verhindertem Brand'; Header = 'quality-tooltip.reduced-energy' }
 }
 $expected = [ordered]@{
     'normal'             = @{ Multiplier = 1; Percent = 100; Wave = 500; Flash = 1000 }
@@ -122,10 +122,11 @@ function Get-FieldError([object] $Found, [string[]] $Qualities) {
     $values = $field['quality_values']
     $given = @($values.Keys | Sort-Object) -join ' '
     if ($given -ne ($Qualities -join ' ')) { "$($Found.On) has values for: $given" }
-    $header = $field.ContainsKey('quality_header') ? $field['quality_header'] : 'quality-tooltip.increases'
+    $header = $field.ContainsKey('quality_header') ? $field['quality_header'] : 'none'
+    if ($header -cne $lines[$Found.Key].Header) { "$($Found.On) has the header '$header', not '$($lines[$Found.Key].Header)'" }
     foreach ($language in 'en', 'de') {
         $name = Get-Text $field['name'] $language
-        if ($name -ne $names[$Found.Key][$language]) { "$($Found.On) in ${language} is named '$name'" }
+        if ($name -cne $lines[$Found.Key][$language]) { "$($Found.On) in ${language} is named '$name'" }
         if (-not $locale[$language].ContainsKey($header)) { "$($Found.On) in ${language} has the unknown header $header" }
         foreach ($quality in $expected.Keys) {
             $want = Get-WantedText $Found.Key $language $expected[$quality]
