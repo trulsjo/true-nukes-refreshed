@@ -53,3 +53,8 @@ local site_speeds = {}
 for quality, _ in pairs(data.raw.quality) do site_speeds[quality] = 1 end
 data.raw.furnace["nuclear-test-site"].crafting_speed_quality_multiplier = site_speeds
 data.raw["assembling-machine"]["fusion-test-site"].crafting_speed_quality_multiplier = table.deepcopy(site_speeds)
+
+-- Here for the same reason: each line has a value for every quality.
+if mods["quality"] then
+  require("prototypes.quality-tooltips")
+end

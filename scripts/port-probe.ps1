@@ -18,13 +18,13 @@
     The port was proved with these probes on Factorio 2.1.24, which added --test-scenario. Set
     $env:FACTORIO_EXE to that build.
 
-    achieve, achievecheat, everything, crateredges, testgui and multiforcea to multiforcec are the
-    exceptions: achievements, and the stills of the crater tiles (#113) and the technology screen
-    (#115), need a real game, so each creates a new save in the harness's write-data directory and
-    loads it in a window, which stays open on the machine for about a minute (three for the
-    multiforce probes) while the game loads its graphics and runs. The runner closes the window
-    once the probe has printed its result; the probe also writes its lines to
-    script-output/probe.txt, because the game buffers stdout.
+    achieve, achievecheat, everything, crateredges, testgui, factoriopedia and multiforcea to
+    multiforcec are the exceptions: achievements, and the stills of the crater tiles (#113), the
+    technology screen (#115) and the Factoriopedia (#195), need a real game, so each creates a new
+    save in the harness's write-data directory and loads it in a window, which stays open on the
+    machine for about a minute (three for the multiforce probes) while the game loads its graphics
+    and runs. The runner closes the window once the probe has printed its result; the probe also
+    writes its lines to script-output/probe.txt, because the game buffers stdout.
 
     Windowed runs take turns. Before creating its save, a windowed run takes the named mutex
     Global\tn-port-probe-windowed, which every session on the machine shares, whichever worktree
@@ -47,16 +47,16 @@
     waited, the last PROBE line (or that the game printed none), and how many other factorio.exe
     processes are running, and exits 2. Exit 1 is FAIL: the probe printed PROBE RESULT FAIL, the
     game exited by itself, the run errored, or one of the stills a probe must leave, crateredges's
-    seven or testgui's one, is missing or empty in script-output/<probe>/ after the wait -OutputDir
-    describes.
+    seven, testgui's one or factoriopedia's two, is missing or empty in script-output/<probe>/ after
+    the wait -OutputDir describes.
 
 .PARAMETER Probe
     The probe's name, passed as --test-arg: testsite, testsite15, fusionsite, shotgunclear,
     shellslots, big15, big2s15, big100, big1M, blastdamage, basic, fixture, fixturesite,
     californium, craters, landfill, productivity, testcount, qualitysite, qualitydamage,
     centrifugequality, sitecountdown, siterecycle, fireshield, blasttargets, fusionsmall, globals,
-    savedglobals; or achieve, achievecheat, everything, crateredges, testgui, multiforcea,
-    multiforceb and multiforcec, which run windowed. The comment above each probe in
+    savedglobals; or achieve, achievecheat, everything, crateredges, testgui, factoriopedia,
+    multiforcea, multiforceb and multiforcec, which run windowed. The comment above each probe in
     port-probe/control.lua says what it does and what it needs to pass.
 
     A name control.lua does not define in exact case, as Achieve, is refused, exit 1, before
@@ -81,10 +81,10 @@
 
 .PARAMETER TestTicks
     The most ticks the game runs before it gives up on the probe. A windowed run (achieve,
-    achievecheat, everything, crateredges, testgui, multiforcea to multiforcec) never passes it to
-    the game: there it only sets how long the runner waits for a PROBE RESULT line, TestTicks / 60 +
-    300 seconds, counted from the game's start, not from the wait for the lock. Past that the run is
-    a TIMEOUT.
+    achievecheat, everything, crateredges, testgui, factoriopedia, multiforcea to multiforcec) never
+    passes it to the game: there it only sets how long the runner waits for a PROBE RESULT line,
+    TestTicks / 60 + 300 seconds, counted from the game's start, not from the wait for the lock.
+    Past that the run is a TIMEOUT.
 
 .PARAMETER KeepTemp
     Keep the harness's temp directory, with the captured output and log.
@@ -207,6 +207,7 @@ function Wait-FolderSettled([string] $Folder) {
 $stillsFor = @{
     crateredges = @('panel', 'panel-close', 'rings', 'rings-close', 'blast', 'blast-bare', 'blast-close')
     testgui = @('technology')
+    factoriopedia = @('warhead', 'shield')
 }
 
 # Whether every still in $Names is in script-output/<probe>/ and not empty, after -Settle's wait as
@@ -294,7 +295,7 @@ try {
     }
 
     $windowed = $Probe -in 'achieve', 'achievecheat', 'everything', 'crateredges', 'testgui',
-        'multiforcea', 'multiforceb', 'multiforcec'
+        'factoriopedia', 'multiforcea', 'multiforceb', 'multiforcec'
     if ($windowed) { "return `"$Probe`"" | Set-Content (Join-Path $probeCopy 'tn-port-probe/windowed.lua') }
 
     $mods = @('true-nukes-refreshed', 'warheads-refreshed', 'true-nukes-graphics-refreshed' |

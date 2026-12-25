@@ -10,8 +10,8 @@ local blast_targets = require("__true-nukes-refreshed__/scripts/blast-targets")
 local thermal_system = require("__true-nukes-refreshed__/scripts/thermal-system")
 
 -- port-probe.ps1 writes windowed.lua, which returns the probe's name, into the copy of this mod
--- for a windowed run (achieve, achievecheat, everything, crateredges, testgui and the multiforce
--- probes); no other run has it.
+-- for a windowed run (achieve, achievecheat, everything, crateredges, testgui, factoriopedia and the
+-- multiforce probes); no other run has it.
 -- windowed_probe is that name, or nil.
 local has_windowed, windowed_probe = pcall(require, "windowed")
 if not has_windowed then windowed_probe = nil end
@@ -387,6 +387,39 @@ probes.testgui = function()
       say("screenshot", "technology", taken and "asked" or ("FAILED " .. tostring(err)))
       finish(taken, "the technology screen's still asked for")
     end},
+  }
+end
+
+-- The Factoriopedia pages of a warhead and of the fire shield, with the lines that say what quality
+-- does (#195), windowed because a headless run draws nothing. The stills, warhead.png and shield.png
+-- in script-output/factoriopedia/, should each show its line. A pass needs both asked for here and,
+-- in port-probe.ps1, their files written and not empty; what they show is for a person. Needs the
+-- quality mod.
+probes.factoriopedia = function()
+  local ok = true
+  local function open(name)
+    game.players[1].open_factoriopedia_gui(prototypes.item[name])
+  end
+  local function still(file)
+    local taken, err = pcall(game.take_screenshot, {player = game.players[1], show_gui = true,
+      path = "factoriopedia/" .. file .. ".png", resolution = {1920, 1080}})
+    say("screenshot", file, taken and "asked" or ("FAILED " .. tostring(err)))
+    ok = ok and taken
+  end
+  return {
+    {1, function()
+      if not script.active_mods["quality"] then
+        finish(false, "this probe needs the quality mod: run port-probe.ps1 with -With quality")
+        return
+      end
+      player_with_character()
+      game.forces.player.research_all_technologies()
+      open("TN-warhead-20--1")
+    end},
+    {30, function() still("warhead") end},
+    {60, function() open("fire-shield-equipment") end},
+    {90, function() still("shield") end},
+    {180, function() finish(ok, "both pages' stills asked for") end},
   }
 end
 

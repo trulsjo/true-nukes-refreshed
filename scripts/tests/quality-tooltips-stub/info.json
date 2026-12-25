@@ -1,0 +1,9 @@
+{
+	"name": "quality-tooltips-stub",
+	"version": "0.0.1",
+	"title": "Quality tooltips stub (test fixture)",
+	"author": "Truls Johnsen",
+	"description": "Not a mod to play. Adds two qualities for scripts/tests/quality-tooltips.ps1.",
+	"factorio_version": "2.1",
+	"dependencies": []
+}
