@@ -53,9 +53,9 @@ for _, weapon_type in pairs({"ammo", "capsule", "land-mine"}) do
     if sets_off_blast(weapon, {}) then add_blast_line(weapon) end
   end
 end
--- A warhead is a part of a weapon, and sets off nothing itself.
-for name, _ in pairs(warheads) do
-  if name:find("^TN%-") and data.raw.item[name] then add_blast_line(data.raw.item[name]) end
+-- A warhead's item names no blast. What Warheads makes the weapons from does.
+for name, warhead in pairs(warheads) do
+  if data.raw.item[name] and sets_off_blast(warhead, {}) then add_blast_line(data.raw.item[name]) end
 end
 
 local fire_shield = data.raw["energy-shield-equipment"]["fire-shield-equipment"]

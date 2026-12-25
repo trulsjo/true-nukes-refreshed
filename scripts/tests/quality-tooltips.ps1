@@ -4,7 +4,8 @@
 
 .DESCRIPTION
     Dumps the prototypes twice in a harness of its own, with Quality on whatever -With says, and
-    with it off. The stub quality-tooltips-stub adds two qualities, one with a default_multiplier.
+    with it off. The stub quality-tooltips-stub adds two qualities, one with a
+    default_multiplier, and two warheads, one of them without a blast.
 
     With Quality on, the blast damage line has to be on every nuclear and thermobaric warhead and
     weapon, found by name, and the fire shield's line on the fire shield, each once and on nothing
@@ -156,7 +157,8 @@ Test-That (($qualities -join ' ') -eq ($wanted -join ' ')) "the qualities are th
 $armed = @(foreach ($type in 'ammo', 'capsule', 'land-mine') {
         $on[$type].Keys | Where-Object { $_ -match '^atomic-bomb$|-(atomic|thermobaric)-' } | ForEach-Object { "$type/$_" }
     }
-    $on['item'].Keys | Where-Object { $_ -match '^TN-(warhead|thermobaric)-' } | ForEach-Object { "item/$_" })
+    $on['item'].Keys | Where-Object { $_ -match '^TN-(warhead|thermobaric)-|^tn-test-armed$' -and $_ -ne 'TN-warhead-test-dud' } |
+        ForEach-Object { "item/$_" })
 $fields = @(Get-TooltipField $on)
 Test-Holder $fields $blastKey $armed
 Test-Holder $fields $shieldKey @('energy-shield-equipment/fire-shield-equipment')
