@@ -241,6 +241,9 @@ the probe mod finds a probe by its exact name (#145).
   sites of each quality from warhead to blast, and `siterecycle` puts both sites through a recycler
   (#193). With Quality on, the probe mod adds a quality of its own, `tn-probe-quality`, to every
   probe's run, for `sitecountdown`.
+- **What no check covers with Quality on:** the radiation clouds, which the game itself scales
+  (measured on #171); the californium recipes with ingredients above normal quality; the damage of
+  rare and epic blasts; and the damage of big rockets, buckshot shells and `atomic-bomb`.
 - `blasttargets` checks what a large blast looks for to damage, and needs no Quality (#196).
 - `fusionsmall` detonates the three 3-stage atomic warheads with big fusion weapons off (#190), and
   fails saying so with the setting on. From the repository root:
