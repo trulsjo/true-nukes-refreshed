@@ -299,7 +299,7 @@ if(nuke_materials.fusionMaterial == "tritium-canister") then
       main_product = "",
       results = {
         {type = "item", name = "tritium-canister", amount = 1},
-        {type = "item", name = "uranium-238", amount = 3}},
+        {type = "item", name = "uranium-238", amount = 3, affected_by_quality = false}},
       allow_decomposition = false
     },
 
@@ -322,9 +322,11 @@ if(nuke_materials.fusionMaterial == "tritium-canister") then
       main_product = "",
       results = {
         {type = "item", name = "tritium-canister", amount = 1},
-        {type = "item", name = "uranium-238", amount = 2},
-        {type = "item", name = nuke_materials.reflector, amount = 1, independent_probability = 0.8}
+        {type = "item", name = "uranium-238", amount = 2, affected_by_quality = false},
+        {type = "item", name = nuke_materials.reflector, amount = 1, independent_probability = 0.8, affected_by_quality = false}
       },
+      -- From 25 % the recipe alone would return all the reflectors its cells took, or more (#209).
+      maximum_productivity = 0.2,
       allow_decomposition = false
     },
     {

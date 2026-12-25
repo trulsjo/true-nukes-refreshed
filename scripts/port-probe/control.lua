@@ -2072,27 +2072,39 @@ probes.productivity = function()
   }
 end
 
--- What the three centrifuge recipes that return most of what they take do with modules (#192), each
+-- What the centrifuge recipes that return uranium or reflectors do with modules (#192, #209), each
 -- case over CRAFTS crafts of normal ingredients in the probe mod's fast centrifuge, which is given
 -- exactly those and must use them up. The run prints the tick each case was last seen to give
 -- something, so that how much time is left shows. A pass needs:
 --
--- - with two normal productivity module 3s, 10 % each, advanced californium to return PER_CRAFT of
---   each item times 1.2, and less uranium-235 and fewer reflectors than it takes;
+-- - with two normal productivity module 3s, 10 % each, advanced californium and advanced tritium
+--   extraction to give 1.2 times what RETURNS says of each item, and advanced californium less
+--   uranium-235 and fewer reflectors than it takes;
 -- - with Quality on, the same with two legendary ones, 25 % each; a real centrifuge to take a
 --   quality module for californium processing and none for advanced kovarex; and with two legendary
---   quality module 3s, both californium recipes to give some californium above normal quality, and
---   every other item at normal only.
+--   quality module 3s, all four recipes in RETURNS to give some of their product above normal
+--   quality, and every other item at normal only.
 local CRAFTS, FAST_CENTRIFUGES = 1000, 10
-local ADVANCED_CALIFORNIUM = "advanced-californium-processing"
-local PER_CRAFT = {["uranium-235"] = 4, ["uranium-238"] = 1, ["neutron-reflector"] = 1.6, californium = 1}
+local RETURNS = {
+  ["californium-processing"] = {product = "californium", a_craft = {["uranium-235"] = 9, californium = 1}},
+  ["advanced-californium-processing"] = {product = "californium",
+    a_craft = {["uranium-235"] = 4, ["uranium-238"] = 1, ["neutron-reflector"] = 1.6, californium = 1}},
+  ["tritium-extraction"] = {product = "tritium-canister", a_craft = {["uranium-238"] = 3, ["tritium-canister"] = 1}},
+  ["advanced-tritium-extraction"] = {product = "tritium-canister",
+    a_craft = {["uranium-238"] = 2, ["neutron-reflector"] = 0.8, ["tritium-canister"] = 1}},
+}
 probes.centrifugequality = function()
   local quality_on = script.active_mods["quality"] ~= nil
-  local cases = {{recipe = ADVANCED_CALIFORNIUM, module = "productivity-module-3", quality = "normal"}}
+  local cases = {}
+  local function add(recipe, module, quality)
+    cases[#cases + 1] = {recipe = recipe, module = module, quality = quality}
+  end
+  for _, recipe in pairs({"advanced-californium-processing", "advanced-tritium-extraction"}) do
+    add(recipe, "productivity-module-3", "normal")
+    if quality_on then add(recipe, "productivity-module-3", "legendary") end
+  end
   if quality_on then
-    cases[2] = {recipe = ADVANCED_CALIFORNIUM, module = "productivity-module-3", quality = "legendary"}
-    cases[3] = {recipe = ADVANCED_CALIFORNIUM, module = "quality-module-3", quality = "legendary"}
-    cases[4] = {recipe = "californium-processing", module = "quality-module-3", quality = "legendary"}
+    for recipe, _ in pairs(RETURNS) do add(recipe, "quality-module-3", "legendary") end
   end
   local LAST = 9000
 
@@ -2150,7 +2162,7 @@ probes.centrifugequality = function()
       end
       check(idle and case.modules == 2 * FAST_CENTRIFUGES, name, "took", case.modules, "and used up", CRAFTS,
         "crafts of ingredients, the last seen at tick", case.done, "of", game.tick)
-      for item, amount in pairs(case.recipe == ADVANCED_CALIFORNIUM and PER_CRAFT or {["uranium-235"] = 9, californium = 1}) do
+      for item, amount in pairs(RETURNS[case.recipe].a_craft) do
         local made = case.made[item] or {normal = 0, better = 0}
         local per_craft = (made.normal + made.better) / CRAFTS
         local shown = string.format("%s, %.2f a craft of %s taken, %d above normal", item, per_craft, tostring(case.taken[item] or 0), made.better)
@@ -2158,7 +2170,7 @@ probes.centrifugequality = function()
           check(math.abs(per_craft - 1.2 * amount) <= 0.1 and (not case.taken[item] or per_craft < case.taken[item]),
             name, shown, "want", 1.2 * amount)
         else
-          check(math.abs(per_craft - amount) <= 0.1 and (made.better > 0) == (item == "californium"), name, shown, "want", amount)
+          check(math.abs(per_craft - amount) <= 0.1 and (made.better > 0) == (item == RETURNS[case.recipe].product), name, shown, "want", amount)
         end
       end
     end
@@ -2171,8 +2183,8 @@ probes.centrifugequality = function()
         entity.destroy()
       end
     end
-    finish(passed(), quality_on and "quality reaches only the californium, advanced kovarex takes no quality module, and advanced californium stops at 20 % productivity"
-      or "two normal productivity module 3s give advanced californium 20 %; Quality is off, so nothing else was tried")
+    finish(passed(), quality_on and "quality reaches only the californium and the tritium, advanced kovarex takes no quality module, and advanced californium and advanced tritium stop at 20 % productivity"
+      or "two normal productivity module 3s give advanced californium and advanced tritium 20 %; Quality is off, so nothing else was tried")
   end}
   return steps
 end
