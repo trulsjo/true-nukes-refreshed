@@ -35,6 +35,10 @@ to lose: Continued's `testDetonation` (`true-nukes-refreshed/scripts/nuclear-tes
 counts no test, so a Continued save starts counting from zero now that the port counts them
 again (#115).
 
+**The official `quality` mod is supported, without Space Age.** Port probes and a tooltip check
+cover it, except the radiation clouds, which the game itself scales, measured once on #171. Playing
+it by hand is #198.
+
 Played by hand, the Continued fixture loaded and the blasts looked right (#27). **Still open from
 it:** whether the windowed 11 s stall still happens. It did not appear after the one 15 kt blast
 timed, which does not settle it (#151).
@@ -79,6 +83,11 @@ separate mod, under the names above and the `TN-` prefix; the target is Factorio
 and Space Age comes later; the optional integrations stay dormant, untested, and are touched only
 if they break a load without those mods; Continued saves survive at world level; and the fix-or-keep
 list below.
+
+**Quality** (Truls, #172, 2026-12-24): supported, without Space Age. A better shell does more
+damage, over the same area. The rules are in the spec, #189, and two later decisions add to it: a
+large blast keeps the explosion on each building, and a legendary one may slow the game for longer
+(#196); and the fire shield's tooltip shows the energy each fire costs, not a count of fires (#195).
 
 **Still open, and Truls's to make:** whether and when this ships to the mod portal, Space Age, which
 optional integrations to test or drop, and how far to diverge from Continued beyond the port.

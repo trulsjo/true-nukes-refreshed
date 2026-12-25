@@ -237,8 +237,11 @@ the probe mod finds a probe by its exact name (#145).
   warheads above normal quality in both test sites. `qualitydamage` compares the damage of normal,
   uncommon and legendary blasts (#191). `centrifugequality` runs with and without it: without it, it
   tries only the normal productivity modules (#192). `fireshield` runs with and without it too:
-  without it, it tries only normal fire shields and vehicles (#194). With Quality on, the probe mod
-  adds a quality of its own, `tn-probe-quality`, to every probe's run, for `sitecountdown` (#193).
+  without it, it tries only normal fire shields and vehicles (#194). `sitecountdown` times test
+  sites of each quality from warhead to blast, and `siterecycle` puts both sites through a recycler
+  (#193). With Quality on, the probe mod adds a quality of its own, `tn-probe-quality`, to every
+  probe's run, for `sitecountdown`.
+- `blasttargets` checks what a large blast looks for to damage, and needs no Quality (#196).
 - `fusionsmall` detonates the three 3-stage atomic warheads with big fusion weapons off (#190), and
   fails saying so with the setting on. From the repository root:
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe fusionsmall -Settings @{ "enable-big-fusion-weapons" = $false }'`.
@@ -305,6 +308,9 @@ this script:
 ```
 pwsh -NoProfile -File vendor/grado-factorio-tools/scripts/dev-launch.ps1 -FactorioExe D:\factorio-2.1\bin\x64\factorio.exe ./true-nukes-refreshed ./warheads-refreshed ./true-nukes-graphics-refreshed
 ```
+
+To play with Quality on, put `-With quality` before the mods; the recycler, which it requires, comes
+with it.
 
 Unlike the checks, it runs with the player's own write-data, so saves and settings are the
 player's; its header says what it guards and what it cannot see. `-Clean` removes its mod
