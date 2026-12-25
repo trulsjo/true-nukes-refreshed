@@ -112,7 +112,7 @@ try {
     # The probes docs/agents/checks.md lists under port-probe.ps1, as it spells them.
     $listed = @('testsite', 'testsite15', 'fusionsite', 'shotgunclear', 'shellslots', 'big15', 'big2s15',
         'big100', 'big1M', 'blastdamage', 'basic', 'fixture', 'fixturesite', 'californium', 'craters', 'landfill',
-        'productivity', 'testcount', 'qualitysite', 'qualitydamage', 'centrifugequality', 'sitecountdown', 'siterecycle', 'fireshield', 'blasttargets', 'fusionsmall', 'globals', 'savedglobals', 'achieve',
+        'productivity', 'testcount', 'qualitysite', 'qualitydamage', 'centrifugequality', 'sitecountdown', 'siterecycle', 'fireshield', 'blasttargets', 'blastsurface', 'fusionsmall', 'globals', 'savedglobals', 'achieve',
         'achievecheat', 'everything', 'crateredges', 'testgui', 'factoriopedia', 'multiforcea', 'multiforceb', 'multiforcec')
     $read = @([regex]::Matches((Get-Content -LiteralPath $control -Raw), 'probes\.(\w+)\s*=') |
         ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique -CaseSensitive)

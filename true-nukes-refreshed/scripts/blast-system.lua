@@ -30,12 +30,12 @@ local function fire_damage_entity(surface, entity, force, cause, killPlanes, mul
           surface.create_entity{name="fire-sticker", position=entity.position, target=entity}
         end
         if(cause and cause.valid) then
-          entity.damage(20*multiplier, force, "fire", cause)
+          entity.damage(20*multiplier, force, "fire", nil, cause)
           if(entity.valid)then
-            entity.damage(40*multiplier, force, "physical", cause)
+            entity.damage(40*multiplier, force, "physical", nil, cause)
           end
           if(entity.valid and extraFire) then
-            entity.damage(80*multiplier, force, "fire", cause)
+            entity.damage(80*multiplier, force, "fire", nil, cause)
           end
         else
           entity.damage(20*multiplier, force, "fire")
@@ -48,7 +48,7 @@ local function fire_damage_entity(surface, entity, force, cause, killPlanes, mul
         end
       elseif (type ~= "tree" and type ~= "spider-leg") then
         if(cause and cause.valid) then
-          entity.damage(100*multiplier, force, "fire", cause)
+          entity.damage(100*multiplier, force, "fire", nil, cause)
         else
           entity.damage(100*multiplier, force, "fire")
         end
@@ -85,7 +85,7 @@ local function damage_entity(surface, distSq, ePos, power, fire, damage_init, bl
     if (entity.health<damage) then
       if (deathStatsForTrees) then
         if(cause and cause.valid) then
-          entity.damage(damage, force, "explosion", cause)
+          entity.damage(damage, force, "explosion", nil, cause)
         else
           entity.damage(damage, force, "explosion")
         end
@@ -137,7 +137,7 @@ local function damage_entity(surface, distSq, ePos, power, fire, damage_init, bl
         --end
       else
         if(cause and cause.valid) then
-          entity.damage(damage, force, "explosion", cause)
+          entity.damage(damage, force, "explosion", nil, cause)
         else
           entity.damage(damage, force, "explosion")
         end
