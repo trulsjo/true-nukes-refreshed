@@ -217,7 +217,7 @@ function Read-Session([string] $Log) {
         if ($window.Count -ne $after) { throw "$Log`: blast $i logged $($window.Count) of its $after ticks from hit tick $hit" }
         $freeze = 0
         foreach ($row in $window) { if ($row.ms -gt 50) { $freeze += $row.ms } elseif ($row.t -gt $hit) { break } }
-        $lost = ($window | ForEach-Object { [math]::Max(0, $_.ms - 1000 / 60) } | Measure-Object -Sum).Sum
+        $lost = ($window | ForEach-Object { [math]::Max(0.0, $_.ms - 1000 / 60) } | Measure-Object -Sum).Sum
         if (-not $results[$v].ContainsKey($i)) { $results[$v][$i] = @{ tick = @(); freeze = @(); lost = @() } }
         $results[$v][$i].tick += $window[0].ms / 1000; $results[$v][$i].freeze += $freeze / 1000; $results[$v][$i].lost += $lost / 1000
     }

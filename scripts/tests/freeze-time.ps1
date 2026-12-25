@@ -27,8 +27,10 @@ New-Item -ItemType Directory $dir | Out-Null
 # A log as freeze-timer/control.lua writes it: FIRST 100, EVERY 1300, COUNT 2, AFTER 1150, so
 # blast i is created on tick 100 + (i - 1) * 1300 and hits one tick later. Every tick takes 10 ms
 # except, around each blast: the creation tick 10 s, the hit tick 2 s, the next four 100 ms, one at
-# 10 ms, then one more 100 ms, and the window's last tick (hit + 1149) 1 s over 60 UPS. So the
-# freeze is 2.4 s (hit tick and the four after it) and the time lost 2.4 + 0.1 - 1/60 + 1 = 3.4 s.
+# 10 ms, then one more 100 ms, 600 at 17 ms, a third of a millisecond over 60 UPS each, and the
+# window's last tick (hit + 1149) 1 s over 60 UPS. So the freeze is 2.4 s (hit tick and the four
+# after it) and the time lost 2.4 + 0.1 - 6/60 + 0.2 + 1 = 3.6 s, or 3.4 s if it is rounded to
+# whole milliseconds a tick.
 # With -FreeMb, the log ends with the free-memory line freeze-time.ps1 adds when it keeps a log.
 # With -Ticks, the log stops after that many ticks, as a session cut short would.
 function New-Log([string] $Path, [int[]] $Fired, [int] $After = 1150, [int] $FreeMb, [int] $Ticks) {
@@ -39,6 +41,7 @@ function New-Log([string] $Path, [int[]] $Fired, [int] $After = 1150, [int] $Fre
         $ms[$b] = 10000; $ms[$b + 1] = 2000
         foreach ($t in ($b + 2)..($b + 5)) { $ms[$t] = 100 }
         $ms[$b + 7] = 100; $ms[$b + 1150] = 1000 + 1000 / 60
+        foreach ($t in ($b + 200)..($b + 799)) { $ms[$t] = 17 }
     }
     $lines = [Collections.Generic.List[string]]::new()
     $lines.Add("   0.100 Script @__tn-freeze-timer__/control.lua:23: FREEZE start tick 5 projectile true players 0 version 2.1.24 first $first every $every count $count after $After")
@@ -65,9 +68,9 @@ try {
     $code = $LASTEXITCODE
     Check ($code -eq 0) "a complete log exits 0 (exit $code)"
     Check ($out -match 'free memory 12345 MB at session start') "the free memory at session start is printed"
-    Check ($out -match '\| 2\.1\.24 \| 1 \| 1 \| 2\.0 \(2\.0-2\.0\) \| 2\.4 \(2\.4-2\.4\) \| 3\.4 \(3\.4-3\.4\) \|') `
-        "blast 1: hit tick 2.0 s, freeze 2.4 s, lost 3.4 s over a window from the hit tick"
-    Check ($out -match '\| 2\.1\.24 \| 2 \| 1 \| 2\.0 \(2\.0-2\.0\) \| 2\.4 \(2\.4-2\.4\) \| 3\.4 \(3\.4-3\.4\) \|') "blast 2: the same"
+    Check ($out -match '\| 2\.1\.24 \| 1 \| 1 \| 2\.0 \(2\.0-2\.0\) \| 2\.4 \(2\.4-2\.4\) \| 3\.6 \(3\.6-3\.6\) \|') `
+        "blast 1: hit tick 2.0 s, freeze 2.4 s, lost 3.6 s over a window from the hit tick"
+    Check ($out -match '\| 2\.1\.24 \| 2 \| 1 \| 2\.0 \(2\.0-2\.0\) \| 2\.4 \(2\.4-2\.4\) \| 3\.6 \(3\.6-3\.6\) \|') "blast 2: the same"
 
     # Two logs joined by a comma, as one value: under pwsh -File it arrives as one string.
     $pair = Join-Path $dir 'pair'
