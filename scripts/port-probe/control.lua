@@ -984,8 +984,8 @@ probes.qualitydamage = function()
     for _, case in pairs(QUALITY_CASES) do
       local capsule = QUALITY_KINDS[case.kind].thrown
       if capsule and case.quality == quality then
-        -- A character for each throw: a blast still running stops the game with an error once the
-        -- one who threw it is on another surface.
+        -- A character for each throw, so that a blast still running keeps its thrower on its own
+        -- surface.
         game.players[1].set_controller{type = defines.controllers.god}
         game.players[1].teleport({x = -15, y = 0}, case.surface)
         local p = player_with_character()
