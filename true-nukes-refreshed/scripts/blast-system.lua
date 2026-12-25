@@ -1,4 +1,5 @@
 local blast_targets = require("blast-targets")
+local fire_shield_costs = require("fire-shield-costs")
 
 local function fire_damage_entity(surface, entity, force, cause, killPlanes, multiplier)
   if (entity.valid and entity.position and (killPlanes or entity.type ~= "car")) then
@@ -12,7 +13,7 @@ local function fire_damage_entity(surface, entity, force, cause, killPlanes, mul
           for _,e in pairs(entity.grid.equipment) do
             if(e.name=="fire-shield-equipment") then
               -- A better shield stops more fires with the same energy
-              fireShieldCost = 500000/e.quality.default_multiplier
+              fireShieldCost = fire_shield_costs.thermobaric/e.quality.default_multiplier
               if(e.energy>=fireShieldCost) then
                 fireShield = e;
                 break;
