@@ -396,6 +396,11 @@ end
 -- in port-probe.ps1, their files written and not empty; what they show is for a person. Needs the
 -- quality mod.
 probes.factoriopedia = function()
+  if not script.active_mods["quality"] then
+    return {{1, function()
+      finish(false, "this probe needs the quality mod: run port-probe.ps1 with -With quality")
+    end}}
+  end
   local ok = true
   local function open(name)
     game.players[1].open_factoriopedia_gui(prototypes.item[name])
@@ -408,10 +413,6 @@ probes.factoriopedia = function()
   end
   return {
     {1, function()
-      if not script.active_mods["quality"] then
-        finish(false, "this probe needs the quality mod: run port-probe.ps1 with -With quality")
-        return
-      end
       player_with_character()
       game.forces.player.research_all_technologies()
       open("TN-warhead-20--1")
