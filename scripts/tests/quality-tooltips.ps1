@@ -167,7 +167,11 @@ foreach ($key in $blastKey, $shieldKey) {
 }
 
 $source = $on['energy-shield-equipment']['fire-shield-equipment']['energy_source']
-$charge = [double] ($source['buffer_capacity'] -replace 'kJ$')
+$charge = 1000 * [double] ($source['buffer_capacity'] -replace 'kJ$')
+# What the scripts spend, unrounded: a cost of 500.4 kJ reads as 500, but stops one wave fewer.
+$costs = @{}
+$costFile = Get-Content -LiteralPath (Join-Path $root 'true-nukes-refreshed/scripts/fire-shield-costs.lua') -Raw
+foreach ($m in [regex]::Matches($costFile, '(thermobaric|nuclear) = (\d+)')) { $costs[$m.Groups[1].Value] = [double] $m.Groups[2].Value }
 $probe = Get-Content -LiteralPath (Join-Path $root 'scripts/port-probe/control.lua') -Raw
 $stops = [regex]::Match($probe, '(?s)local SHIELD_STOPS = \{(.*?)\n\}').Groups[1].Value
 $counted = [regex]::Matches($stops, '(\w+) = \{wave = (\d+), flash = (\d+)\}')
@@ -175,9 +179,9 @@ Test-That ($counted.Count -eq 5) "SHIELD_STOPS holds the five official qualities
 foreach ($m in $counted) {
     $quality, $wave, $flash = $m.Groups[1..3].Value
     $multiplier = $expected[$quality].Multiplier
-    $waves = [math]::Floor($charge / ($expected['normal'].Wave / $multiplier))
-    $flashes = [math]::Floor($charge / ($expected['normal'].Flash / $multiplier))
-    Test-That ("$waves $flashes" -eq "$wave $flash") "a full $quality shield's $charge kJ stops $waves thermobaric and $flashes nuclear fires, and the port probe counts $wave and $flash"
+    $waves = [math]::Floor($charge / ($costs.thermobaric / $multiplier))
+    $flashes = [math]::Floor($charge / ($costs.nuclear / $multiplier))
+    Test-That ("$waves $flashes" -eq "$wave $flash") "a full $quality shield's $charge J stops $waves thermobaric and $flashes nuclear fires, and the port probe counts $wave and $flash"
 }
 
 Test-That (-not $off['quality'].ContainsKey('legendary')) 'the second dump is without Quality'
