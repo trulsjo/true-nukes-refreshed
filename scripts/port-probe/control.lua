@@ -85,8 +85,9 @@ end
 
 -- Set by the qualitydamage probe: called with the surface index as a weapon hits, and with each
 -- on_entity_damaged event of its heat targets and car. The fireshield probe sets the second, for
--- its vehicles.
-local on_weapon_hit, on_target_damaged
+-- its vehicles, and the blastsurface probe the second and the third, which gets every
+-- on_entity_died event.
+local on_weapon_hit, on_target_damaged, on_target_died
 
 -- Each probe returns a list of {tick, function}. A function may call finish.
 local probes = {}
@@ -1284,6 +1285,175 @@ probes.blasttargets = function()
   end}}
 end
 
+-- A blast whose thrower is on another surface (#215): LuaEntity.damage stops the game when its
+-- source is not on the damaged entity's surface. Each kind of blast runs twice, on a lab surface of
+-- its own: once with the thrower on another surface, and once with the thrower on the blast's. A
+-- pass needs every target below hit or killed, with the thrower named as the cause, in both.
+--
+-- - thermobaric: the player throws a capsule and changes surface once the blast has begun, before
+--   its wave reaches the targets. The other run is by remote call.
+-- - nuclear: a 2 t blast by remote call.
+-- - stored: a 100 kt projectile, whose thrower changes surface after it hits, and then a chunk
+--   generated beside its crater, with targets in it.
+--
+-- hits lists the hits a target must take, by damage type and amount, "any" where the amount is
+-- partly random. A target without them starts at 1 health and must die: the heat target of fire and
+-- the blast target of the blast, as they take no other damage, the tree, and the chest in the
+-- fireball.
+local THROWERS = {"elsewhere", "here"}
+local SURFACE_TARGETS = {
+  thermobaric = {
+    {name = "tank", at = {12, 0}, hits = {"explosion any", "fire 20", "physical 40", "fire 80"}},
+    {name = "tn-probe-heat-target", at = {-12.5, 0.5}},
+    {name = "tn-probe-blast-target", at = {0.5, 12.5}},
+    {name = "tree-01", at = {0.5, -12.5}},
+  },
+  nuclear = {
+    {name = "tank", at = {20, 0}, hits = {"fire any", "explosion any"}},
+    {name = "tn-probe-heat-target", at = {-20.5, 0.5}},
+    {name = "tn-probe-blast-target", at = {0.5, 20.5}},
+    {name = "steel-chest", at = {2.5, 0.5}},
+  },
+  stored = {
+    {name = "tn-probe-heat-target", at = {780.5, 10.5}},
+    {name = "tn-probe-blast-target", at = {780.5, 20.5}},
+  },
+}
+probes.blastsurface = function()
+  local STORED_CHUNK, GENERATE = {x = 24, y = 0}, 900
+  local check, passed = checker("blastsurface")
+  local cases, by_surface, player_case = {}, {}, nil
+
+  local function put_targets(case)
+    for _, want in pairs(SURFACE_TARGETS[case.kind]) do
+      local entity = case.surface.create_entity{name = want.name, position = want.at, force = "enemy"}
+      if not want.hits then entity.health = 1 end
+      case.targets[entity.unit_number or want.name] = {want = want, hits = {}}
+    end
+  end
+  local function target_of(entity)
+    local case = by_surface[entity.surface.index]
+    return case and case.targets[entity.unit_number or entity.name], case
+  end
+  on_target_damaged = function(event)
+    local target, case = target_of(event.entity)
+    if target and event.cause and event.cause == case.thrower then
+      target.hits[event.damage_type.name .. " any"] = true
+      target.hits[event.damage_type.name .. " " .. string.format("%.0f", event.original_damage_amount)] = true
+    end
+  end
+  on_target_died = function(event)
+    local target, case = target_of(event.entity)
+    if target then target.killer = event.cause == case.thrower and "the thrower" or event.cause and event.cause.name or "no one" end
+  end
+
+  local function leave_during_blast()
+    local case = player_case
+    if case.left then return end
+    for _, wave in pairs(remote.call("True-Nukes Scripts", "getGlobal").blastWaves) do
+      if wave.s == case.surface.index then
+        case.left = wave.r
+        game.players[1].teleport({x = 0, y = 0}, case.other)
+        check(case.thrower.valid and case.thrower.surface == case.other and wave.r < 11, case.name,
+          "the player left with the wave at", wave.r)
+      end
+    end
+  end
+
+  local steps = {
+    {1, function()
+      for _, kind in pairs({"thermobaric", "nuclear", "stored"}) do
+        for _, where in pairs(THROWERS) do
+          local case = {kind = kind, where = where, name = kind .. ", thrower " .. where, targets = {}}
+          for _, name in pairs({"surface", "other"}) do
+            case[name] = game.create_surface("tn-blastsurface-" .. kind .. "-" .. where .. "-" .. name)
+            case[name].generate_with_lab_tiles = true
+            generate({x = 0, y = 0}, 2, case[name])
+          end
+          if kind == "stored" then
+            generate({x = 600, y = 0}, 1, case.surface)
+          else
+            put_targets(case)
+          end
+          if kind == "thermobaric" and where == "elsewhere" then
+            player_case = case
+            game.players[1].teleport({x = -20, y = 0}, case.surface)
+            case.thrower = player_with_character().character
+          else
+            local on = (where == "here" or kind == "stored") and case.surface or case.other
+            case.thrower = on.create_entity{name = "character", position = {x = kind == "stored" and 600 or 30, y = 0},
+              force = "player"}
+          end
+          case.thrower.destructible = false
+          by_surface[case.surface.index] = case
+          cases[#cases + 1] = case
+        end
+      end
+    end},
+    {5, function()
+      for _, case in pairs(cases) do
+        local at = {x = 0, y = 0}
+        if case == player_case then
+          local p = game.players[1]
+          p.cursor_stack.set_stack{name = "capsule-thermobaric-1", count = 1}
+          p.use_from_cursor(at)
+          check(not p.cursor_stack.valid_for_read, case.name, "capsule thrown from the cursor")
+        elseif case.kind == "thermobaric" then
+          remote.call("True-Nukes Scripts", "thermobaricWeaponHit", case.surface.index, case.thrower, at, 3, 30, 20, 30, 15)
+        elseif case.kind == "nuclear" then
+          remote.call("True-Nukes Scripts", "atomicWeaponHit", case.surface.index, case.thrower, at, 0, 5, 5, 15, 125, 50, 150,
+            100, 50, 1302, 3, true, true)
+        else
+          case.surface.create_entity{name = "warhead-util-projectile-atomic-2-stage-100kt", position = {x = -1, y = 0},
+            target = at, speed = 100, max_range = 1, force = "player", source = case.thrower}
+        end
+      end
+    end},
+    {60, function()
+      for _, case in pairs(cases) do
+        if case.kind == "stored" and case.where == "elsewhere" then
+          check(case.thrower.teleport({x = 0, y = 0}, case.other), case.name, "the thrower left after the hit")
+        end
+      end
+    end},
+    {GENERATE, function()
+      for _, case in pairs(cases) do
+        if case.kind == "stored" then
+          local kept = false
+          for _, record in pairs(remote.call("True-Nukes Scripts", "getGlobal").optimisedNukes) do
+            if record.surface_index == case.surface.index then kept = record.source == case.thrower end
+          end
+          check(kept, case.name, "is kept with its thrower")
+          check(not case.surface.is_chunk_generated(STORED_CHUNK), case.name, "the chunk is not there before")
+          put_targets(case)
+          generate({x = STORED_CHUNK.x * 32 + 16, y = 16}, 0, case.surface)
+          check(case.surface.is_chunk_generated(STORED_CHUNK), case.name, "chunk generated")
+        end
+      end
+    end},
+    {GENERATE + 5, function()
+      check(player_case.left, player_case.name, "the player left during the blast")
+      for _, case in pairs(cases) do
+        for _, target in pairs(case.targets) do
+          if target.want.hits then
+            local missing = {}
+            for _, hit in pairs(target.want.hits) do
+              if not target.hits[hit] then missing[#missing + 1] = hit end
+            end
+            check(#missing == 0, case.name, target.want.name, "took", #target.want.hits - #missing, "of", #target.want.hits,
+              "hits from the thrower", #missing > 0 and "missing " .. table.concat(missing, ", ") or "")
+          else
+            check(target.killer == "the thrower", case.name, target.want.name, "killed by", target.killer or "nothing")
+          end
+        end
+      end
+      finish(passed(), "a blast hits and kills with its thrower named, on the blast's surface or another")
+    end},
+  }
+  for tick = 6, 200 do steps[#steps + 1] = {tick, leave_during_blast} end
+  return steps
+end
+
 -- The crater tiles water can fill, each with what clearAllCraters (true-nukes-refreshed/control.lua)
 -- turns it into: the deep ones into deepwater, the crater ones into water, the shallow one into
 -- water-shallow. These are the tiles the water healing in true-nukes-refreshed/scripts/water-system.lua
@@ -2403,7 +2573,8 @@ script.on_event(defines.events.on_script_trigger_effect, function(event)
 end)
 
 -- Damage to the shotgun probe's worms, summed per worm. Worms heal, so their health at the end
--- does not show it. The qualitydamage and fireshield probes' targets go to those probes.
+-- does not show it. The qualitydamage, fireshield and blastsurface
+-- probes' targets go to those probes.
 script.on_event(defines.events.on_entity_damaged, function(event)
   if on_target_damaged and event.entity.name ~= "small-worm-turret" then return on_target_damaged(event) end
   local unit = event.entity.unit_number
@@ -2412,6 +2583,10 @@ script.on_event(defines.events.on_entity_damaged, function(event)
 end, {{filter = "name", name = "small-worm-turret"}, {filter = "name", name = "tn-probe-heat-target"},
   {filter = "name", name = "tn-probe-target-car"}, {filter = "name", name = "tn-probe-grid-car"},
   {filter = "name", name = "car"}, {filter = "name", name = "tank"}})
+
+script.on_event(defines.events.on_entity_died, function(event)
+  if on_target_died then on_target_died(event) end
+end)
 
 -- The tile each robot-built tile replaced, by position, for the landfill probe.
 script.on_event(defines.events.on_robot_built_tile, function(event)

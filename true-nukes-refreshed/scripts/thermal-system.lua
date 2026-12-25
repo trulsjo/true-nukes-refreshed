@@ -33,7 +33,7 @@ local function damage_entity(surface, distSq, ePos, fireballSq, initialDamage, v
     local damage = math.random(damage/2, damage*2)
     if(v.grid) then
       if(cause and cause.valid) then
-        v.damage(damage, force, "fire", cause)
+        v.damage(damage, force, "fire", nil, cause)
       else
         v.damage(damage, force, "fire")
       end
@@ -78,7 +78,7 @@ local function damage_entity(surface, distSq, ePos, fireballSq, initialDamage, v
           --end
         else
           if(cause and cause.valid) then
-            v.damage(damage, force, "fire", cause)
+            v.damage(damage, force, "fire", nil, cause)
           else
             v.damage(damage, force, "fire")
           end

@@ -218,8 +218,9 @@ blocks the merge, and so does a windowed run's TIMEOUT, which is no verdict, unt
 `big2s15`, `big100`, `big1M`, `blastdamage`, `basic`, `fixture`, `fixturesite`, `californium`,
 `craters`, `landfill`, `productivity`, `testcount`, `qualitysite`, `qualitydamage`,
 `centrifugequality`, `sitecountdown`, `siterecycle`, `fireshield`, `blasttargets`,
-`fusionsmall`, `globals`, `savedglobals`, `achieve`, `achievecheat`, `everything`, `crateredges`,
-`testgui`, `factoriopedia`, `multiforcea`, `multiforceb` and `multiforcec`. The comment above each
+`blastsurface`, `fusionsmall`, `globals`, `savedglobals`, `achieve`, `achievecheat`,
+`everything`, `crateredges`, `testgui`, `factoriopedia`, `multiforcea`, `multiforceb` and
+`multiforcec`. The comment above each
 in `scripts/port-probe/control.lua` says what it does and what it needs to pass. The runner checks
 `-Probe` against that file, the lines that start `probes.<name> =`, before it builds anything or
 starts the game, and refuses a name it does not define in exact case, as `Achieve` or `BIG1M`, since
@@ -251,6 +252,7 @@ the probe mod finds a probe by its exact name (#145).
   draining a fire shield. Measured on #206: a save losing its quality modules. Achievements were
   only read in the code.
 - `blasttargets` checks what a large blast looks for to damage, and needs no Quality (#196).
+- `blastsurface` sets off blasts whose thrower is on another surface, and needs no Quality (#215).
 - `fusionsmall` detonates the three 3-stage atomic warheads with big fusion weapons off (#190), and
   fails saying so with the setting on. From the repository root:
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe fusionsmall -Settings @{ "enable-big-fusion-weapons" = $false }'`.
