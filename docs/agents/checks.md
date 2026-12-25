@@ -252,7 +252,8 @@ the probe mod finds a probe by its exact name (#145).
   draining a fire shield. Measured on #206: a save losing its quality modules. Achievements were
   only read in the code.
 - `blasttargets` checks what a large blast looks for to damage, and needs no Quality (#196).
-- `blastsurface` sets off blasts whose thrower is on another surface, and needs no Quality (#215).
+- `blastsurface` sets off blasts with the thrower on another surface and on the blast's own, and
+  needs no Quality (#215).
 - `fusionsmall` detonates the three 3-stage atomic warheads with big fusion weapons off (#190), and
   fails saying so with the setting on. From the repository root:
   `pwsh -NoProfile -Command './scripts/port-probe.ps1 -Probe fusionsmall -Settings @{ "enable-big-fusion-weapons" = $false }'`.
