@@ -8,8 +8,9 @@
 
     With Quality on, the blast damage line has to be on every nuclear and thermobaric warhead and
     weapon, found by name, and the fire shield's line on the fire shield, each once and on nothing
-    else. Each has to have a value for every quality but quality-unknown, and to read, in English
-    and in German, as written out below. The texts come from the locale.cfg of true-nukes-refreshed
+    else. For a land mine and the fire shield that is what is placed, not the item. Each has to have
+    a value for every quality but quality-unknown, and to read, in English and in German, as written
+    out below. The texts come from the locale.cfg of true-nukes-refreshed
     and of the game's core, so a key missing from either language fails. A full shield's charge
     divided by what a fire costs has to give the counts of SHIELD_STOPS in port-probe/control.lua.
     With Quality off, nothing may have either line.
@@ -151,15 +152,14 @@ $qualities = @($on['quality'].Keys | Where-Object { $_ -ne 'quality-unknown' } |
 $wanted = @($expected.Keys | Sort-Object)
 Test-That (($qualities -join ' ') -eq ($wanted -join ' ')) "the qualities are the ones expected ($($qualities -join ', '))"
 
-# detonation-* is what a test site makes, which no player holds.
-$armed = @(foreach ($type in 'ammo', 'capsule', 'item') {
-        $on[$type].Keys | Where-Object {
-            $_ -match '^(atomic-bomb$|TN-warhead-)|-(atomic|thermobaric)-' -and $_ -notlike 'detonation-*'
-        } | ForEach-Object { "$type/$_" }
-    })
+# A land mine's line is on the mine, not on its item: the item's page shows it too.
+$armed = @(foreach ($type in 'ammo', 'capsule', 'land-mine') {
+        $on[$type].Keys | Where-Object { $_ -match '^atomic-bomb$|-(atomic|thermobaric)-' } | ForEach-Object { "$type/$_" }
+    }
+    $on['item'].Keys | Where-Object { $_ -match '^TN-(warhead|thermobaric)-' } | ForEach-Object { "item/$_" })
 $fields = @(Get-TooltipField $on)
 Test-Holder $fields $blastKey $armed
-Test-Holder $fields $shieldKey @('item/fire-shield-equipment')
+Test-Holder $fields $shieldKey @('energy-shield-equipment/fire-shield-equipment')
 foreach ($key in $blastKey, $shieldKey) {
     $found = @($fields | Where-Object Key -EQ $key)
     $wrong = @($found | ForEach-Object { Get-FieldError $_ $qualities })

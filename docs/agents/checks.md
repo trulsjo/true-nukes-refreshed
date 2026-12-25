@@ -176,12 +176,13 @@ without `-With` is on base alone too.
   and with it off, beside the stub `scripts/tests/quality-tooltips-stub/`, which adds two qualities.
   With Quality on, the blast damage line has to be on each nuclear and thermobaric warhead and
   weapon, found by name, and the energy line on the fire shield, on nothing else, with the values
-  written out in the check for every quality but `quality-unknown`. It reads the texts from the
-  English and the German `locale.cfg`, the mod's and the game's own, which the locale check does not
-  for these lines. A full fire shield's charge divided by those costs has to give the counts in
-  `SHIELD_STOPS`, in `scripts/port-probe/control.lua`. With Quality off nothing may have either
-  line. Nothing runs it unless it is named: run it after a change to the warheads, the weapon types,
-  the fire shield's charge or costs, `SHIELD_STOPS` or either locale.
+  written out in the check for every quality but `quality-unknown`. A land mine and the fire shield
+  have theirs on what is placed, not on the item. It reads the texts from the English and the German
+  `locale.cfg`, the mod's and the game's own, which the locale check does not for these lines. A
+  full fire shield's charge divided by those costs has to give the counts in `SHIELD_STOPS`, in
+  `scripts/port-probe/control.lua`. With Quality off nothing may have either line. Nothing runs it
+  unless it is named: run it after a change to the warheads, the weapon types, the fire shield's
+  charge or costs, `SHIELD_STOPS` or either locale.
 - `scripts/tests/recipe-category.ps1` loads Warheads alone under a mod that sets `recipe_category`.
 - `scripts/tests/harness-lib.ps1` builds, lists and removes a harness for the three mods with the
   shared library's functions, and runs no game, but reads the install's data folder for the
@@ -207,7 +208,7 @@ runs behind this are on #32.
 `pwsh -NoProfile -File scripts/port-probe.ps1 -Probe <name>` runs one port probe under
 `--test-scenario`, which gives the game a player and runs ticks. It passes on exit 0,
 which needs `PROBE RESULT PASS` and, for `crateredges`, its seven stills, for `testgui` its one, and
-for `factoriopedia` its two.
+for `factoriopedia` its three.
 The script is a check: a port probe that covers a change passes before the change is merged. A FAIL
 blocks the merge, and so does a windowed run's TIMEOUT, which is no verdict, until a rerun passes
 (#87).
@@ -250,7 +251,8 @@ minute, because headless runs never report achievements, and so do `multiforcea`
 nothing: with `-OutputDir` it keeps stills of the crater tiles' edges, each tile named in the panel
 and ring stills, for a person to judge (#113); `testgui` keeps a still of the technology screen on a
 tested technology, showing its trigger description (#115); and `factoriopedia` keeps one of the
-Factoriopedia page of a warhead and one of the fire shield's, showing the lines on quality (#195).
+Factoriopedia page of a warhead, one of the fire shield's and one of a land mine's, showing the
+lines on quality (#195).
 
 - Run them alone, with `-TestTicks 60000`: beside another Factorio window they time out without a
   PROBE line, though the code is fine.

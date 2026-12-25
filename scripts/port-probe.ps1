@@ -47,8 +47,8 @@
     waited, the last PROBE line (or that the game printed none), and how many other factorio.exe
     processes are running, and exits 2. Exit 1 is FAIL: the probe printed PROBE RESULT FAIL, the
     game exited by itself, the run errored, or one of the stills a probe must leave, crateredges's
-    seven, testgui's one or factoriopedia's two, is missing or empty in script-output/<probe>/ after
-    the wait -OutputDir describes.
+    seven, testgui's one or factoriopedia's three, is missing or empty in script-output/<probe>/
+    after the wait -OutputDir describes.
 
 .PARAMETER Probe
     The probe's name, passed as --test-arg: testsite, testsite15, fusionsite, shotgunclear,
@@ -207,7 +207,7 @@ function Wait-FolderSettled([string] $Folder) {
 $stillsFor = @{
     crateredges = @('panel', 'panel-close', 'rings', 'rings-close', 'blast', 'blast-bare', 'blast-close')
     testgui = @('technology')
-    factoriopedia = @('warhead', 'shield')
+    factoriopedia = @('warhead', 'shield', 'mine')
 }
 
 # Whether every still in $Names is in script-output/<probe>/ and not empty, after -Settle's wait as

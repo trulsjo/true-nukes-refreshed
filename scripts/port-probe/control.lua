@@ -390,11 +390,11 @@ probes.testgui = function()
   }
 end
 
--- The Factoriopedia pages of a warhead and of the fire shield, with the lines that say what quality
--- does (#195), windowed because a headless run draws nothing. The stills, warhead.png and shield.png
--- in script-output/factoriopedia/, should each show its line. A pass needs both asked for here and,
--- in port-probe.ps1, their files written and not empty; what they show is for a person. Needs the
--- quality mod.
+-- The Factoriopedia pages of a warhead, of the fire shield and of a land mine, with the lines that
+-- say what quality does (#195), windowed because a headless run draws nothing. The stills,
+-- warhead.png, shield.png and mine.png in script-output/factoriopedia/, should each show its line
+-- once. A pass needs all three asked for here and, in port-probe.ps1, their files written and not
+-- empty; what they show is for a person. Needs the quality mod.
 probes.factoriopedia = function()
   if not script.active_mods["quality"] then
     return {{1, function()
@@ -420,7 +420,9 @@ probes.factoriopedia = function()
     {30, function() still("warhead") end},
     {60, function() open("fire-shield-equipment") end},
     {90, function() still("shield") end},
-    {180, function() finish(ok, "both pages' stills asked for") end},
+    {120, function() open("land-mine-atomic-2t") end},
+    {150, function() still("mine") end},
+    {240, function() finish(ok, "the three stills asked for") end},
   }
 end
 
