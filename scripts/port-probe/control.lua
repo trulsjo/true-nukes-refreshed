@@ -1300,6 +1300,9 @@ end
 -- partly random. A target without them starts at 1 health and must die: the heat target of fire and
 -- the blast target of the blast, as they take no other damage, the tree, and the chest in the
 -- fireball.
+--
+-- Not covered: a thrower who no longer exists when a hit lands. The scripts then call damage without
+-- a cause, as they did before.
 local THROWERS = {"elsewhere", "here"}
 local SURFACE_TARGETS = {
   thermobaric = {
