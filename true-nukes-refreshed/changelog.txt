@@ -5,7 +5,7 @@ Date: 2026-11-02
     - Ported to Factorio 2.1, base game. Space Age and the optional mod integrations are not tested.
   Features:
     - With Quality on, blast and heat damage grow with the quality of the shell, rocket, capsule, land mine or other ammo used, up to 2.5 times for legendary. How far they reach, and the crater, stay the same. A thermobaric's fire damage as its blast passes grows too, but not the burning ground it leaves.
-    - With Quality on, only the californium from the two californium recipes can come out at a better quality, and advanced kovarex enrichment takes no quality modules, as the base game's kovarex enrichment takes none. Take quality modules out of a centrifuge on advanced kovarex before you update a save: the game removes them, and you do not get them back.
+    - With Quality on, only the californium from the two californium recipes, and only the tritium from the two tritium extraction recipes, can come out at a better quality, and advanced kovarex enrichment takes no quality modules, as the base game's kovarex enrichment takes none. Take quality modules out of a centrifuge on advanced kovarex before you update a save: the game removes them, and you do not get them back.
     - With Quality on, a test site counts down as long at each of the game's own qualities, and a better one still has more health.
     - With Quality on, a better fire shield spends less energy on each fire it stops, a legendary one 2.5 times less. Burning ground still drains any fire shield. A thermobaric's fire no longer hits a legendary car as hard as a heavy vehicle.
     - With Quality on, the tooltip of each warhead, and of each weapon that carries one, shows its blast damage at each of the game's own qualities, and the fire shield's the energy it spends on each fire it stops.
@@ -13,6 +13,7 @@ Date: 2026-11-02
     - The three menu simulations play again behind the main menu, switched off since True Nukes 0.3.0, run by the mod's own scripts for their blasts.
   Balancing:
     - Capped productivity on advanced californium processing at 20 %, which two normal productivity module 3s give. With more it could return more uranium and reflectors than it took.
+    - Capped productivity on advanced tritium extraction at 20 % too. With two legendary productivity module 3s it alone returned more reflectors than its fuel cells took. Productivity modules on the fuel cells can still give a surplus.
     - Restored the thermobaric wave fire's damage per tick and starting lifetime to those of True Nukes 1.1, a thirtieth and a tenth of what they were.
     - Restored the thermobaric warheads' area fire and explosion damage to those of True Nukes 1.1, a tenth and a half of what they were, for all three sizes. The flames and the blast wave a thermobaric hit starts are unchanged.
     - Restored the nuclear test site's 70 % fire resistance from True Nukes 1.1, which the fusion test site has too.

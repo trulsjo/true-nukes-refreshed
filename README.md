@@ -33,7 +33,8 @@ game removes them, and you do not get them back.
   recycler takes both sites, and returns a quarter of their ingredients on average.
 - **Fire shield:** it spends less energy on each fire it stops. A legendary one spends 200 kJ on a
   thermobaric's fire, where a normal one spends 500 kJ, and 400 kJ on a nuke's, not 1000 kJ.
-- **Californium:** quality modules in either californium recipe can give better californium.
+- **Californium and tritium:** quality modules in either californium recipe can give better
+  californium, and in either tritium extraction recipe better tritium canisters.
 
 Tooltips show the blast damage, as a percentage of normal, and the fire shield's energy for each
 fire, at each of the game's own qualities.
@@ -47,8 +48,9 @@ fire, at each of the game's own qualities.
   quality.
 - A test site counts down as long at each of the game's own qualities. Tests and achievements count
   the same.
-- Quality modules do not improve the uranium and neutron reflectors the californium recipes give
-  back. Better productivity modules add at most 20 % to advanced californium processing.
+- Quality modules do not improve the uranium and neutron reflectors the californium and tritium
+  extraction recipes give back. Better productivity modules add at most 20 % to advanced californium
+  processing and advanced tritium extraction.
 - Advanced kovarex enrichment takes no quality modules.
 
 **Performance:** a legendary 15 kt blast among many buildings slows the game for longer than a
