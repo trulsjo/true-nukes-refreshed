@@ -4,8 +4,8 @@ local undamageable = {
   "resource", "cliff", "projectile", "stream", "beam", "particle-source"
 }
 
--- The entities in area a blast could damage. A few without health can be among them. Looking through
--- the wrecks and fires of a 15 kt blast as well takes up to a third of its script time.
+-- The entities in area a blast could damage. A few without health can be among them. Leaving out
+-- the wrecks and fires of a 15 kt blast saves a tenth to a third of its script time.
 local function find_targets(surface, area)
   return surface.find_entities_filtered{area = area, type = undamageable, invert = true}
 end
