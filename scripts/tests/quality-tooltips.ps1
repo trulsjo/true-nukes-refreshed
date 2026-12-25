@@ -16,7 +16,7 @@
     divided by what a fire costs has to give the counts of SHIELD_STOPS in port-probe/control.lua.
     With Quality off, nothing may have either line.
 
-    It does not see how a tooltip looks: the port probe factoriopedia takes stills of two pages.
+    It does not see how a tooltip looks: the port probe factoriopedia takes stills of three pages.
     That the scripts spend what the line says is the port probe fireshield's to show.
 
 .EXAMPLE
