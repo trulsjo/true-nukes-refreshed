@@ -21,7 +21,7 @@ Date: 2026-11-02
     - Dropped the migration that caught a save's research up to True Nukes 0.3.0. Under the new name it ran again on every Continued save, and gave Californium weapons to any force that had Californium processing. A save from before True Nukes 0.3.0 no longer has its research caught up.
     - Replaced the second of the two booms heard from a middle distance with a softened cut of the close-up blast.
     - Blast damage is cut to a tenth for every rail type, not only straight and 1.1 curved rails, and flying vehicles take half the blast again.
-    - The blast wave and the heat no longer look through the wrecks, fires and other things they cannot damage, so a large blast slows the game down less. The wave can spread a little faster.
+    - The blast wave and the heat no longer look through the wrecks, fires and other things they cannot damage, so a large blast's scripts take less time. The wave can spread a little faster.
   Bugfixes:
     - Fixed the nuclear test site refusing warheads on Factorio 2.1.
     - Fixed the game failing to load with nuclear tests turned off.
