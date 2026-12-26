@@ -985,7 +985,7 @@ probes.qualitydamage = function()
       local capsule = QUALITY_KINDS[case.kind].thrown
       if capsule and case.quality == quality then
         -- A character for each throw, so that a blast still running keeps its thrower on its own
-        -- surface.
+        -- surface: this probe compares qualities alone, and blastsurface covers a thrower elsewhere.
         game.players[1].set_controller{type = defines.controllers.god}
         game.players[1].teleport({x = -15, y = 0}, case.surface)
         local p = player_with_character()
