@@ -46,7 +46,7 @@ for _,w in pairs(warheads_to_add) do
       }
       if (data.raw.tool or {})["test-pack" .. warhead.appendName .. explosion.appendName .. w.label] then
         table.insert(recipe.results, {type = "item", 1, name = "test-pack" .. warhead.appendName .. explosion.appendName .. w.label, amount = 1})
-        recipe.main_product = "test-pack" .. w.name .. w.label
+        recipe.main_product = recipe.name
       end
       if(w.fusion) then
         recipe.categories = {"fusion-detonation"}

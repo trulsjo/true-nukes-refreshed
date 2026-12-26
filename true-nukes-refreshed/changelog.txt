@@ -33,6 +33,7 @@ Date: 2026-11-02
     - Fixed the "Light/compact material" setting on custom changing the circuit material instead. In a game already using it, recipes can change.
     - Fixed the game stopping with an error when a blast hit something while whoever set it off was on another surface.
     - Fixed the lose-nuke achievement never unlocking. Like the other achievements, it stays locked once cheat mode has been on.
+    - Fixed the test sites showing "Unknown key" instead of a detonation's name. Those that also give a test pack are now on the Combat tab with the other detonations, and the names are in German too.
     - Fixed the clearAllCraters command failing on an unknown tile.
     - Fixed getGlobal and setGlobal in the remote interface, which used the 1.1 global table.
     - Fixed a blast hit weaker than an entity's flat explosion resistance (trees included) healing it instead of doing nothing.
