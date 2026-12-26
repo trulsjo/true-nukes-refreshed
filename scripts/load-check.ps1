@@ -17,10 +17,11 @@
 
     After the load, tests/missing-assets.ps1 starts the game again in the same harness for a data
     dump, and fails if a .png or .ogg the prototypes name is not on disk, by the shared
-    Find-MissingAssets, before any -Check given here. Then the shared locale-check.ps1 -Prefix TN-,
-    in a harness of its own, starts the game twice for two dumps and fails if a prototype of the
-    mods' own would show a player something other than its name (#73). So a run starts the game
-    four times.
+    Find-MissingAssets, before any -Check given here. Then the shared locale-check.ps1 runs once
+    with -Prefix TN- and once with -Prefix detonation-, the detonation recipes and items (#224).
+    Each run, in a harness of its own, starts the game twice for two dumps and fails if a prototype
+    with that prefix would show a player something other than its name (#73). The second runs even
+    if the first fails, and either failing fails this script. So a run starts the game six times.
 
 .PARAMETER FactorioExe
     Path to factorio.exe. Defaults to the harness's own lookup: $env:FACTORIO_EXE, then Steam.
@@ -81,11 +82,16 @@ try { & $harness @arguments -Mods $mods }
 finally { Remove-Item Env:TN_LOAD_CHECK_THEN -ErrorAction SilentlyContinue }
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-# In a pwsh of its own: called with &, it would run under this script's strict mode, which it does
-# not set, and a read it makes of a property a dump may lack throws there.
 # TN-nuclear-tests, the mod-data the nuclear tests are listed in (#115), is shown to no player.
-$localeArguments = @('-Prefix', 'TN-', '-Nameless', 'mod-data')
+$localeArguments = @('-Nameless', 'mod-data')
 if ($FactorioExe) { $localeArguments += '-FactorioExe', $FactorioExe }
 if ($With) { $localeArguments += '-With', ($With -join ',') }
-pwsh -NoProfile -File (Join-Path $root 'vendor/grado-factorio-tools/scripts/locale-check.ps1') @localeArguments @mods
-exit $LASTEXITCODE
+# In a pwsh of its own: called with &, it would run under this script's strict mode, which it does
+# not set, and a read it makes of a property a dump may lack throws there.
+$localeCheck = Join-Path $tools 'locale-check.ps1'
+$exitCode = 0
+foreach ($prefix in 'TN-', 'detonation-') {
+    pwsh -NoProfile -File $localeCheck -Prefix $prefix @localeArguments @mods
+    if ($LASTEXITCODE) { $exitCode = $LASTEXITCODE }
+}
+exit $exitCode
