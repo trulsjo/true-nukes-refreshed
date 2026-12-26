@@ -96,7 +96,7 @@ read the shared lints `load-check.ps1` runs from `vendor/`: their steps are kept
 
 `pwsh -NoProfile -File scripts/load-check.ps1` loads the three mods and creates a map: every
 prototype validates and every `on_init` runs. It runs no ticks. `-With quality` turns on a mod that
-ships with the game, and what it requires, for the load, the asset dump and the two locale dumps
+ships with the game, and what it requires, for the load, the asset dump and the locale dumps
 (#190); several are separated by commas, in quotes under `-File` where a space follows one. A
 `-Check` that builds harnesses of its own, as `scripts/tests/menu-simulations.ps1` does, runs those
 on base alone, but for `scripts/tests/quality-tooltips.ps1`, which turns Quality on itself. A run
@@ -130,13 +130,15 @@ without `-With` is on base alone too.
   `load-check.ps1` runs after it, in the same harness. When that check exits non-zero or throws,
   a `FAILED - the given check <path> ...` line names it, above the harness's last line, which
   names `missing-assets.ps1` (#146).
-- Then the shared `locale-check.ps1 -Prefix TN-`, in a harness of its own, starts the game twice
-  for two dumps, and creates no map. It fails if a prototype whose name starts with `TN-` would
-  show a player something other than its name. It reads no other prototype: the warheads'
-  generated items, as `shotgun-shell-slug-atomic-2t`, are not checked (#73). It passes
-  `-Nameless mod-data`, as `TN-nuclear-tests` is shown to no player (#115). A run of
-  `load-check.ps1` so starts the game four times: the load, the asset dump and the two locale
-  dumps.
+- Then the shared `locale-check.ps1` runs twice, with `-Prefix TN-` and with `-Prefix detonation-`,
+  the detonation recipes and items (#224). Each run, in a harness of its own, starts the
+  game twice for two dumps, and creates no map. It fails if a prototype whose name starts with its
+  prefix would show a player something other than its name. The second runs even if the first
+  fails, and either failing fails `load-check.ps1`. Neither reads any other prototype: the
+  warheads' generated items, as `shotgun-shell-slug-atomic-2t`, are not checked (#73), nor are the
+  test sites and test packs. Both read the English names only. Both get `-Nameless mod-data`,
+  as `TN-nuclear-tests` is shown to no player (#115). A run of `load-check.ps1` so starts the game
+  six times: the load, the asset dump and two dumps for each prefix.
 - `-Check scripts/tests/shotgun-items.ps1` also requires the six generated shotgun items.
 - `-Check scripts/tests/crater-transitions.ps1` also requires the crater tiles' own edges (#113):
   `nuclear-shallow`, `nuclear-crater` and `nuclear-high` each with one transition from base's
