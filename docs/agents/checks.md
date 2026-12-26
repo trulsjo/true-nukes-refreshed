@@ -136,9 +136,11 @@ without `-With` is on base alone too.
   prefix would show a player something other than its name. The second runs even if the first
   fails, and either failing fails `load-check.ps1`. Neither reads any other prototype: the
   warheads' generated items, as `shotgun-shell-slug-atomic-2t`, are not checked (#73), nor are the
-  test sites and test packs. Both read the English names only. Both get `-Nameless mod-data`,
-  as `TN-nuclear-tests` is shown to no player (#115). A run of `load-check.ps1` so starts the game
-  six times: the load, the asset dump and two dumps for each prefix.
+  test sites and test packs. Both read the English names only, and only the prototypes that the
+  default startup settings make: five of the 27 fission detonations are not made at those, so a
+  missing name there is found nowhere. Both get `-Nameless mod-data`, as
+  `TN-nuclear-tests` is shown to no player (#115). A run of `load-check.ps1` so starts the game six
+  times: the load, the asset dump and two dumps for each prefix.
 - `-Check scripts/tests/shotgun-items.ps1` also requires the six generated shotgun items.
 - `-Check scripts/tests/crater-transitions.ps1` also requires the crater tiles' own edges (#113):
   `nuclear-shallow`, `nuclear-crater` and `nuclear-high` each with one transition from base's

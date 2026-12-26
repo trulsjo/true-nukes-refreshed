@@ -20,8 +20,9 @@
     Find-MissingAssets, before any -Check given here. Then the shared locale-check.ps1 runs once
     with -Prefix TN- and once with -Prefix detonation-, the detonation recipes and items (#224).
     Each run, in a harness of its own, starts the game twice for two dumps and fails if a prototype
-    with that prefix would show a player something other than its name (#73). The second runs even
-    if the first fails, and either failing fails this script. So a run starts the game six times.
+    with that prefix would show a player something other than its name (#73). It reads the English
+    names of what the default startup settings make, and no other. The second runs even if the first
+    fails, and either failing fails this script. So a run starts the game six times.
 
 .PARAMETER FactorioExe
     Path to factorio.exe. Defaults to the harness's own lookup: $env:FACTORIO_EXE, then Steam.
