@@ -36,7 +36,8 @@ counts no test, so a Continued save starts counting from zero now that the port 
 again (#115).
 
 **The official `quality` mod is supported** (see *Decisions*). Port probes and a tooltip check cover
-most of it; `docs/agents/checks.md` says what they leave out. Still open: playing it by hand (#198).
+most of it; `docs/agents/checks.md` says what they leave out. Truls played it by hand on 2026-12-26
+and found nothing wrong with it (#198).
 
 Played by hand, the Continued fixture loaded and the blasts looked right (#27). **Still open from
 it:** whether the windowed 11 s stall still happens. It did not appear after the one 15 kt blast
