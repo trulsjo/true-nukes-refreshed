@@ -10,8 +10,9 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 the tools submodule at its pin
 ([on GitHub](https://github.com/trulsjo/grado-factorio-tools/blob/main/docs/tracker-conventions.md),
 whose `main` may be ahead of the pin): reading an issue with `--json`, multi-line bodies through
-`--body-file`, searching before filing, blocked-by, closing, and the bar for a follow-up ticket.
-Read it before filing, blocking or closing an issue. What a pull request's body holds is on
+`--body-file`, searching before filing, blocked-by, closing, narrowing a ticket at triage, and the
+bar for a follow-up ticket. Read it before filing, blocking, narrowing or closing an issue. What
+a pull request's body holds is on
 [`pr-body-convention.md`](../../vendor/grado-factorio-tools/docs/pr-body-convention.md)
 ([on GitHub](https://github.com/trulsjo/grado-factorio-tools/blob/main/docs/pr-body-convention.md)),
 and what a ticket's evidence holds on
@@ -30,9 +31,9 @@ parts (#74).
   tickets are created. **Run the POST with the Bash tool**: a `Bash(...)` rule in the tracked
   `.claude/settings.json` allows it there, for a ticket of this repository,
   `grado-factorio-modpack`, `grado-factorio-tools` or `realistic-fusion-refreshed`.
-- **Pull request body**: the shared page's five rules, with `-MaxLineLength 100` turned on here
-  (#132), and above the template's headings one `Closes #<n>` line for each ticket the branch
-  resolves. Where its
+- **Pull request body**: the shared page's five rules, with `-MaxLineLength 100` (#132) and
+  `-CheckMarkdown` (#218) turned on here, and above the template's headings one `Closes #<n>` line
+  for each ticket the branch resolves. Where its
   evidence quotes a scratch run, the paragraph of [`checks.md`](checks.md) that begins
   "A scratch run quoted as evidence", with its list, says what the body gives, whether or not
   the change touches a check. The shared
@@ -43,7 +44,8 @@ parts (#74).
   wiring passes `-MaxLineLength 100`, so either check also fails a body file with a prose line over
   100 characters (#132); a `#` heading, a table row, a line in a code block and a line with no space
   to break at may run longer, and a link's target and an address are not counted, as
-  `markdown-check.ps1`'s header says. The hook's header lists each case.
+  `markdown-check.ps1`'s header says. It passes `-CheckMarkdown` too, for a pull request's body
+  file (#218). The hook's header lists each case.
   `.github/workflows/body.yml` checks the body of each pull request again and its title for the
   first time, and both again when either is edited (#73, #106).
 - **Read an issue**, not with `--comments`, for the shared page's reason:
