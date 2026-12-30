@@ -20,6 +20,8 @@
 #   and check.yml run it. The commit-check-hook and commit-check-range forms below pass none. The
 #   scope file is read by the commit-check-title form alone, as body.yml runs the check on a pull
 #   request's title (#106).
+# - pr-body-check.ps1 with -MaxLineLength 100 (#132) and -CheckMarkdown (#218), as body.yml runs it.
+#   The pr-body-check-body form below passes neither; the -SelfTest form has cases for both.
 # - scripts/freeze-time.ps1 takes hours. Its reference names load-harness-lib.ps1, which a form
 #   runs, so the measurement does not list it. Its timing runs are measured nowhere; its setup and
 #   cleanup through the library are, by the freeze-time-cleanup form below.

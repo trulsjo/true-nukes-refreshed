@@ -81,16 +81,17 @@ a `-Probe` that `control.lua` does not define and starts no game (#145), and the
 and `$hook` loops do, is not read, and stays with review. CI checks no asset path: that needs the
 game, and `load-check.ps1` does it after the load (#75).
 `.github/workflows/body.yml` checks a pull request's body with the shared `pr-body-check.ps1`, which
-holds each prose line to 100 characters (#132), and its title with `commit-check.ps1 -Title` against
-`commit-scopes.txt` (#106), again whenever either is edited, in a workflow of its own so that an
-edit runs no skipped `check` job in front of the last real one. A script added to those
-`load-check.ps1` runs before the game, check or test, gets a step in `check.yml` too, unless it
-needs a game install, as the test `scripts/tests/harness-lib.ps1` does for the install's data
-folder. `scripts/tests/ci-steps.ps1`, a step itself, holds that for this repository's own scripts:
-it fails on a `scripts/tests/<name>.ps1` that `load-check.ps1` names and that is neither a step nor
-on its own list of scripts CI cannot run, each with its reason, and on a listed one CI runs anyway
-or `load-check.ps1` no longer names. A script that needs an install goes on that list. It does not
-read the shared lints `load-check.ps1` runs from `vendor/`: their steps are kept by hand.
+holds each prose line to 100 characters (#132) and fails on broken Markdown (#218), and its title
+with `commit-check.ps1 -Title` against `commit-scopes.txt` (#106), again whenever either is edited,
+in a workflow of its own so that an edit runs no skipped `check` job in front of the last real one.
+A script added to those `load-check.ps1` runs before the game, check or test, gets a step in
+`check.yml` too, unless it needs a game install, as the test `scripts/tests/harness-lib.ps1` does
+for the install's data folder. `scripts/tests/ci-steps.ps1`, a step itself, holds that for this
+repository's own scripts: it fails on a `scripts/tests/<name>.ps1` that `load-check.ps1` names and
+that is neither a step nor on its own list of scripts CI cannot run, each with its reason, and on a
+listed one CI runs anyway or `load-check.ps1` no longer names. A script that needs an install goes
+on that list. It does not read the shared lints `load-check.ps1` runs from `vendor/`: their steps
+are kept by hand.
 
 ## `scripts/load-check.ps1`
 
