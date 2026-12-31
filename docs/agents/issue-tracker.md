@@ -15,7 +15,7 @@ bar for a follow-up ticket. Read it before filing, blocking, narrowing or closin
 a pull request's body holds is on
 [`pr-body-convention.md`](../../vendor/grado-factorio-tools/docs/pr-body-convention.md)
 ([on GitHub](https://github.com/trulsjo/grado-factorio-tools/blob/main/docs/pr-body-convention.md)),
-and what a ticket's evidence holds on
+and what the evidence of a ticket, and of such a body, holds on
 [`claim-grades.md`](../../vendor/grado-factorio-tools/docs/claim-grades.md)'s *Tickets and ruling
 comments* ([on GitHub](https://github.com/trulsjo/grado-factorio-tools/blob/main/docs/claim-grades.md)),
 both in the same submodule. This page holds the setup template's core and this repository's own
@@ -31,9 +31,9 @@ parts (#74).
   tickets are created. **Run the POST with the Bash tool**: a `Bash(...)` rule in the tracked
   `.claude/settings.json` allows it there, for a ticket of this repository,
   `grado-factorio-modpack`, `grado-factorio-tools` or `realistic-fusion-refreshed`.
-- **Pull request body**: the shared page's five rules, with `-MaxLineLength 100` (#132) and
-  `-CheckMarkdown` (#218) turned on here, and above the template's headings one `Closes #<n>` line
-  for each ticket the branch resolves. Where its
+- **Pull request body**: the shared page's five rules and its *A claim offered as evidence*, with
+  `-MaxLineLength 100` (#132) and `-CheckMarkdown` (#218) turned on here, and above the template's
+  headings one `Closes #<n>` line for each ticket the branch resolves. Where its
   evidence quotes a scratch run, the paragraph of [`checks.md`](checks.md) that begins
   "A scratch run quoted as evidence", with its list, says what the body gives, whether or not
   the change touches a check. The shared
