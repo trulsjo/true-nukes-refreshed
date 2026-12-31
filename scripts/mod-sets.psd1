@@ -13,7 +13,8 @@
 #
 # An entry with Git is cloned at the tag 'v' + Version, seen in that repository on 2026-12-24. The
 # others come from the mod portal, which needs the login Factorio stores once you sign in in the
-# game, unless the store already holds the portal's copy of that version.
+# game, unless the store already holds the portal's copy of that version. -Force downloads it again,
+# and needs the login all the same.
 @{
     Sets = @{
         # The three of Bob's our code names, and what they require.
