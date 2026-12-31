@@ -259,6 +259,7 @@ that projects share, `%LOCALAPPDATA%\grado-factorio-tools\mod-store`, and fills 
 of the directory it runs in with links to it, so run it from the repository root. A mod with no
 `Git` entry comes from the mod portal, and needs the login Factorio stores unless the store already
 holds that copy; `-Force` downloads it again, and needs the login all the same.
+**Never edit a mod through `.mod-cache/`**: the header of `scripts/mod-sets.psd1` says why.
 
 It also has the packer that builds the distributable zips, which stays out for now (#8), and wiring
 it in is Truls's call. Bumping the pin is a deliberate commit, so a change in the tools cannot alter

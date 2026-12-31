@@ -7,6 +7,11 @@
 #     $fetch = 'vendor/grado-factorio-tools/scripts/fetch-mods.ps1'
 #     pwsh -File $fetch -PinFile scripts/mod-sets.psd1 -Set krastorio2
 #
+# Never edit a mod through .mod-cache: the edit is in the store, so every project whose set links to
+# that copy gets it, and a later fetch notices it only where info.json no longer gives the pinned
+# version. Try a change on real copies, which -CacheDirectory <folder> gives. -Force fetches the
+# whole set again, which undoes an edit made by mistake.
+#
 # Each version is the newest release for Factorio 2.1 on the mod portal on 2026-12-24. The required
 # mods were computed from the portal's dependency lists: no-prefix and `~` entries are followed, and
 # `?`, `(?)`, `!` and `+` are not. To refresh the pins, compute them again.
