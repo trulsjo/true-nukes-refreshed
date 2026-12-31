@@ -254,10 +254,11 @@ Wired in from it:
   `load-check.ps1` runs (see *Checks*).
 
 **The mods our integrations are checked against** come from its mod-set fetcher, at the pins in
-`scripts/mod-sets.psd1` (#175). It keeps one copy of each mod version in a store that projects
-share, `%LOCALAPPDATA%\grado-factorio-tools\mod-store`, and fills `.mod-cache/<set>` of the
-directory it runs in with links to it, so run it from the repository root. The mods with no `Git`
-entry need the login Factorio stores.
+`scripts/mod-sets.psd1` (#175). It keeps one copy of each mod version from each source in a store
+that projects share, `%LOCALAPPDATA%\grado-factorio-tools\mod-store`, and fills `.mod-cache/<set>`
+of the directory it runs in with links to it, so run it from the repository root. A mod with no
+`Git` entry comes from the mod portal, and needs the login Factorio stores unless the store already
+holds that copy.
 
 It also has the packer that builds the distributable zips, which stays out for now (#8), and wiring
 it in is Truls's call. Bumping the pin is a deliberate commit, so a change in the tools cannot alter

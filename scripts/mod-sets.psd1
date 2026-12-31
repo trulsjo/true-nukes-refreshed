@@ -1,7 +1,8 @@
 # The other mods our integrations are checked against, each with every mod it requires (#175).
 #
 # Read by the shared fetcher, vendor/grado-factorio-tools/scripts/fetch-mods.ps1, as its -PinFile.
-# Run it from the repository root, so that the mods land in .mod-cache/<set>:
+# Run it from the repository root, so that .mod-cache/<set> is filled, with links to the copies in
+# the store that projects share:
 #
 #     $fetch = 'vendor/grado-factorio-tools/scripts/fetch-mods.ps1'
 #     pwsh -File $fetch -PinFile scripts/mod-sets.psd1 -Set krastorio2
@@ -12,7 +13,7 @@
 #
 # An entry with Git is cloned at the tag 'v' + Version, seen in that repository on 2026-12-24. The
 # others come from the mod portal, which needs the login Factorio stores once you sign in in the
-# game.
+# game, unless the store already holds the portal's copy of that version.
 @{
     Sets = @{
         # The three of Bob's our code names, and what they require.
